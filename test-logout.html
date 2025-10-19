@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Logout</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-warning { background-color: #ffc107; color: black; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Logout Functionality</h1>
+        
+        <div class="test-section info">
+            <h3>📋 Test Logout System</h3>
+            <p>Kiểm tra chức năng đăng xuất của Healthcare App</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🔐 Test 1: Login First</h3>
+            <button class="btn-primary" onclick="testLogin()">Login as Admin</button>
+            <div id="login-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🚪 Test 2: Test Logout Function</h3>
+            <button class="btn-warning" onclick="testLogoutFunction()">Test Logout Function</button>
+            <div id="logout-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧹 Test 3: Test Clear Auth Data</h3>
+            <button class="btn-success" onclick="testClearAuthData()">Test Clear Auth Data</button>
+            <div id="clear-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Current Status</h3>
+            <button class="btn-primary" onclick="checkStatus()">Check Current Status</button>
+            <div id="status-result" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        let testToken = null;
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Đang đăng nhập...';
+            resultDiv.className = 'result info';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    testToken = data.data.accessToken;
+                    localStorage.setItem('authToken', testToken);
+                    localStorage.setItem('userData', JSON.stringify(data.data.user));
+                    
+                    resultDiv.innerHTML = `
+                        ✅ Đăng nhập thành công!<br>
+                        👤 User: ${data.data.user.username}<br>
+                        🔑 Role: ${data.data.user.role}<br>
+                        📱 Token: ${testToken.substring(0, 50)}...
+                    `;
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.innerHTML = `❌ Đăng nhập thất bại: ${data.error}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Lỗi: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function testLogoutFunction() {
+            const resultDiv = document.getElementById('logout-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Đang test logout function...';
+            resultDiv.className = 'result info';
+
+            try {
+                if (typeof handleLogout === 'function') {
+                    resultDiv.innerHTML = '✅ Hàm handleLogout tồn tại và sẵn sàng!';
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.innerHTML = '❌ Hàm handleLogout không tồn tại!';
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Lỗi: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function testClearAuthData() {
+            const resultDiv = document.getElementById('clear-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Đang test clear auth data...';
+            resultDiv.className = 'result info';
+
+            try {
+                if (typeof clearAuthData === 'function') {
+                    // Test clear function
+                    clearAuthData();
+                    
+                    const token = localStorage.getItem('authToken');
+                    const userData = localStorage.getItem('userData');
+                    
+                    if (!token && !userData) {
+                        resultDiv.innerHTML = '✅ Hàm clearAuthData hoạt động đúng!';
+                        resultDiv.className = 'result success';
+                    } else {
+                        resultDiv.innerHTML = '❌ Hàm clearAuthData không xóa hết dữ liệu!';
+                        resultDiv.className = 'result error';
+                    }
+                } else {
+                    resultDiv.innerHTML = '❌ Hàm clearAuthData không tồn tại!';
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Lỗi: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function checkStatus() {
+            const resultDiv = document.getElementById('status-result');
+            resultDiv.style.display = 'block';
+
+            const token = localStorage.getItem('authToken');
+            const userData = localStorage.getItem('userData');
+            const rememberMe = localStorage.getItem('rememberMe');
+
+            let statusHtml = '<strong>Trạng thái hiện tại:</strong><br>';
+            statusHtml += `🔑 Token: ${token ? 'Có (' + token.substring(0, 30) + '...)' : 'Không'}<br>`;
+            statusHtml += `👤 User Data: ${userData ? 'Có' : 'Không'}<br>`;
+            statusHtml += `💾 Remember Me: ${rememberMe || 'Không'}<br>`;
+            
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    statusHtml += `👤 Username: ${user.username}<br>`;
+                    statusHtml += `🔑 Role: ${user.role}<br>`;
+                } catch (e) {
+                    statusHtml += `❌ Lỗi parse user data<br>`;
+                }
+            }
+
+            resultDiv.innerHTML = statusHtml;
+            resultDiv.className = 'result info';
+        }
+    </script>
+</body>
+</html>
