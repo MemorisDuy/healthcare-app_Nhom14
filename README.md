@@ -1,87 +1,317 @@
-# Dự án: Healthcare App (Nhóm 14)
+# 🏥 Healthcare Management & Disease Prediction System
 
-Dự án website chăm sóc sức khỏe, thực hiện bởi Nhóm 14. Repository này dùng để lưu trữ, quản lý và đối chiếu mã nguồn hàng tuần của các thành viên.
+> **Hệ thống Quản lý Y tế và Dự đoán Bệnh chuyên nghiệp** - Ứng dụng web toàn diện cho quản lý bệnh viện, dự đoán bệnh bằng AI, và tư vấn sức khỏe thông minh.
 
----
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0+-blue.svg)](https://mysql.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)]()
 
-## 1. Thành viên nhóm
+## 🌟 Tính năng nổi bật
 
-| STT | Họ và Tên   | GitHub Account                                    | Vai trò     |
-|:----|:------------|:--------------------------------------------------|:-----------|
-| 1   | **Ngọc Duy** | [@MemorisDuy](https://github.com/MemorisDuy)      | Nhóm trưởng |
-| 2   | Ngọc Lân    | [@laanz2](https://github.com/laanz2)              | Thành viên   |
-| 3   | Quốc Toán   | [@Toantran15](https://github.com/Toantran15)        | Thành viên   |
-| 4   | Nhật Minh    | [@MinhNguyen0496](https://github.com/MinhNguyen0496)| Thành viên   |
+### 🤖 AI-Powered Disease Prediction
+- **Dự đoán bệnh thông minh** sử dụng Clinical Tables API (NIH)
+- **Phân tích triệu chứng** với độ chính xác cao
+- **Gợi ý điều trị** dựa trên dữ liệu y tế chuẩn
 
----
+### 💬 AI Health Assistant
+- **Chatbot thông minh** powered by Google Gemini AI
+- **Tư vấn sức khỏe 24/7** với kiến thức y tế chuyên sâu
+- **Lịch sử chat** được lưu trữ an toàn
 
-## 2. Quy trình & Lệnh Git up code hàng tuần
+### 📅 Smart Appointment System
+- **Đặt lịch hẹn trực tuyến** với bác sĩ chuyên khoa
+- **Tích hợp Google Calendar** tự động đồng bộ
+- **Email xác nhận** tự động qua Gmail SMTP
 
-Vào mỗi cuối tuần, từng thành viên sẽ tự up code của mình lên một nhánh (branch) riêng theo cấu trúc tên: `week/YYYY-MM-DD/Ten-Github`.
+### 💊 Drug Information Database
+- **Tra cứu thuốc** với OpenFDA API
+- **Kiểm tra tác dụng phụ** và tương tác thuốc
+- **Cơ sở dữ liệu thuốc** cập nhật liên tục
 
-**QUAN TRỌNG:** Trước khi chạy lệnh, hãy mở Terminal (Git Bash) và dùng lệnh `cd healthcare-app_Nhom14` để đi vào thư mục dự án.
+### 👨‍⚕️ Comprehensive Management
+- **Quản lý bệnh nhân** với hồ sơ chi tiết
+- **Quản lý bác sĩ** theo chuyên khoa
+- **Dashboard admin** với thống kê real-time
+- **Xuất báo cáo** CSV cho phân tích
 
-#### **Lệnh cho Ngọc Duy (`MemorisDuy`)**
-```bash
-# Thay YYYY-MM-DD bằng ngày Chủ Nhật của tuần đó, ví dụ: 2025-10-19
-git checkout main
-git pull origin main
-git checkout -b week/YYYY-MM-DD/MemorisDuy
-# *** COPY CODE CỦA BẠN VÀO THƯ MỤC DỰ ÁN ***
-git add .
-git commit -m "Up code tuan YYYY-MM-DD - Ngoc Duy"
-git push origin week/YYYY-MM-DD/MemorisDuy
+## 🏗️ Kiến trúc hệ thống
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Backend       │    │   Database      │
+│   (HTML/CSS/JS) │◄──►│   (Node.js)     │◄──►│   (MySQL)       │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                              │
+                              ▼
+                    ┌─────────────────┐
+                    │   External APIs │
+                    │ • Gemini AI     │
+                    │ • Google Calendar│
+                    │ • OpenFDA       │
+                    │ • Clinical Tables│
+                    └─────────────────┘
 ```
 
-#### **Lệnh cho các thành viên khác**
-*(Tương tự như trên, chỉ cần thay `MemorisDuy` bằng tên GitHub của bạn)*
+## 🚀 Cài đặt nhanh
+
+### Yêu cầu hệ thống
+- **Node.js** >= 14.0.0
+- **MySQL** >= 5.7
+- **RAM** >= 2GB
+- **Disk** >= 1GB
+
+### 1. Clone repository
+```bash
+git clone https://github.com/your-username/healthcare-app.git
+cd healthcare-app
+```
+
+### 2. Cài đặt dependencies
+```bash
+npm install
+```
+
+### 3. Cấu hình database
+```bash
+# Tạo database
+mysql -u root -p
+CREATE DATABASE healthcare_db;
+exit
+
+# Import schema
+mysql -u root -p healthcare_db < sql/healthcare-app.sql
+```
+
+### 4. Cấu hình environment
+Tạo file `.env`:
+```env
+# Database
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=your_password
+DB_NAME=healthcare_db
+
+# JWT
+JWT_SECRET=your_super_secret_key
+
+# Email
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_app_password
+
+# API Keys
+GEMINI_API_KEY=your_gemini_key
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+OPENFDA_API_KEY=your_openfda_key
+
+# Server
+PORT=3000
+NODE_ENV=development
+```
+
+### 5. Chạy ứng dụng
+```bash
+# Development
+npm run dev
+
+# Production
+npm start
+```
+
+Truy cập: `http://localhost:3000`
+
+## 📱 Demo & Screenshots
+
+### 🏠 Trang chủ
+![Homepage](screenshots/homepage.png)
+*Giao diện trang chủ thân thiện với người dùng*
+
+### 🤖 Dự đoán bệnh
+![Prediction](screenshots/prediction.png)
+*Nhập triệu chứng và nhận dự đoán bệnh chính xác*
+
+### 💬 Chatbot AI
+![Chatbot](screenshots/chatbot.png)
+*Tư vấn sức khỏe 24/7 với AI thông minh*
+
+### 📅 Quản lý lịch hẹn
+![Appointments](screenshots/appointments.png)
+*Đặt lịch hẹn và quản lý lịch trình*
+
+### 👨‍⚕️ Dashboard Admin
+![Admin Dashboard](screenshots/admin-dashboard.png)
+*Thống kê tổng quan và quản lý hệ thống*
+
+## 🧪 Test Cases
+
+### Tài khoản mẫu
+| Role | Username | Password | Mô tả |
+|------|----------|----------|-------|
+| Admin | `admin` | `admin123` | Quản trị viên hệ thống |
+| Patient | `patient1` | `patient123` | Bệnh nhân mẫu |
+| Doctor | `doctor1` | `doctor123` | Bác sĩ mẫu |
+
+### Test Scenarios
+1. **Đăng ký tài khoản mới** → Kiểm tra email xác nhận
+2. **Dự đoán bệnh** → Nhập: "headache fever cough"
+3. **Chat với AI** → Hỏi: "Triệu chứng cảm cúm là gì?"
+4. **Tra cứu thuốc** → Tìm: "paracetamol"
+5. **Đặt lịch hẹn** → Chọn bác sĩ và thời gian
+6. **Quản lý admin** → Xem thống kê và xuất báo cáo
+
+## 🔧 API Documentation
+
+### Authentication
+```javascript
+// Đăng ký
+POST /api/auth/register
+{
+  "username": "user123",
+  "email": "user@example.com",
+  "password": "password123",
+  "name": "Nguyễn Văn A",
+  "age": 25,
+  "gender": "male"
+}
+
+// Đăng nhập
+POST /api/auth/login
+{
+  "username": "user123",
+  "password": "password123"
+}
+```
+
+### Disease Prediction
+```javascript
+// Dự đoán bệnh
+POST /api/predict/symptoms
+{
+  "symptoms": "headache fever cough"
+}
+```
+
+### Chat
+```javascript
+// Chat với AI
+POST /api/chat/send
+{
+  "query": "Làm gì khi bị sốt?"
+}
+```
+
+### Appointments
+```javascript
+// Đặt lịch hẹn
+POST /api/calendar/appointments
+{
+  "doctor_id": 1,
+  "date_time": "2024-01-15T10:00:00Z"
+}
+```
+
+## 🛡️ Security Features
+
+- **JWT Authentication** với refresh token
+- **Password hashing** với bcrypt
+- **Rate limiting** chống spam
+- **Input validation** với Joi
+- **CORS protection** cấu hình an toàn
+- **SQL injection prevention** với prepared statements
+
+## 📊 Performance & Monitoring
+
+### Logging
+- **Winston logger** với multiple transports
+- **Structured logging** cho dễ phân tích
+- **Error tracking** chi tiết
+
+### Database
+- **Connection pooling** tối ưu hiệu suất
+- **Indexed queries** cho tốc độ cao
+- **Transaction support** đảm bảo tính toàn vẹn
+
+### Caching
+- **Session caching** cho authentication
+- **API response caching** giảm tải server
+- **Database query caching** tăng tốc độ
+
+## 🚀 Deployment
+
+### Docker
+```bash
+# Build image
+docker build -t healthcare-app .
+
+# Run container
+docker run -p 3000:3000 healthcare-app
+```
+
+### Heroku
+```bash
+# Deploy to Heroku
+git push heroku main
+```
+
+### VPS/Cloud
+```bash
+# Install PM2
+npm install -g pm2
+
+# Start application
+pm2 start server.js --name healthcare-app
+pm2 save
+pm2 startup
+```
+
+## 🤝 Contributing
+
+1. Fork repository
+2. Tạo feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Tạo Pull Request
+
+## 📄 License
+
+Dự án được phân phối dưới [MIT License](LICENSE).
+
+## 👥 Team
+
+- **Nguyễn Ngọc Duy** - Full Stack Developer
+- **Email**: nguyenngocduy0358591058@gmail.com
+- **GitHub**: [@your-username](https://github.com/your-username)
+
+## 🙏 Acknowledgments
+
+- **NIH Clinical Tables API** - Dữ liệu y tế chuẩn
+- **Google Gemini AI** - AI assistant thông minh
+- **OpenFDA API** - Thông tin thuốc chính xác
+- **Google Calendar API** - Tích hợp lịch hẹn
+- **MySQL Community** - Database engine mạnh mẽ
+
+## 📈 Roadmap
+
+### Version 2.0
+- [ ] **Mobile App** (React Native)
+- [ ] **Telemedicine** video calls
+- [ ] **IoT Integration** thiết bị y tế
+- [ ] **Blockchain** bảo mật hồ sơ bệnh án
+
+### Version 3.0
+- [ ] **Machine Learning** model training
+- [ ] **Image Analysis** X-ray, MRI
+- [ ] **Voice Assistant** điều khiển bằng giọng nói
+- [ ] **Multi-language** hỗ trợ đa ngôn ngữ
 
 ---
 
-## 3. Nhật ký đối chiếu code hàng tuần
+<div align="center">
 
-Click vào tên của thành viên ở tuần tương ứng để xem code của họ.
+**⭐ Nếu dự án hữu ích, hãy cho chúng tôi một star! ⭐**
 
-*(Lưu ý: Link sẽ báo lỗi 404 cho đến khi thành viên đó up code thành công cho tuần đó)*
+[![GitHub stars](https://img.shields.io/github/stars/your-username/healthcare-app.svg?style=social&label=Star)](https://github.com/your-username/healthcare-app)
+[![GitHub forks](https://img.shields.io/github/forks/your-username/healthcare-app.svg?style=social&label=Fork)](https://github.com/your-username/healthcare-app/fork)
 
-#### **Tuần 1 (Kết thúc Chủ Nhật, 19/10/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-19/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-19/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-19/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-19/MinhNguyen0496)
-
-#### **Tuần 2 (Kết thúc Chủ Nhật, 26/10/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-26/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-26/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-26/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-10-26/MinhNguyen0496)
-
-#### **Tuần 3 (Kết thúc Chủ Nhật, 02/11/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-02/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-02/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-02/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-02/MinhNguyen0496)
-
-#### **Tuần 4 (Kết thúc Chủ Nhật, 09/11/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-09/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-09/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-09/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-09/MinhNguyen0496)
-
-#### **Tuần 5 (Kết thúc Chủ Nhật, 16/11/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-16/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-16/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-16/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-16/MinhNguyen0496)
-
-#### **Tuần 6 (Kết thúc Chủ Nhật, 23/11/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-23/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-23/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-23/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-23/MinhNguyen0496)
-
-#### **Tuần CUỐI CÙNG (Kết thúc Chủ Nhật, 30/11/2025)**
-- **Ngọc Duy:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-30/MemorisDuy)
-- **Ngọc Lân:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-30/laanz2)
-- **Quốc Toán:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-30/Toantran15)
-- **Nhật Minh:** [Xem code](https://github.com/MemorisDuy/healthcare-app_Nhom14/tree/week/2025-11-30/MinhNguyen0496)
+</div>

@@ -1,0 +1,699 @@
+/**
+ * DASHBOARD CSS
+ * File CSS cho trang dashboard và các trang chính
+ * Tác giả: Nguyễn Ngọc Duy
+ */
+
+/* ===========================================
+   DASHBOARD LAYOUT
+   =========================================== */
+
+.sidebar {
+  position: fixed;
+  top: 80px;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  padding: 0;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.1);
+  background-color: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.sidebar .nav-link {
+  color: #495057;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-radius: 0;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+  background-color: rgba(0, 123, 255, 0.1);
+  color: #007bff;
+  border-left-color: #007bff;
+}
+
+.sidebar .nav-link.active {
+  background-color: rgba(0, 123, 255, 0.15);
+  color: #007bff;
+  border-left-color: #007bff;
+  font-weight: 600;
+}
+
+.sidebar .nav-link i {
+  width: 20px;
+  text-align: center;
+  margin-right: 0.5rem;
+}
+
+/* ===========================================
+   STATS CARDS
+   =========================================== */
+
+.border-left-primary {
+  border-left: 0.25rem solid #007bff !important;
+}
+
+.border-left-success {
+  border-left: 0.25rem solid #28a745 !important;
+}
+
+.border-left-info {
+  border-left: 0.25rem solid #17a2b8 !important;
+}
+
+.border-left-warning {
+  border-left: 0.25rem solid #ffc107 !important;
+}
+
+.text-xs {
+  font-size: 0.7rem;
+}
+
+.font-weight-bold {
+  font-weight: 700 !important;
+}
+
+.text-uppercase {
+  text-transform: uppercase !important;
+}
+
+.text-gray-800 {
+  color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+  color: #dddfeb !important;
+}
+
+/* ===========================================
+   CHART CONTAINERS
+   =========================================== */
+
+.chart-area {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+.chart-area canvas {
+  max-height: 300px;
+}
+
+/* ===========================================
+   HEALTH STATUS
+   =========================================== */
+
+.health-status {
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.health-status i {
+  margin-bottom: 1rem;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.1); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.1); }
+  70% { transform: scale(1); }
+}
+
+.health-tips {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.health-tips ul {
+  margin-bottom: 0;
+}
+
+.health-tips li {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* ===========================================
+   TIMELINE
+   =========================================== */
+
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e9ecef;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding-left: 2rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  top: 0.25rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #007bff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px #e9ecef;
+}
+
+.timeline-item.success::before {
+  background: #28a745;
+}
+
+.timeline-item.warning::before {
+  background: #ffc107;
+}
+
+.timeline-item.danger::before {
+  background: #dc3545;
+}
+
+.timeline-content {
+  background: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.timeline-title {
+  font-weight: 600;
+  color: #495057;
+  margin: 0;
+}
+
+.timeline-time {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.timeline-description {
+  color: #6c757d;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ===========================================
+   QUICK ACTIONS
+   =========================================== */
+
+.quick-actions .btn {
+  margin-bottom: 0.5rem;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.quick-actions .btn:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.quick-actions .btn i {
+  width: 20px;
+  text-align: center;
+  margin-right: 0.75rem;
+}
+
+.quick-info {
+  margin-top: 1rem;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item small {
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* ===========================================
+   NAVBAR ENHANCEMENTS
+   =========================================== */
+
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background-color: rgba(0, 123, 255, 0.95) !important;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.navbar-nav .nav-link {
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  transition: all 0.3s ease;
+  margin: 0 0.25rem;
+}
+
+.navbar-nav .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.navbar-nav .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.2);
+  font-weight: 600;
+}
+
+.navbar-nav .nav-link i {
+  margin-right: 0.5rem;
+  width: 16px;
+  text-align: center;
+}
+
+/* ===========================================
+   DROPDOWN MENUS
+   =========================================== */
+
+.dropdown-menu {
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0;
+  margin-top: 0.5rem;
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(0, 123, 255, 0.1);
+  color: #007bff;
+  transform: translateX(5px);
+}
+
+.dropdown-item i {
+  width: 16px;
+  text-align: center;
+  margin-right: 0.5rem;
+}
+
+.dropdown-divider {
+  margin: 0.5rem 0;
+  border-color: #e9ecef;
+}
+
+/* ===========================================
+   CARDS ENHANCEMENTS
+   =========================================== */
+
+.card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #dee2e6;
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h6 {
+  margin: 0;
+  color: #495057;
+  display: flex;
+  align-items: center;
+}
+
+.card-header h6 i {
+  margin-right: 0.5rem;
+  color: #007bff;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* ===========================================
+   BUTTONS ENHANCEMENTS
+   =========================================== */
+
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: all 0.3s ease;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+  color: white;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+  color: white;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #1e7e34 0%, #155724 100%);
+  color: white;
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%);
+  color: white;
+}
+
+.btn-info:hover {
+  background: linear-gradient(135deg, #117a8b 0%, #0c5460 100%);
+  color: white;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+  color: #212529;
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+  color: #212529;
+}
+
+.btn-outline-secondary {
+  border: 2px solid #6c757d;
+  color: #6c757d;
+  background: transparent;
+}
+
+.btn-outline-secondary:hover {
+  background: #6c757d;
+  color: white;
+}
+
+/* ===========================================
+   LOADING OVERLAY
+   =========================================== */
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  color: white;
+  text-align: center;
+}
+
+.loading-overlay .spinner-border {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.3em;
+}
+
+.loading-overlay h5 {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.loading-overlay p {
+  margin: 0;
+  opacity: 0.8;
+}
+
+/* ===========================================
+   RESPONSIVE DESIGN
+   =========================================== */
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: static;
+    height: auto;
+    box-shadow: none;
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  .sidebar .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+  }
+  
+  .sidebar .nav-link {
+    white-space: nowrap;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    margin-right: 0.5rem;
+  }
+  
+  .sidebar .nav-link:hover,
+  .sidebar .nav-link.active {
+    border-left: none;
+    border-bottom-color: #007bff;
+  }
+  
+  .chart-area {
+    height: 250px;
+  }
+  
+  .timeline {
+    padding-left: 1rem;
+  }
+  
+  .timeline::before {
+    left: 0.5rem;
+  }
+  
+  .timeline-item {
+    padding-left: 1.5rem;
+  }
+  
+  .timeline-item::before {
+    left: -0.25rem;
+  }
+  
+  .card-body {
+    padding: 1rem;
+  }
+  
+  .quick-actions .btn {
+    font-size: 0.875rem;
+    padding: 0.6rem 0.8rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .navbar-brand {
+    font-size: 1.25rem;
+  }
+  
+  .navbar-nav .nav-link {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.875rem;
+  }
+  
+  .card-header {
+    padding: 0.75rem 1rem;
+  }
+  
+  .card-body {
+    padding: 0.75rem;
+  }
+  
+  .chart-area {
+    height: 200px;
+  }
+  
+  .health-status {
+    padding: 1rem;
+  }
+  
+  .health-status i {
+    font-size: 2rem;
+  }
+  
+  .timeline-content {
+    padding: 0.75rem;
+  }
+  
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+/* ===========================================
+   DARK THEME SUPPORT
+   =========================================== */
+
+[data-bs-theme="dark"] .sidebar {
+  background-color: #2c3e50;
+  border-color: #34495e;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link {
+  color: #ecf0f1;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link:hover {
+  background-color: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link.active {
+  background-color: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+}
+
+[data-bs-theme="dark"] .card {
+  background-color: #34495e;
+  border-color: #2c3e50;
+}
+
+[data-bs-theme="dark"] .card-header {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  border-bottom-color: #2c3e50;
+  color: #ecf0f1;
+}
+
+[data-bs-theme="dark"] .timeline-content {
+  background-color: #34495e;
+  border-color: #2c3e50;
+  color: #ecf0f1;
+}
+
+[data-bs-theme="dark"] .timeline::before {
+  background: #2c3e50;
+}
+
+[data-bs-theme="dark"] .info-item {
+  border-bottom-color: #2c3e50;
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.6s ease-out;
+}
+
+.card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.sidebar {
+  animation: slideInLeft 0.6s ease-out;
+}
