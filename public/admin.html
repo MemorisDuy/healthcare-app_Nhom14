@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- Meta tags cho responsive và SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard Admin - Hệ thống Quản lý Y tế">
+  <meta name="author" content="Nguyễn Ngọc Duy">
+  
+  <!-- Tiêu đề trang -->
+  <title>Dashboard Admin - Healthcare App</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome cho icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js cho biểu đồ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/inline-fixes.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+      <!-- Logo và tên ứng dụng -->
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
+      </a>
+      
+      <!-- Mobile menu toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Navigation menu -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="dashboard.html">
+              <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="predict.html">
+              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="calendar.html">
+              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="drugs.html">
+              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="chat.html">
+              <i class="fas fa-robot me-1"></i>Chatbot
+            </a>
+          </li>
+          <li class="nav-item" id="communityNavItem">
+            <a class="nav-link" href="community.html">
+              <i class="fas fa-users me-1"></i>Cộng Đồng
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="admin.html">
+              <i class="fas fa-user-shield me-1"></i>Quản trị
+            </a>
+          </li>
+        </ul>
+        
+        <!-- User dropdown -->
+        <ul class="navbar-nav">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+              <i class="fas fa-user-circle me-1"></i>
+              <span id="userDisplayName">Admin</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" id="profileLink">
+                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
+              </a></li>
+              <li><a class="dropdown-item" href="#" id="logoutLink">
+                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid admin-container">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+        <div class="position-sticky pt-3">
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <a class="nav-link active" href="#overview">
+                <i class="fas fa-chart-pie me-2"></i>Tổng quan
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#users">
+                <i class="fas fa-users me-2"></i>Quản lý Users
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#patients">
+                <i class="fas fa-user-injured me-2"></i>Quản lý Bệnh nhân
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#doctors">
+                <i class="fas fa-user-md me-2"></i>Quản lý Bác sĩ
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#appointments">
+                <i class="fas fa-calendar-check me-2"></i>Quản lý Lịch hẹn
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#diseases">
+                <i class="fas fa-virus me-2"></i>Quản lý Bệnh
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#reports">
+                <i class="fas fa-chart-bar me-2"></i>Báo cáo
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#settings">
+                <i class="fas fa-cog me-2"></i>Cài đặt
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Main content area -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Welcome section -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">
+            <i class="fas fa-user-shield me-2 text-primary"></i>Dashboard Admin
+          </h1>
+          <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt me-1"></i>Làm mới
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportAllData()">
+              <i class="fas fa-download me-1"></i>Xuất dữ liệu
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert container -->
+        <div id="alertContainer"></div>
+
+        <!-- Overview section -->
+        <div id="overviewSection">
+          <!-- Stats cards -->
+          <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        Tổng Users
+                      </div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalUsers">0</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                        Tổng Bệnh nhân
+                      </div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalPatients">0</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-user-injured fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                        Tổng Bác sĩ
+                      </div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalDoctors">0</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-user-md fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                        Tổng Lịch hẹn
+                      </div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalAppointments">0</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="row mb-4">
+            <!-- User growth chart -->
+            <div class="col-xl-8 col-lg-7">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-line me-2"></i>Tăng trưởng người dùng
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="chart-area">
+                    <canvas id="userGrowthChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- System status -->
+            <div class="col-xl-4 col-lg-5">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                  <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-server me-2"></i>Trạng thái hệ thống
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="system-status">
+                    <div class="status-item mb-3">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span>Database</span>
+                        <span class="badge bg-success">Online</span>
+                      </div>
+                    </div>
+                    <div class="status-item mb-3">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span>API Services</span>
+                        <span class="badge bg-success">Online</span>
+                      </div>
+                    </div>
+                    <div class="status-item mb-3">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span>Email Service</span>
+                        <span class="badge bg-success">Online</span>
+                      </div>
+                    </div>
+                    <div class="status-item">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span>AI Services</span>
+                        <span class="badge bg-success">Online</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Management sections (hidden by default) -->
+        <div id="managementSections" class="d-none">
+          <!-- Users management -->
+          <div id="usersSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-users me-2 text-primary"></i>Quản lý Users
+              </h2>
+              <div class="btn-toolbar mb-2 mb-md-0">
+                <button type="button" class="btn btn-sm btn-primary" onclick="addUser()">
+                  <i class="fas fa-plus me-1"></i>Thêm User
+                </button>
+              </div>
+            </div>
+            <div class="card shadow">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="usersTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Users will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patients management -->
+          <div id="patientsSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-user-injured me-2 text-primary"></i>Quản lý Bệnh nhân
+              </h2>
+              <div class="btn-toolbar mb-2 mb-md-0">
+                <button type="button" class="btn btn-sm btn-primary" onclick="addPatient()">
+                  <i class="fas fa-plus me-1"></i>Thêm Bệnh nhân
+                </button>
+              </div>
+            </div>
+            <div class="card shadow">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="patientsTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Tên</th>
+                        <th>Tuổi</th>
+                        <th>Giới tính</th>
+                        <th>Email</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Patients will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctors management -->
+          <div id="doctorsSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-user-md me-2 text-primary"></i>Quản lý Bác sĩ
+              </h2>
+              <div class="btn-toolbar mb-2 mb-md-0">
+                <button type="button" class="btn btn-sm btn-primary" onclick="addDoctor()">
+                  <i class="fas fa-plus me-1"></i>Thêm Bác sĩ
+                </button>
+              </div>
+            </div>
+            <div class="card shadow">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="doctorsTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Tên</th>
+                        <th>Chuyên khoa</th>
+                        <th>Liên hệ</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Doctors will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appointments management -->
+          <div id="appointmentsSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-calendar-check me-2 text-primary"></i>Quản lý Lịch hẹn
+              </h2>
+            </div>
+            <div class="card shadow">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="appointmentsTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Bệnh nhân</th>
+                        <th>Bác sĩ</th>
+                        <th>Thời gian</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Appointments will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diseases management -->
+          <div id="diseasesSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-virus me-2 text-primary"></i>Quản lý Bệnh
+              </h2>
+              <div class="btn-toolbar mb-2 mb-md-0">
+                <button type="button" class="btn btn-sm btn-primary" onclick="addDisease()">
+                  <i class="fas fa-plus me-1"></i>Thêm Bệnh
+                </button>
+              </div>
+            </div>
+            <div class="card shadow">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="diseasesTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Tên bệnh</th>
+                        <th>Mã ICD</th>
+                        <th>Mô tả</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Diseases will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports section -->
+          <div id="reportsSection" class="management-section">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h2 class="h3">
+                <i class="fas fa-chart-bar me-2 text-primary"></i>Báo cáo & Thống kê
+              </h2>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                  <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Xuất báo cáo</h6>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-grid gap-2">
+                      <button class="btn btn-outline-primary" onclick="exportReport('users')">
+                        <i class="fas fa-users me-2"></i>Báo cáo Users
+                      </button>
+                      <button class="btn btn-outline-success" onclick="exportReport('patients')">
+                        <i class="fas fa-user-injured me-2"></i>Báo cáo Bệnh nhân
+                      </button>
+                      <button class="btn btn-outline-info" onclick="exportReport('appointments')">
+                        <i class="fas fa-calendar-check me-2"></i>Báo cáo Lịch hẹn
+                      </button>
+                      <button class="btn btn-outline-warning" onclick="exportReport('predictions')">
+                        <i class="fas fa-brain me-2"></i>Báo cáo Dự đoán
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                  <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Thống kê chi tiết</h6>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-grid gap-2">
+                      <button class="btn btn-outline-primary" onclick="showDetailedStats('users')">
+                        <i class="fas fa-chart-pie me-2"></i>Thống kê Users
+                      </button>
+                      <button class="btn btn-outline-success" onclick="showDetailedStats('appointments')">
+                        <i class="fas fa-chart-line me-2"></i>Thống kê Lịch hẹn
+                      </button>
+                      <button class="btn btn-outline-info" onclick="showDetailedStats('predictions')">
+                        <i class="fas fa-chart-bar me-2"></i>Thống kê Dự đoán
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Đang tải...</span>
+    </div>
+    <div class="mt-3">
+      <h5>Đang xử lý...</h5>
+      <p class="text-muted">Vui lòng chờ trong giây lát</p>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/adminController.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
+

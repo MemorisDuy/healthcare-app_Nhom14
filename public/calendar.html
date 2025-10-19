@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- Meta tags cho responsive và SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý lịch hẹn - Hệ thống Quản lý Y tế">
+  <meta name="author" content="Nguyễn Ngọc Duy">
+  
+  <!-- Tiêu đề trang -->
+  <title>Quản lý lịch hẹn - Healthcare App</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome cho icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/navbar-custom.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/inline-fixes.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+      <!-- Logo và tên ứng dụng -->
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
+      </a>
+      
+      <!-- Mobile menu toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <!-- Navigation menu -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="dashboard.html">
+              <i class="fas fa-home me-1"></i>Trang chủ
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="predict.html">
+              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="calendar.html">
+              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="drugs.html">
+              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="chat.html">
+              <i class="fas fa-robot me-1"></i>Chatbot
+            </a>
+          </li>
+          <li class="nav-item" id="communityNavItem">
+            <a class="nav-link" href="community.html">
+              <i class="fas fa-users me-1"></i>Cộng Đồng
+            </a>
+          </li>
+          <li class="nav-item d-none" id="adminNavItem">
+            <a class="nav-link" href="admin.html">
+              <i class="fas fa-user-shield me-1"></i>Quản trị
+            </a>
+          </li>
+        </ul>
+        
+        <!-- User dropdown -->
+        <ul class="navbar-nav">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-user-circle me-2"></i>
+              <span id="userDisplayName">User</span>
+              <span id="userRoleBadge" class="badge ms-2"></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" href="#" id="profileLink">
+                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#" id="logoutLink">
+                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid calendar-container">
+    <div class="row">
+      <!-- Main content area -->
+      <main class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">
+            <i class="fas fa-calendar-check me-2 text-primary"></i>Quản lý lịch hẹn
+          </h1>
+          <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshAppointments()">
+                <i class="fas fa-sync-alt me-1"></i>Làm mới
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#appointmentModal">
+              <i class="fas fa-plus me-1"></i>Đặt lịch hẹn
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert container -->
+        <div id="alertContainer"></div>
+
+        <!-- Stats cards -->
+        <div class="row mb-4">
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+              <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                  <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                      Tổng lịch hẹn
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalAppointments">0</div>
+                  </div>
+                  <div class="col-auto">
+                    <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+              <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                  <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                      Đã xác nhận
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="confirmedAppointments">0</div>
+                  </div>
+                  <div class="col-auto">
+                    <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+              <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                  <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                      Chờ xác nhận
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="pendingAppointments">0</div>
+                  </div>
+                  <div class="col-auto">
+                    <i class="fas fa-clock fa-2x text-gray-300"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+              <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                  <div class="col mr-2">
+                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                      Đã hủy
+                    </div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="cancelledAppointments">0</div>
+                  </div>
+                  <div class="col-auto">
+                    <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appointments list -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card shadow mb-4">
+              <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                  <i class="fas fa-list me-2"></i>Danh sách lịch hẹn
+                </h6>
+                <div class="btn-group" role="group">
+                  <input type="radio" class="btn-check" name="statusFilter" id="all" value="all" checked>
+                  <label class="btn btn-outline-primary btn-sm" for="all">Tất cả</label>
+
+                  <input type="radio" class="btn-check" name="statusFilter" id="pending" value="pending">
+                  <label class="btn btn-outline-warning btn-sm" for="pending">Chờ xác nhận</label>
+
+                  <input type="radio" class="btn-check" name="statusFilter" id="confirmed" value="confirmed">
+                  <label class="btn btn-outline-success btn-sm" for="confirmed">Đã xác nhận</label>
+
+                  <input type="radio" class="btn-check" name="statusFilter" id="cancelled" value="cancelled">
+                  <label class="btn btn-outline-danger btn-sm" for="cancelled">Đã hủy</label>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="appointmentsList">
+                  <!-- Appointments will be loaded here -->
+                  <div class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <p>Đang tải lịch hẹn...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div class="modal fade" id="appointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-calendar-plus me-2"></i>Đặt lịch hẹn mới
+          </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" title="Close modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="appointmentForm">
+            <!-- Chọn bác sĩ -->
+            <div class="mb-3">
+              <label for="doctorSelect" class="form-label fw-semibold">
+                <i class="fas fa-user-md me-1"></i>Chọn bác sĩ *
+              </label>
+              <select class="form-select" id="doctorSelect" required>
+                <option value="">-- Chọn bác sĩ --</option>
+              </select>
+              <div class="invalid-feedback">Vui lòng chọn bác sĩ</div>
+            </div>
+            
+            <!-- Chọn địa điểm khám (hiện sau khi chọn bác sĩ) -->
+            <div class="mb-3" id="locationSelectContainer" style="display: none;">
+              <label for="locationSelect" class="form-label fw-semibold">
+                <i class="fas fa-map-marker-alt me-1"></i>Chọn địa điểm khám *
+              </label>
+              <select class="form-select" id="locationSelect" required>
+                <option value="">-- Chọn địa điểm --</option>
+              </select>
+              <div class="invalid-feedback">Vui lòng chọn địa điểm khám</div>
+              <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>Chọn phòng khám/bệnh viện gần bạn nhất để dễ dàng di chuyển
+              </small>
+            </div>
+            
+            <!-- Ngày và giờ hẹn -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="appointmentDate" class="form-label fw-semibold">
+                  <i class="fas fa-calendar me-1"></i>Ngày hẹn *
+                </label>
+                <input type="date" class="form-control" id="appointmentDate" required>
+                <div class="invalid-feedback">Vui lòng chọn ngày hẹn</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="appointmentTime" class="form-label fw-semibold">
+                  <i class="fas fa-clock me-1"></i>Giờ hẹn *
+                </label>
+                <input type="time" class="form-control" id="appointmentTime" required>
+                <div class="invalid-feedback">Vui lòng chọn giờ hẹn</div>
+              </div>
+            </div>
+            
+            <!-- Thời gian dự kiến -->
+            <div class="mb-3">
+              <label for="appointmentDuration" class="form-label fw-semibold">
+                <i class="fas fa-hourglass-half me-1"></i>Thời gian dự kiến
+              </label>
+              <select class="form-select" id="appointmentDuration">
+                <option value="30">30 phút</option>
+                <option value="45">45 phút</option>
+                <option value="60" selected>1 giờ</option>
+                <option value="90">1.5 giờ</option>
+              </select>
+            </div>
+            
+            <!-- THÔNG TIN LIÊN HỆ CỦA BỆNH NHÂN -->
+            <div class="alert alert-warning" role="alert">
+              <h6 class="alert-heading mb-2">
+                <i class="fas fa-exclamation-circle me-2"></i>Thông tin liên hệ của bạn
+              </h6>
+              <p class="mb-0" style="font-size: 0.9rem;">
+                Vui lòng cung cấp email và số điện thoại để nhận thông báo khi bác sĩ xác nhận lịch hẹn.
+              </p>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="patientEmail" class="form-label fw-semibold">
+                  <i class="fas fa-envelope me-1"></i>Email của bạn *
+                </label>
+                <input type="email" class="form-control" id="patientEmail" required
+                       placeholder="example@email.com">
+                <small class="text-muted">Email để nhận thông báo xác nhận từ bác sĩ</small>
+                <div class="invalid-feedback">Vui lòng nhập email hợp lệ</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="patientPhone" class="form-label fw-semibold">
+                  <i class="fas fa-phone me-1"></i>Số điện thoại *
+                </label>
+                <input type="tel" class="form-control" id="patientPhone" required
+                       placeholder="0123456789" pattern="[0-9]{10,11}">
+                <small class="text-muted">Số điện thoại để bác sĩ liên hệ</small>
+                <div class="invalid-feedback">Vui lòng nhập số điện thoại (10-11 số)</div>
+              </div>
+            </div>
+            
+            <!-- Ghi chú -->
+            <div class="mb-3">
+              <label for="appointmentNotes" class="form-label fw-semibold">
+                <i class="fas fa-sticky-note me-1"></i>Ghi chú (không bắt buộc)
+              </label>
+              <textarea class="form-control" id="appointmentNotes" rows="3" 
+                        placeholder="Mô tả triệu chứng hoặc lý do khám..."></textarea>
+            </div>
+            
+            <!-- Thông báo quy trình -->
+            <div class="alert alert-info mb-0" role="alert">
+              <h6 class="alert-heading mb-2">
+                <i class="fas fa-info-circle me-2"></i>Quy trình đặt lịch hẹn
+              </h6>
+              <ol class="mb-2 ps-3" style="font-size: 0.9rem;">
+                <li>Bạn đặt lịch hẹn + nhập email/SĐT → Lịch có trạng thái <strong>"Chờ xác nhận"</strong></li>
+                <li>Bác sĩ vào hệ thống để <strong>xem và duyệt lịch hẹn</strong></li>
+                <li><strong>📧 Bạn sẽ nhận email xác nhận</strong> khi bác sĩ duyệt lịch</li>
+                <li>✅ Chỉ đến khám khi lịch có trạng thái <strong>"Đã xác nhận"</strong></li>
+              </ol>
+              <p class="mb-0 text-muted" style="font-size: 0.85rem;">
+                <i class="fas fa-exclamation-triangle me-1"></i>
+                <strong>Lưu ý:</strong> Chưa nhận được email xác nhận thì chưa được đến khám!
+              </p>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-1"></i>Hủy
+          </button>
+          <button type="button" class="btn btn-primary" id="submitAppointment">
+            <i class="fas fa-calendar-plus me-1"></i>Đặt lịch hẹn
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Detail Modal -->
+  <div class="modal fade" id="appointmentDetailModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-calendar-alt me-2"></i>Chi tiết lịch hẹn
+          </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" title="Close modal"></button>
+        </div>
+        <div class="modal-body" id="appointmentDetailContent">
+          <!-- Content will be loaded here -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-danger d-none" id="deleteAppointmentBtn">
+            <i class="fas fa-trash me-1"></i>Xóa lịch hẹn
+          </button>
+          <button type="button" class="btn btn-warning d-none" id="cancelAppointmentBtn">
+            <i class="fas fa-times me-1"></i>Hủy lịch hẹn
+          </button>
+          <button type="button" class="btn btn-success d-none" id="confirmAppointmentBtn">
+            <i class="fas fa-check me-1"></i>Xác nhận
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Đang xử lý...</span>
+    </div>
+    <div class="mt-3">
+      <h5>Đang xử lý lịch hẹn...</h5>
+      <p class="text-muted">Vui lòng chờ trong giây lát</p>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calendar.js"></script>
+  
+  <script>
+    // Setup dropdown menu functionality for calendar page
+    document.addEventListener('DOMContentLoaded', function() {
+      const userDropdown = document.getElementById('userDropdown');
+      if (userDropdown) {
+        userDropdown.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const dropdownMenu = this.nextElementSibling;
+          if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+              if (menu !== dropdownMenu) menu.classList.remove('show');
+            });
+            dropdownMenu.classList.toggle('show');
+          }
+        });
+      }
+      
+      setTimeout(function() {
+        const profileLink = document.getElementById('profileLink');
+        if (profileLink && typeof showProfile === 'function') {
+          profileLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showProfile(e);
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
+          });
+        }
+        
+        const logoutLink = document.getElementById('logoutLink');
+        if (logoutLink && typeof handleLogout === 'function') {
+          logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleLogout(e);
+          });
+        }
+      }, 500);
+      
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+          document.querySelectorAll('.dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

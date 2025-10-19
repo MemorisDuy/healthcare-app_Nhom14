@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- Meta tags cho responsive và SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hệ thống Quản lý Y tế và Dự đoán Bệnh - Ứng dụng AI thông minh cho chăm sóc sức khỏe">
+  <meta name="keywords" content="y tế, dự đoán bệnh, AI, chatbot, lịch hẹn, thuốc">
+  <meta name="author" content="Nguyễn Ngọc Duy">
+  
+  <!-- Tiêu đề trang -->
+  <title>Healthcare App - Hệ thống Quản lý Y tế Thông minh</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome cho icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body class="auth-body">
+  <!-- Loading spinner -->
+  <div id="loadingSpinner" class="loading-spinner d-none">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Đang tải...</span>
+    </div>
+  </div>
+
+  <!-- Main container -->
+  <div class="container-fluid min-vh-100 d-flex align-items-center">
+    <div class="container">
+      <!-- Header với logo và tiêu đề -->
+      <div class="row justify-content-center mb-5">
+        <div class="col-lg-8 text-center">
+          <div class="logo-container mb-4">
+            <i class="fas fa-hospital-alt fa-4x text-primary mb-3"></i>
+            <h1 class="display-4 fw-bold text-primary">Healthcare App</h1>
+            <p class="lead text-muted">Hệ thống Quản lý Y tế và Dự đoán Bệnh Thông minh</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form container -->
+      <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7 col-sm-9">
+          <!-- Login Form -->
+          <div id="loginCard" class="card shadow-lg border-0">
+            <div class="card-body p-5">
+              <div class="text-center mb-4">
+                <h2 class="card-title fw-bold text-primary">
+                  <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                </h2>
+                <p class="text-muted">Chào mừng bạn quay trở lại!</p>
+              </div>
+
+              <!-- Alert messages -->
+              <div id="alertContainer"></div>
+
+              <!-- Login form -->
+              <form id="loginForm" novalidate>
+                <div class="mb-3">
+                  <label for="username" class="form-label fw-semibold">
+                    <i class="fas fa-user me-1"></i>Tên đăng nhập
+                  </label>
+                  <input type="text" class="form-control form-control-lg" id="username" 
+                         placeholder="Nhập tên đăng nhập" required>
+                  <div class="invalid-feedback"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="password" class="form-label fw-semibold">
+                    <i class="fas fa-lock me-1"></i>Mật khẩu
+                  </label>
+                  <div class="input-group">
+                    <input type="password" class="form-control form-control-lg" id="password" 
+                           placeholder="Nhập mật khẩu" required>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" title="Toggle password visibility">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback"></div>
+                </div>
+
+                <div class="mb-3 form-check">
+                  <input type="checkbox" class="form-check-input" id="rememberMe">
+                  <label class="form-check-label" for="rememberMe">
+                    Ghi nhớ đăng nhập
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" id="loginBtn">
+                  <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                </button>
+              </form>
+
+              <!-- Quick login buttons -->
+              <div class="text-center mb-3">
+                <p class="text-muted small">Tài khoản demo:</p>
+                <div class="btn-group w-100" role="group">
+                  <button type="button" class="btn btn-outline-success btn-sm" onclick="quickLogin('admin', 'admin123')">
+                    <i class="fas fa-user-shield me-1"></i>Admin
+                  </button>
+                  <button type="button" class="btn btn-outline-info btn-sm" onclick="quickLogin('patient1', 'patient123')">
+                    <i class="fas fa-user me-1"></i>Patient
+                  </button>
+                  <button type="button" class="btn btn-outline-warning btn-sm" onclick="quickLogin('doctor1', 'doctor123')">
+                    <i class="fas fa-user-md me-1"></i>Doctor
+                  </button>
+                </div>
+              </div>
+
+              <!-- Register link -->
+              <div class="text-center">
+                <p class="mb-0">Chưa có tài khoản? 
+                  <a href="#" id="showRegister" class="text-decoration-none fw-semibold">
+                    <i class="fas fa-user-plus me-1"></i>Đăng ký ngay
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Register Form (ẩn ban đầu) -->
+          <div id="registerCard" class="card shadow-lg border-0 d-none">
+            <div class="card-body p-5">
+              <div class="text-center mb-4">
+                <h2 class="card-title fw-bold text-success">
+                  <i class="fas fa-user-plus me-2"></i>Đăng ký tài khoản
+                </h2>
+                <p class="text-muted">Tạo tài khoản mới để sử dụng dịch vụ</p>
+              </div>
+
+              <!-- Register form -->
+              <form id="registerForm" novalidate>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="regUsername" class="form-label fw-semibold">
+                      <i class="fas fa-user me-1"></i>Tên đăng nhập
+                    </label>
+                    <input type="text" class="form-control" id="regUsername" 
+                           placeholder="Tên đăng nhập" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="regEmail" class="form-label fw-semibold">
+                      <i class="fas fa-envelope me-1"></i>Email
+                    </label>
+                    <input type="email" class="form-control" id="regEmail" 
+                           placeholder="Email của bạn" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="regPassword" class="form-label fw-semibold">
+                      <i class="fas fa-lock me-1"></i>Mật khẩu
+                    </label>
+                    <input type="password" class="form-control" id="regPassword" 
+                           placeholder="Mật khẩu" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="regConfirmPassword" class="form-label fw-semibold">
+                      <i class="fas fa-lock me-1"></i>Xác nhận mật khẩu
+                    </label>
+                    <input type="password" class="form-control" id="regConfirmPassword" 
+                           placeholder="Nhập lại mật khẩu" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="regName" class="form-label fw-semibold">
+                      <i class="fas fa-id-card me-1"></i>Họ và tên
+                    </label>
+                    <input type="text" class="form-control" id="regName" 
+                           placeholder="Họ và tên đầy đủ" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-md-3 mb-3">
+                    <label for="regAge" class="form-label fw-semibold">
+                      <i class="fas fa-calendar me-1"></i>Tuổi
+                    </label>
+                    <input type="number" class="form-control" id="regAge" 
+                           placeholder="Tuổi" min="1" max="120" required>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-md-3 mb-3">
+                    <label for="regGender" class="form-label fw-semibold">
+                      <i class="fas fa-venus-mars me-1"></i>Giới tính
+                    </label>
+                    <select class="form-select" id="regGender" required>
+                      <option value="">Chọn giới tính</option>
+                      <option value="male">Nam</option>
+                      <option value="female">Nữ</option>
+                      <option value="other">Khác</option>
+                    </select>
+                    <div class="invalid-feedback"></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="regRole" class="form-label fw-semibold">
+                    <i class="fas fa-user-tag me-1"></i>Vai trò
+                  </label>
+                  <select class="form-select form-select-lg" id="regRole" required>
+                    <option value="">Chọn vai trò của bạn</option>
+                    <option value="patient">🏥 Bệnh nhân - Người dùng thông thường</option>
+                    <option value="doctor">👨‍⚕️ Bác sĩ - Chuyên gia y tế</option>
+                    <option value="admin">👑 Quản trị viên - Quản lý hệ thống</option>
+                  </select>
+                  <div class="invalid-feedback">Vui lòng chọn vai trò</div>
+                  <small class="form-text text-muted">
+                    💡 Chọn vai trò phù hợp để sử dụng các chức năng tương ứng
+                  </small>
+                </div>
+
+                <div class="mb-3">
+                  <label for="regAddress" class="form-label fw-semibold">
+                    <i class="fas fa-map-marker-alt me-1"></i>Địa chỉ
+                  </label>
+                  <textarea class="form-control" id="regAddress" rows="2" 
+                            placeholder="Địa chỉ của bạn (tùy chọn)"></textarea>
+                </div>
+
+                <div class="mb-3 form-check">
+                  <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                  <label class="form-check-label" for="agreeTerms">
+                    Tôi đồng ý với <a href="#" class="text-decoration-none">Điều khoản sử dụng</a>
+                  </label>
+                  <div class="invalid-feedback">Vui lòng đồng ý với điều khoản sử dụng</div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg w-100 mb-3" id="registerBtn">
+                  <i class="fas fa-user-plus me-2"></i>Đăng ký
+                </button>
+              </form>
+
+              <!-- Back to login -->
+              <div class="text-center">
+                <p class="mb-0">Đã có tài khoản? 
+                  <a href="#" id="showLogin" class="text-decoration-none fw-semibold">
+                    <i class="fas fa-sign-in-alt me-1"></i>Đăng nhập ngay
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features showcase -->
+      <div class="row justify-content-center mt-5">
+        <div class="col-lg-10">
+          <div class="row text-center">
+            <div class="col-md-3 mb-4">
+              <div class="feature-card p-4">
+                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                <h5>Dự đoán bệnh AI</h5>
+                <p class="text-muted small">Phân tích triệu chứng và dự đoán bệnh chính xác</p>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="feature-card p-4">
+                <i class="fas fa-robot fa-3x text-success mb-3"></i>
+                <h5>Chatbot tư vấn</h5>
+                <p class="text-muted small">Tư vấn sức khỏe 24/7 với AI thông minh</p>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="feature-card p-4">
+                <i class="fas fa-calendar-check fa-3x text-warning mb-3"></i>
+                <h5>Đặt lịch hẹn</h5>
+                <p class="text-muted small">Đặt lịch hẹn với bác sĩ dễ dàng</p>
+              </div>
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="feature-card p-4">
+                <i class="fas fa-pills fa-3x text-info mb-3"></i>
+                <h5>Tra cứu thuốc</h5>
+                <p class="text-muted small">Thông tin thuốc và tương tác chi tiết</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-light text-center py-3 mt-auto">
+    <div class="container">
+      <p class="mb-0 text-muted">
+        &copy; 2024 Healthcare App. Phát triển bởi 
+        <a href="mailto:nguyenngocduy0358591058@gmail.com" class="text-decoration-none">Nguyễn Ngọc Duy</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="js/auth.js"></script>
+</body>
+</html>

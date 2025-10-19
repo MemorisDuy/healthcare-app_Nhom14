@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chatbot AI - Trợ lý sức khỏe thông minh">
+  <title>Chatbot AI - Healthcare App</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/navbar-custom.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
+      </a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="dashboard.html">
+              <i class="fas fa-home me-1"></i>Trang chủ
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="predict.html">
+              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="calendar.html">
+              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="drugs.html">
+              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="chat.html">
+              <i class="fas fa-robot me-1"></i>Chatbot
+            </a>
+          </li>
+          <li class="nav-item" id="communityNavItem">
+            <a class="nav-link" href="community.html">
+              <i class="fas fa-users me-1"></i>Cộng Đồng
+            </a>
+          </li>
+          <li class="nav-item d-none" id="adminNavItem">
+            <a class="nav-link" href="admin.html">
+              <i class="fas fa-user-shield me-1"></i>Quản trị
+            </a>
+          </li>
+        </ul>
+        
+        <ul class="navbar-nav">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-user-circle me-2"></i>
+              <span id="userDisplayName">User</span>
+              <span id="userRoleBadge" class="badge ms-2"></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" href="#" id="profileLink">
+                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
+              </a></li>
+              <li><a class="dropdown-item" href="#" id="settingsLink">
+                <i class="fas fa-cog me-2"></i>Cài đặt
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#" id="logoutLink">
+                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container-fluid">
+      <!-- Alert Container -->
+      <div id="alertContainer" class="position-fixed top-0 end-0 p-3 alert-container"></div>
+      
+      <div class="row">
+        <!-- Chat Container -->
+        <div class="col-lg-8 mx-auto">
+          <div class="chat-container card shadow">
+            <!-- Chat Header -->
+            <div class="chat-header bg-primary text-white p-3">
+              <div class="d-flex align-items-center">
+                <div class="chat-avatar bg-white text-primary me-3 position-relative">
+                  <i class="fas fa-robot fa-2x"></i>
+                  <span class="online-status"></span>
+                </div>
+                <div class="flex-grow-1">
+                  <h5 class="mb-0">Trợ lý AI Sức Khỏe</h5>
+                  <small class="d-flex align-items-center">
+                    <span class="status-dot me-1"></span>
+                    <span id="chatStatus">Đang hoạt động</span>
+                  </small>
+                </div>
+                <button class="btn btn-light btn-sm" id="clearChatBtn" title="Xóa lịch sử chat">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+              <div class="welcome-message text-center py-5">
+                <i class="fas fa-robot fa-5x text-primary mb-4 robot-welcome"></i>
+                <h3 class="fw-bold mb-2">Xin chào! 👋</h3>
+                <p class="text-muted mb-4">Tôi là trợ lý AI sức khỏe của bạn. Hãy đặt câu hỏi hoặc chọn một trong các gợi ý dưới đây</p>
+                <div class="quick-questions mt-4">
+                  <p class="fw-bold mb-3">💡 Câu hỏi gợi ý:</p>
+                  <div class="row g-2">
+                    <div class="col-md-6">
+                      <button class="btn btn-outline-primary btn-sm w-100 py-2 rounded-pill" onclick="sendQuickQuestion('Làm thế nào để giảm đau đầu?')">
+                        <i class="fas fa-headache me-2"></i>Làm thế nào để giảm đau đầu?
+                      </button>
+                    </div>
+                    <div class="col-md-6">
+                      <button class="btn btn-outline-primary btn-sm w-100 py-2 rounded-pill" onclick="sendQuickQuestion('Triệu chứng cảm cúm là gì?')">
+                        <i class="fas fa-viruses me-2"></i>Triệu chứng cảm cúm là gì?
+                      </button>
+                    </div>
+                    <div class="col-md-12">
+                      <button class="btn btn-outline-primary btn-sm w-100 py-2 rounded-pill" onclick="sendQuickQuestion('Cách phòng ngừa bệnh tim mạch?')">
+                        <i class="fas fa-heart me-2"></i>Cách phòng ngừa bệnh tim mạch?
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input p-3 border-top">
+              <form id="chatForm" class="d-flex gap-2">
+                <input 
+                  type="text" 
+                  id="messageInput" 
+                  class="form-control" 
+                  placeholder="Nhập câu hỏi của bạn..." 
+                  required
+                  autocomplete="off"
+                >
+                <button type="submit" class="btn btn-primary" id="sendBtn">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </form>
+              <div class="text-muted small mt-2">
+                <i class="fas fa-info-circle me-1"></i>
+                Lưu ý: Đây chỉ là tư vấn sơ bộ. Hãy gặp bác sĩ cho các vấn đề nghiêm trọng.
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat History -->
+          <div class="card shadow mt-4">
+            <div class="card-header bg-light">
+              <h5 class="mb-0">
+                <i class="fas fa-history me-2"></i>Lịch sử trò chuyện
+              </h5>
+            </div>
+            <div class="card-body">
+              <div id="chatHistory">
+                <div class="text-center text-muted">
+                  <i class="fas fa-clock fa-2x mb-2"></i>
+                  <p>Chưa có lịch sử trò chuyện</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/chat.js"></script>
+  
+  <script>
+    // Setup dropdown menu functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🎯 Initializing chat page dropdown...');
+      
+      // Handle dropdown toggle
+      const userDropdown = document.getElementById('userDropdown');
+      
+      if (userDropdown) {
+        userDropdown.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const dropdownMenu = this.nextElementSibling;
+          if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+            // Close all other dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+              if (menu !== dropdownMenu) {
+                menu.classList.remove('show');
+              }
+            });
+            
+            // Toggle current dropdown
+            dropdownMenu.classList.toggle('show');
+            console.log('Dropdown toggled:', dropdownMenu.classList.contains('show'));
+          }
+        });
+      }
+      
+      // Setup profile link
+      setTimeout(function() {
+        const profileLink = document.getElementById('profileLink');
+        if (profileLink && typeof showProfile === 'function') {
+          profileLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showProfile(e);
+            // Close dropdown after clicking
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+              menu.classList.remove('show');
+            });
+          });
+          console.log('✅ Profile link initialized');
+        }
+        
+        const logoutLink = document.getElementById('logoutLink');
+        if (logoutLink && typeof handleLogout === 'function') {
+          logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleLogout(e);
+          });
+          console.log('✅ Logout link initialized');
+        }
+      }, 500);
+      
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+          document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+            menu.classList.remove('show');
+          });
+        }
+      });
+      
+      console.log('✅ Chat page dropdown functionality initialized');
+    });
+  </script>
+</body>
+</html>
+
