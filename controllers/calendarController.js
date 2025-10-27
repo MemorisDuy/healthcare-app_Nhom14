@@ -384,12 +384,309 @@ const handleGoogleCallback = async (req, res) => {
   }
 };
 
+/**
+ * Đổi lịch hẹn
+ */
+const rescheduleAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const { dateTime } = req.body;
+
+    if (!dateTime) {
+      return res.status(400).json({
+        success: false,
+        error: 'Vui lòng cung cấp ngày giờ mới'
+      });
+    }
+
+    const appointment = await getAppointmentById(appointmentId);
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        error: 'Không tìm thấy lịch hẹn'
+      });
+    }
+
+    const patient = await getPatientByUserId(req.user.id);
+    if (!patient || appointment.patient_id !== patient.patient_id) {
+      return res.status(403).json({
+        success: false,
+        error: 'Không có quyền đổi lịch hẹn này'
+      });
+    }
+
+    const newDateTime = new Date(dateTime);
+    const hasConflict = await hasAppointmentConflict(appointment.doctor_id, newDateTime, appointmentId);
+    
+    if (hasConflict) {
+      return res.status(400).json({
+        success: false,
+        error: 'Bác sĩ đã có lịch hẹn khác trong khoảng thời gian này'
+      });
+    }
+
+    const { updateAppointment } = require('../models/appointment');
+    await updateAppointment(appointmentId, { date_time: newDateTime });
+
+    res.json({
+      success: true,
+      message: 'Đổi lịch hẹn thành công'
+    });
+  } catch (err) {
+    logger.error(`Lỗi đổi lịch hẹn: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Lấy thống kê lịch hẹn
+ */
+const getAppointmentStats = async (req, res) => {
+  try {
+    const patient = await getPatientByUserId(req.user.id);
+    if (!patient) {
+      return res.status(404).json({
+        success: false,
+        error: 'Không tìm thấy hồ sơ bệnh nhân'
+      });
+    }
+
+    const { getAppointmentStats: getStats } = require('../models/appointment');
+    const stats = await getStats();
+
+    res.json({
+      success: true,
+      data: { stats }
+    });
+  } catch (err) {
+    logger.error(`Lỗi lấy thống kê lịch hẹn: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Lấy khung giờ trống của bác sĩ
+ */
+const getAvailableTimeSlots = async (req, res) => {
+  try {
+    const { doctorId, date } = req.query;
+
+    if (!doctorId || !date) {
+      return res.status(400).json({
+        success: false,
+        error: 'Vui lòng cung cấp doctorId và date'
+      });
+    }
+
+    const { getAppointmentsByDate } = require('../models/appointment');
+    const appointments = await getAppointmentsByDate(new Date(date), doctorId);
+
+    // Tạo time slots (8:00 - 17:00, mỗi slot 30 phút)
+    const slots = [];
+    for (let hour = 8; hour < 17; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const slotTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        const isBooked = appointments.some(apt => {
+          const aptTime = new Date(apt.date_time);
+          return aptTime.getHours() === hour && aptTime.getMinutes() === minute;
+        });
+        
+        slots.push({
+          time: slotTime,
+          available: !isBooked
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      data: { slots }
+    });
+  } catch (err) {
+    logger.error(`Lỗi lấy time slots: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Đồng bộ với Google Calendar
+ */
+const syncWithGoogleCalendar = async (req, res) => {
+  try {
+    res.json({
+      success: true,
+      message: 'Chức năng đang phát triển'
+    });
+  } catch (err) {
+    logger.error(`Lỗi đồng bộ Google Calendar: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Lấy lịch sử lịch hẹn
+ */
+const getAppointmentHistory = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const patient = await getPatientByUserId(req.user.id);
+    
+    if (!patient) {
+      return res.status(404).json({
+        success: false,
+        error: 'Không tìm thấy hồ sơ bệnh nhân'
+      });
+    }
+
+    const result = await getAppointmentsByPatient(patient.patient_id, parseInt(page), parseInt(limit));
+
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    logger.error(`Lỗi lấy lịch sử lịch hẹn: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Xuất lịch hẹn
+ */
+const exportAppointments = async (req, res) => {
+  try {
+    res.json({
+      success: true,
+      message: 'Chức năng đang phát triển'
+    });
+  } catch (err) {
+    logger.error(`Lỗi xuất lịch hẹn: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Lấy lịch hẹn của bác sĩ
+ */
+const getDoctorAppointments = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const { getAppointmentsByDoctor } = require('../models/appointment');
+    
+    // Giả sử doctor_id được lưu trong req.user
+    const result = await getAppointmentsByDoctor(req.user.doctor_id, parseInt(page), parseInt(limit));
+
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    logger.error(`Lỗi lấy lịch hẹn bác sĩ: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Cập nhật trạng thái lịch hẹn
+ */
+const updateAppointmentStatusController = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const { status } = req.body;
+
+    if (!['pending', 'confirmed', 'cancelled', 'completed'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Trạng thái không hợp lệ'
+      });
+    }
+
+    const success = await updateAppointmentStatus(appointmentId, status);
+    if (!success) {
+      return res.status(404).json({
+        success: false,
+        error: 'Không tìm thấy lịch hẹn'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Cập nhật trạng thái thành công'
+    });
+  } catch (err) {
+    logger.error(`Lỗi cập nhật trạng thái: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
+/**
+ * Xóa lịch hẹn (admin only)
+ */
+const deleteAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.params;
+    const { deleteAppointment: deleteAppt } = require('../models/appointment');
+    
+    const success = await deleteAppt(appointmentId);
+    if (!success) {
+      return res.status(404).json({
+        success: false,
+        error: 'Không tìm thấy lịch hẹn'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Xóa lịch hẹn thành công'
+    });
+  } catch (err) {
+    logger.error(`Lỗi xóa lịch hẹn: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Lỗi hệ thống'
+    });
+  }
+};
+
 module.exports = {
   createAppointment,
   getPatientAppointments,
   getAppointmentDetail,
   cancelAppointment,
   confirmAppointment,
+  rescheduleAppointment,
+  getAppointmentStats,
+  getAvailableTimeSlots,
   getGoogleAuthUrl,
-  handleGoogleCallback
+  handleGoogleCallback,
+  syncWithGoogleCalendar,
+  getAppointmentHistory,
+  exportAppointments,
+  getDoctorAppointments,
+  updateAppointmentStatus: updateAppointmentStatusController,
+  deleteAppointment
 };
