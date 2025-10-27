@@ -8,25 +8,27 @@
 let diseases = [];
 let isLoading = false;
 
-// Khởi tạo khi trang được tải
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('🚀 Khởi tạo trang Predict...');
-    
-    // Kiểm tra authentication
+/**
+ * Khởi tạo chính cho module dự đoán. Được gọi từ main.js.
+ */
+function initializePredict() {
+    console.log('🚀 Khởi tạo trang Predict (được gọi từ main.js)...');
+
+    // Kiểm tra authentication (có thể để lại logic auth ở đây)
     if (typeof isAuthenticated === 'function' && !isAuthenticated()) {
-        console.warn('❌ Chưa đăng nhập, chuyển hướng về trang login');
-        window.location.href = 'index.html';
-        return;
+         console.warn('❌ Chưa đăng nhập, chuyển hướng về trang login');
+         window.location.href = 'index.html';
+         return;
     }
-    
+
     // Setup event listeners
     setupEventListeners();
-    
+
     // Load danh sách bệnh
     loadDiseases();
-    
+
     console.log('✅ Predict page initialized');
-});
+}
 
 /**
  * Thiết lập event listeners
@@ -43,18 +45,21 @@ function setupEventListeners() {
     // Nút xóa form
     const clearBtn = document.querySelector('button[onclick="clearForm()"]');
     if (clearBtn) {
+        clearBtn.removeAttribute('onclick'); // Xóa onclick cũ
         clearBtn.addEventListener('click', clearForm);
     }
     
     // Nút lịch sử
     const historyBtn = document.querySelector('button[onclick="showHistory()"]');
     if (historyBtn) {
+        historyBtn.removeAttribute('onclick'); // Xóa onclick cũ
         historyBtn.addEventListener('click', showPredictionHistory);
     }
     
     // Nút thông tin cấp cứu
     const emergencyBtn = document.querySelector('button[onclick="showEmergencyInfo()"]');
     if (emergencyBtn) {
+        emergencyBtn.removeAttribute('onclick'); // Xóa onclick cũ
         emergencyBtn.addEventListener('click', showEmergencyInfo);
     }
 }
@@ -125,6 +130,24 @@ async function handlePredictSubmit(e) {
         }
     });
     
+    // Tạo payload - CHỈ GỬI DỮ LIỆU CÓ GIÁ TRỊ
+    const payload = {
+        symptoms: symptoms
+    };
+    
+    // Thêm các field optional nếu có giá trị
+    // QUAN TRỌNG: age phải là NUMBER, không phải string
+    if (age && age.trim()) {
+        const ageNum = parseInt(age);
+        if (!isNaN(ageNum) && ageNum > 0 && ageNum <= 120) {
+            payload.age = ageNum; // ✅ Gửi số, không phải string
+        }
+    }
+    if (gender && gender.trim()) payload.gender = gender;
+    if (duration && duration.trim()) payload.duration = duration;
+    if (severity && severity.trim()) payload.severity = severity;
+    if (medicalHistory.length > 0) payload.medicalHistory = medicalHistory;
+    
     try {
         isLoading = true;
         showLoading(true);
@@ -135,6 +158,9 @@ async function handlePredictSubmit(e) {
             throw new Error('Không tìm thấy token xác thực');
         }
         
+        console.log('📤 Payload gửi đi:', payload);
+        console.log('📤 Payload JSON:', JSON.stringify(payload, null, 2));
+        
         // Gọi API
         const response = await fetch('/api/predict/symptoms', {
             method: 'POST',
@@ -142,20 +168,23 @@ async function handlePredictSubmit(e) {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({
-                symptoms,
-                age,
-                gender,
-                duration,
-                severity,
-                medicalHistory
-            })
+            body: JSON.stringify(payload)
         });
         
         const data = await response.json();
         
+        console.log('📥 Response status:', response.status);
+        console.log('📥 Response data:', data);
+        
         if (!response.ok) {
-            throw new Error(data.error || 'Lỗi khi dự đoán bệnh');
+            // Log chi tiết lỗi để debug
+            console.error('❌ Server trả về lỗi:', {
+                status: response.status,
+                statusText: response.statusText,
+                error: data.error,
+                details: data.details || data.message
+            });
+            throw new Error(data.error || data.message || 'Lỗi khi dự đoán bệnh');
         }
         
         if (data.success) {
@@ -470,8 +499,11 @@ function getAlertIcon(type) {
     return icons[type] || 'info-circle';
 }
 
-// Export functions để sử dụng trong HTML
+// ✅ Export functions NGAY LẬP TỨC khi file được load
+window.initializePredict = initializePredict;
 window.clearForm = clearForm;
 window.showHistory = showPredictionHistory;
 window.hideHistory = hideHistory;
 window.showEmergencyInfo = showEmergencyInfo;
+
+console.log('✅ predict.js loaded and functions exported to window');

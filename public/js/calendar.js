@@ -172,6 +172,9 @@ async function loadAppointmentStats() {
  * Cập nhật các thẻ thống kê
  */
 function updateStatsCards(stats) {
+    console.log('=== UPDATE STATS CARDS ===');
+    console.log('Stats data:', stats);
+    
     const elements = {
         totalAppointments: document.getElementById('totalAppointments'),
         confirmedAppointments: document.getElementById('confirmedAppointments'),
@@ -182,15 +185,19 @@ function updateStatsCards(stats) {
     // Cập nhật từng thẻ
     if (elements.totalAppointments) {
         elements.totalAppointments.textContent = stats.total || 0;
+        console.log('Total:', stats.total);
     }
     if (elements.confirmedAppointments) {
         elements.confirmedAppointments.textContent = stats.confirmed || 0;
+        console.log('Confirmed:', stats.confirmed);
     }
     if (elements.pendingAppointments) {
         elements.pendingAppointments.textContent = stats.pending || 0;
+        console.log('Pending:', stats.pending);
     }
     if (elements.cancelledAppointments) {
         elements.cancelledAppointments.textContent = stats.cancelled || 0;
+        console.log('Cancelled:', stats.cancelled);
     }
     
     console.log('✅ Stats cards updated');
@@ -572,50 +579,66 @@ async function viewAppointmentDetail(appointmentId) {
     }
 }
 
-/**
- * Hủy lịch hẹn
- */
 async function cancelAppointment(appointmentId) {
-    try {
-        console.log(`❌ Cancelling appointment: ${appointmentId}`);
-        
-        if (!confirm('Bạn có chắc chắn muốn hủy lịch hẹn này?')) {
-            return;
-        }
-        
-        showLoading(true);
-        
-        // ✅ SỬA: /api/appointments/:id/cancel → /api/calendar/:id/cancel
-        const response = await authenticatedFetch(`/api/calendar/${appointmentId}/cancel`, {
-            method: 'PUT'
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showAlert('Hủy lịch hẹn thành công!', 'success');
-            
-            // Đóng modal
-            const modal = bootstrap.Modal.getInstance(document.getElementById('appointmentDetailModal'));
-            if (modal) {
-                modal.hide();
-            }
-            
-            // Reload appointments
-            await loadAppointments();
-            await loadAppointmentStats();
-            
-            console.log('✅ Appointment cancelled successfully');
-        } else {
-            throw new Error(data.error || 'Failed to cancel appointment');
-        }
-        
-    } catch (error) {
-        console.error('❌ Error cancelling appointment:', error);
-        showAlert(`Lỗi khi hủy lịch hẹn: ${error.message}`, 'danger');
-    } finally {
-        showLoading(false);
+  try {
+    console.log(`❌ Cancelling appointment: ${appointmentId}`);
+    
+    // ✅ SweetAlert2 - Đẹp và hiện đại
+    const result = await Swal.fire({
+      title: 'Xác nhận hủy lịch hẹn',
+      text: 'Bạn có chắc chắn muốn hủy lịch hẹn này?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Có, hủy lịch!',
+      cancelButtonText: 'Không'
+    });
+    
+    if (!result.isConfirmed) {
+      return;
     }
+    
+    showLoading(true);
+    
+    const response = await authenticatedFetch(`/api/calendar/${appointmentId}/cancel`, {
+      method: 'PUT'
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      // ✅ Thông báo thành công
+      Swal.fire({
+        title: 'Thành công!',
+        text: 'Lịch hẹn đã được hủy',
+        icon: 'success',
+        timer: 2000
+      });
+      
+      // Đóng modal
+      const modal = bootstrap.Modal.getInstance(document.getElementById('appointmentDetailModal'));
+      if (modal) {
+        modal.hide();
+      }
+      
+      // Reload data
+      await loadAppointments();
+      await loadAppointmentStats();
+    } else {
+      throw new Error(data.error || 'Failed to cancel appointment');
+    }
+    
+  } catch (error) {
+    console.error('❌ Error:', error);
+    Swal.fire({
+      title: 'Lỗi!',
+      text: `Lỗi khi hủy lịch hẹn: ${error.message}`,
+      icon: 'error'
+    });
+  } finally {
+    showLoading(false);
+  }
 }
 
 /**

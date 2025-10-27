@@ -479,21 +479,16 @@ router.put('/:appointmentId/cancel', async (req, res) => {
     const { appointmentId } = req.params;
     logger.info(`User ${req.user.id} hủy lịch hẹn ${appointmentId}`);
     
-    const result = await cancelAppointment(appointmentId, req.user.id);
-    
-    if (result.success) {
-      logger.info(`Hủy lịch hẹn thành công: ${appointmentId}`);
-      res.json(result);
-    } else {
-      logger.warn(`Hủy lịch hẹn thất bại: ${result.error}`);
-      res.status(400).json(result);
-    }
+    // ✅ GỌI TRỰC TIẾP CONTROLLER (đã là route handler rồi)
+    await cancelAppointment(req, res);
   } catch (error) {
     logger.error(`Lỗi hủy lịch hẹn: ${error.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi hủy lịch hẹn'
-    });
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        error: 'Lỗi hệ thống khi hủy lịch hẹn'
+      });
+    }
   }
 });
 

@@ -514,30 +514,41 @@ const rescheduleAppointment = async (appointmentId, newDateTime, duration, userI
  */
 const getAppointmentStats = async (patientId) => {
   try {
-    // Implement logic thống kê
-    const stats = {
-      total: 0,
-      pending: 0,
-      confirmed: 0,
-      cancelled: 0,
-      completed: 0
-    };
+    const db = require('../config/database');
+    
+    console.log('=== GET APPOINTMENT STATS ===');
+    console.log('Patient ID:', patientId);
+    
+    // Lấy thống kê từ database
+    const [stats] = await db.execute(
+      `SELECT 
+        COUNT(*) as total,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
+        SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed,
+        SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
+        SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed
+      FROM appointments 
+      WHERE patient_id = ?`,
+      [patientId]
+    );
+    
+    console.log('Stats result:', stats[0]);
     
     logger.info(`Lấy thống kê lịch hẹn cho patient ${patientId}`);
     
     return {
-      success: true,
-      data: stats
+      total: parseInt(stats[0].total) || 0,
+      pending: parseInt(stats[0].pending) || 0,
+      confirmed: parseInt(stats[0].confirmed) || 0,
+      cancelled: parseInt(stats[0].cancelled) || 0,
+      completed: parseInt(stats[0].completed) || 0
     };
   } catch (err) {
+    console.error('❌ Error getting stats:', err);
     logger.error(`Lỗi lấy thống kê: ${err.message}`);
-    return {
-      success: false,
-      error: 'Lỗi hệ thống'
-    };
+    throw err;
   }
 };
-
 /**
  * Lấy khung giờ trống
  */
