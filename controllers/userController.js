@@ -2,7 +2,8 @@ const winston = require('winston');
 const { 
   getPatientByUserId, 
   updatePatient, 
-  searchPatients 
+  searchPatients,
+  createPatient 
 } = require('../models/patient');
 const { 
   getUserById, 
@@ -21,7 +22,6 @@ const {
 } = require('../models/chatLog');
 const { sendEmail } = require('../utils/email');
 
-// Logger cho user controller (giống như trong file router cũ)
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -39,16 +39,16 @@ const logger = winston.createLogger({
   ]
 });
 
-/**
- * Lấy thông tin profile của user hiện tại
- */
-const getProfile = async (req, res) => {
+ // Lấy thông tin profile của user hiện tại
+ 
+const getProfile = async (req, res, next) => {
   try {
-    logger.info(`User ${req.user.id} yêu cầu thông tin profile`);
+    const userId = req.user.id; 
+    logger.info(`User ${userId} yêu cầu thông tin profile`);
     
-    const user = await getUserById(req.user.id);
+    const user = await getUserById(userId);
     if (!user) {
-      logger.warn(`Không tìm thấy user với ID: ${req.user.id}`);
+      logger.warn(`Không tìm thấy user với ID: ${userId}`);
       return res.status(404).json({
         success: false,
         error: 'Không tìm thấy thông tin user'
@@ -56,8 +56,8 @@ const getProfile = async (req, res) => {
     }
 
     let patient = null;
-    if (user.role === 'patient') {
-      patient = await getPatientByUserId(req.user.id);
+    if (user.role === 'patient') { 
+      patient = await getPatientByUserId(userId);
     }
 
     const responseData = {
@@ -81,89 +81,89 @@ const getProfile = async (req, res) => {
       };
     }
 
-    logger.info(`Lấy thông tin profile thành công cho user ${req.user.id}`);
+    logger.info(`Lấy thông tin profile thành công cho user ${userId}`);
     res.json({
       success: true,
       data: responseData
     });
     
   } catch (err) {
-    logger.error(`Lỗi lấy profile cho user ${req.user.id}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi lấy thông tin profile'
-    });
+    next(err); 
   }
 };
 
-/**
- * Cập nhật thông tin profile
- */
-const updateProfile = async (req, res) => {
+// Cập nhật (hoặc TẠO MỚI) thông tin profile
+const updateProfile = async (req, res, next) => {
   try {
     const { name, age, gender, address, email } = req.body;
-    logger.info(`User ${req.user.id} cập nhật profile`);
+    const userId = req.user.id;
+    logger.info(`User ${userId} cập nhật profile`);
 
     if (email) {
-      const userUpdateSuccess = await updateUser(req.user.id, { email });
+      const userUpdateSuccess = await updateUser(userId, { email });
       if (!userUpdateSuccess) {
-        logger.warn(`Không thể cập nhật email cho user ${req.user.id}`);
+        logger.warn(`Không thể cập nhật email cho user ${userId}`);
       }
     }
-
-    const patient = await getPatientByUserId(req.user.id);
-    if (patient) {
-      const patientUpdateSuccess = await updatePatient(patient.patient_id, {
+    
+    const patient = await getPatientByUserId(userId);
+    
+    // Dữ liệu patient từ request
+    const patientData = {
         name,
         age: parseInt(age),
         gender,
         address: address || ''
-      });
+    };
+
+    if (patient) {
+      // ĐÃ CÓ HỒ SƠ -> CẬP NHẬT
+      const patientUpdateSuccess = await updatePatient(patient.patient_id, patientData);
 
       if (!patientUpdateSuccess) {
-        logger.warn(`Không thể cập nhật thông tin patient cho user ${req.user.id}`);
-        return res.status(500).json({
-          success: false,
-          error: 'Không thể cập nhật thông tin bệnh nhân'
-        });
+        logger.warn(`Không thể cập nhật thông tin patient cho user ${userId}`);
+        throw new Error('Không thể cập nhật thông tin bệnh nhân');
+      }
+    } else {
+      // CHƯA CÓ HỒ SƠ -> TẠO MỚI
+      logger.info(`Tạo hồ sơ patient mới cho user ${userId}`);
+      const newPatientId = await createPatient(userId, patientData);
+      
+      if (!newPatientId) {
+        logger.warn(`Không thể tạo hồ sơ patient cho user ${userId}`);
+        throw new Error('Không thể tạo hồ sơ bệnh nhân');
       }
     }
 
-    logger.info(`Cập nhật profile thành công cho user ${req.user.id}`);
+    logger.info(`Cập nhật/Tạo profile thành công cho user ${userId}`);
     res.json({
       success: true,
       message: 'Cập nhật thông tin thành công'
     });
     
   } catch (err) {
-    logger.error(`Lỗi cập nhật profile cho user ${req.user.id}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi cập nhật thông tin'
-    });
+    next(err);
   }
 };
 
-/**
- * Đổi mật khẩu
- */
-const changePassword = async (req, res) => {
+const changePassword = async (req, res, next) => {
   try {
-    const { currentPassword, newPassword } = req.body;
-    logger.info(`User ${req.user.id} yêu cầu đổi mật khẩu`);
+    const { currentPassword, newPassword } = req.body; 
+    const userId = req.user.id;
+    logger.info(`User ${userId} yêu cầu đổi mật khẩu`);
     
-    const success = await updateUserPassword(req.user.id, newPassword);
-    
+    const success = await updateUserPassword(userId, currentPassword, newPassword);    
+
     if (!success) {
-      return res.status(500).json({
-        success: false,
-        error: 'Không thể cập nhật mật khẩu'
+      return res.status(400).json({
+          success: false,
+          error: 'Mật khẩu hiện tại không đúng hoặc không thể cập nhật'
       });
     }
 
     // Gửi email thông báo
     try {
-      const user = await getUserById(req.user.id);
+      const user = await getUserById(userId);
       await sendEmail(
         user.email,
         'Thay đổi mật khẩu thành công',
@@ -176,29 +176,25 @@ const changePassword = async (req, res) => {
       logger.warn(`Không thể gửi email thông báo đổi mật khẩu: ${emailErr.message}`);
     }
 
-    logger.info(`Đổi mật khẩu thành công cho user ${req.user.id}`);
+    logger.info(`Đổi mật khẩu thành công cho user ${userId}`);
     res.json({
       success: true,
       message: 'Đổi mật khẩu thành công'
     });
     
   } catch (err) {
-    logger.error(`Lỗi đổi mật khẩu cho user ${req.user.id}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi đổi mật khẩu'
-    });
+    next(err);
   }
 };
 
-/**
- * Lấy thống kê cá nhân
- */
-const getUserStats = async (req, res) => {
+// Lấy thống kê cá nhân
+ 
+const getUserStats = async (req, res, next) => {
   try {
-    logger.info(`User ${req.user.id} yêu cầu thống kê cá nhân`);
+    const userId = req.user.id;
+    logger.info(`User ${userId} yêu cầu thống kê cá nhân`);
     
-    const patient = await getPatientByUserId(req.user.id);
+    const patient = await getPatientByUserId(userId);
     if (!patient) {
       return res.status(404).json({
         success: false,
@@ -209,7 +205,7 @@ const getUserStats = async (req, res) => {
     const [appointmentsResult, predictionsResult, chatLogsResult] = await Promise.all([
       getAppointmentsByPatient(patient.patient_id, 1, 1),
       getPredictionsByPatient(patient.patient_id, 1, 1),
-      getChatLogsByUser(req.user.id, 1, 1)
+      getChatLogsByUser(userId, 1, 1) 
     ]);
 
     const stats = {
@@ -221,30 +217,25 @@ const getUserStats = async (req, res) => {
       lastChat: chatLogsResult.chatLogs[0] || null
     };
 
-    logger.info(`Lấy thống kê thành công cho user ${req.user.id}`);
+    logger.info(`Lấy thống kê thành công cho user ${userId}`);
     res.json({
       success: true,
       data: { stats }
     });
     
   } catch (err) {
-    logger.error(`Lỗi lấy thống kê cho user ${req.user.id}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi lấy thống kê'
-    });
+    next(err);
   }
 };
 
-/**
- * Lấy lịch sử hoạt động
- */
-const getActivityHistory = async (req, res) => {
+// Lấy lịch sử hoạt động
+const getActivityHistory = async (req, res, next) => {
   try {
     const { page = 1, limit = 10 } = req.query;
-    logger.info(`User ${req.user.id} yêu cầu lịch sử hoạt động`);
+    const userId = req.user.id;
+    logger.info(`User ${userId} yêu cầu lịch sử hoạt động`);
 
-    const patient = await getPatientByUserId(req.user.id);
+    const patient = await getPatientByUserId(userId);
     if (!patient) {
       return res.status(404).json({
         success: false,
@@ -255,7 +246,7 @@ const getActivityHistory = async (req, res) => {
     const [appointments, predictions, chatLogs] = await Promise.all([
       getAppointmentsByPatient(patient.patient_id, parseInt(page), parseInt(limit)),
       getPredictionsByPatient(patient.patient_id, parseInt(page), parseInt(limit)),
-      getChatLogsByUser(req.user.id, parseInt(page), parseInt(limit))
+      getChatLogsByUser(userId, parseInt(page), parseInt(limit))
     ]);
 
     const activities = [];
@@ -291,7 +282,7 @@ const getActivityHistory = async (req, res) => {
 
     activities.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    logger.info(`Lấy lịch sử hoạt động thành công cho user ${req.user.id}`);
+    logger.info(`Lấy lịch sử hoạt động thành công cho user ${userId}`);
     res.json({
       success: true,
       data: {
@@ -305,18 +296,13 @@ const getActivityHistory = async (req, res) => {
     });
     
   } catch (err) {
-    logger.error(`Lỗi lấy lịch sử hoạt động cho user ${req.user.id}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi lấy lịch sử hoạt động'
-    });
+    next(err);
   }
 };
 
-/**
- * Tìm kiếm bệnh nhân (chỉ admin)
- */
-const searchUserPatients = async (req, res) => {
+// Tìm kiếm bệnh nhân (chỉ admin)
+
+const searchUserPatients = async (req, res, next) => {
   try {
     const { q, limit = 10 } = req.query;
     logger.info(`Admin ${req.user.id} tìm kiếm bệnh nhân: "${q}"`);
@@ -333,30 +319,26 @@ const searchUserPatients = async (req, res) => {
     });
     
   } catch (err) {
-    logger.error(`Lỗi tìm kiếm bệnh nhân: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi tìm kiếm'
-    });
+    next(err);
   }
 };
 
-/**
- * Xóa tài khoản 
- */
-const deleteAccount = async (req, res) => {
+// Xóa tài khoản 
+
+const deleteAccount = async (req, res, next) => {
   try {
     const { userId } = req.params;
-    logger.info(`User ${req.user.id} yêu cầu xóa tài khoản ${userId}`);
+    const adminUserId = req.user.id;
+    logger.info(`User ${adminUserId} yêu cầu xóa tài khoản ${userId}`);
 
-    if (req.user.role !== 'admin' && parseInt(userId) !== req.user.id) {
+    if (req.user.role !== 'admin' && parseInt(userId) !== adminUserId) {
       return res.status(403).json({
         success: false,
         error: 'Không có quyền xóa tài khoản này'
       });
     }
 
-    if (req.user.role === 'admin' && parseInt(userId) === req.user.id) {
+    if (req.user.role === 'admin' && parseInt(userId) === adminUserId) {
       return res.status(400).json({
         success: false,
         error: 'Không thể xóa tài khoản admin hiện tại'
@@ -379,11 +361,7 @@ const deleteAccount = async (req, res) => {
     });
     
   } catch (err) {
-    logger.error(`Lỗi xóa tài khoản ${req.params.userId}: ${err.message}`);
-    res.status(500).json({
-      success: false,
-      error: 'Lỗi hệ thống khi xóa tài khoản'
-    });
+    next(err);
   }
 };
 

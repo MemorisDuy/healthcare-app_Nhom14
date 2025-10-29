@@ -9,6 +9,11 @@ const fs = require('fs');
 // Load environment variables
 dotenv.config();
 
+// --- (Thêm) Import Middleware từ các file của bạn ---
+// Import này bị thiếu, cần cho các routes bên dưới
+const { authMiddleware, adminMiddleware } = require('./middleware/auth'); 
+const { errorHandler } = require('./middleware/error');
+
 // Tạo thư mục logs nếu chưa có
 if (!fs.existsSync('logs')) {
   fs.mkdirSync('logs');
@@ -17,7 +22,7 @@ if (!fs.existsSync('logs')) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Cấu hình logger
+// Cấu hình logger (Giữ nguyên logger của bạn)
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -35,7 +40,7 @@ const logger = winston.createLogger({
   ]
 });
 
-// Middleware cơ bản
+// Middleware cơ bản (Giữ nguyên)
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' ? false : true,
   credentials: true
@@ -44,10 +49,10 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Rate limiting cho API - tăng giới hạn cho development
+// Rate limiting (Giữ nguyên)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 phút
-  max: process.env.NODE_ENV === 'production' ? 100 : 500, // Dev: 500, Prod: 100
+  max: process.env.NODE_ENV === 'production' ? 100 : 500,
   message: {
     error: 'Quá nhiều requests, vui lòng thử lại sau 15 phút'
   },
@@ -55,40 +60,57 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Rate limiting nghiêm ngặt hơn cho auth routes
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 phút
-  max: process.env.NODE_ENV === 'production' ? 20 : 100, // Dev: 100, Prod: 20
+  max: process.env.NODE_ENV === 'production' ? 20 : 100,
   message: {
     error: 'Quá nhiều lần đăng nhập, vui lòng thử lại sau 15 phút'
   },
-  skipSuccessfulRequests: true, // Không đếm request thành công
+  skipSuccessfulRequests: true,
 });
 
-// Áp dụng rate limiting
+// Áp dụng rate limiting (Giữ nguyên)
 app.use('/api/', apiLimiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
-// Serve static files
+// Serve static files (Giữ nguyên)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Request logging middleware
+// Request logging middleware (Giữ nguyên)
 app.use((req, res, next) => {
   logger.info(`${req.method} ${req.url} - ${req.ip}`);
   next();
 });
 
-// API Routes
+// --- (Sửa) API Routes (Áp dụng authMiddleware đã import) ---
+// Các route công khai
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/user', require('./routes/user'));
-app.use('/api/predict', require('./routes/predict'));
-app.use('/api/calendar', require('./routes/calendar'));
-app.use('/api/drugs', require('./routes/drugs'));
-app.use('/api/chat', require('./routes/chat'));
-app.use('/api/admin', require('./routes/admin'));
 
-// Serve main pages
+// Các route cần xác thực (đăng nhập)
+app.use('/api/user', authMiddleware, require('./routes/user'));
+app.use('/api/predict', authMiddleware, require('./routes/predict'));
+app.use('/api/calendar', authMiddleware, require('./routes/calendar'));
+app.use('/api/drugs', authMiddleware, require('./routes/drugs'));
+app.use('/api/chat', authMiddleware, require('./routes/chat'));
+
+// Route cần quyền Admin
+app.use('/api/admin', authMiddleware, adminMiddleware, require('./routes/admin'));
+
+// --- (Thêm) ROUTE TEST LỖI (Nhiệm vụ 3) ---
+// Thêm đoạn này vào server.js để kiểm tra errorHandler
+app.get('/api/test-error', (req, res, next) => {
+  try {
+    // Cố tình tạo một lỗi
+    throw new Error('Đây là lỗi test của Winston! Mọi thứ vẫn hoạt động.');
+  } catch (error) {
+    // Chuyển lỗi đến errorHandler toàn cục
+    next(error);
+  }
+});
+// --- KẾT THÚC ROUTE TEST LỖI ---
+
+// Serve main pages (Giữ nguyên)
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public/index.html'));
 });
@@ -101,7 +123,7 @@ app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public/admin.html'));
 });
 
-// Health check endpoint
+// Health check endpoint (Giữ nguyên)
 app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
@@ -112,7 +134,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-// 404 handler
+// 404 handler (Giữ nguyên)
 app.use('*', (req, res) => {
   res.status(404).json({
     error: 'Trang không tồn tại',
@@ -120,10 +142,11 @@ app.use('*', (req, res) => {
   });
 });
 
-// Error handling middleware
-app.use(require('./middleware/error'));
+// --- (Sửa) Error handling middleware ---
+// Sử dụng biến 'errorHandler' đã import ở đầu file
+app.use(errorHandler);
 
-// Graceful shutdown
+// Graceful shutdown (Giữ nguyên)
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received, shutting down gracefully');
   process.exit(0);
@@ -134,7 +157,7 @@ process.on('SIGINT', () => {
   process.exit(0);
 });
 
-// Start server
+// Start server (Giữ nguyên)
 app.listen(PORT, () => {
   logger.info(`🚀 Healthcare App Server đang chạy trên port ${PORT}`);
   logger.info(`📱 Truy cập: http://localhost:${PORT}`);
