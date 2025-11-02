@@ -10,11 +10,11 @@ let isLoading = false;
 
 // Khởi tạo khi trang được tải
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🚀 Khởi tạo trang Predict...');
+    console.log(' Khởi tạo trang Predict...');
     
     // Kiểm tra authentication
     if (typeof isAuthenticated === 'function' && !isAuthenticated()) {
-        console.warn('❌ Chưa đăng nhập, chuyển hướng về trang login');
+        console.warn(' Chưa đăng nhập, chuyển hướng về trang login');
         window.location.href = 'index.html';
         return;
     }
@@ -25,14 +25,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load danh sách bệnh
     loadDiseases();
     
-    console.log('✅ Predict page initialized');
+    console.log(' Predict page initialized');
 });
 
 /**
  * Thiết lập event listeners
  */
 function setupEventListeners() {
-    console.log('🎯 Thiết lập event listeners...');
+    console.log(' Thiết lập event listeners...');
     
     // Form submit
     const predictForm = document.getElementById('predictionForm');
@@ -66,7 +66,7 @@ async function loadDiseases() {
     try {
         const token = localStorage.getItem('authToken');
         if (!token) {
-            console.warn('⚠️ Không tìm thấy auth token');
+            console.warn(' Không tìm thấy auth token');
             return;
         }
         
@@ -80,11 +80,11 @@ async function loadDiseases() {
             const data = await response.json();
             if (data.success && data.data) {
                 diseases = data.data.diseases || [];
-                console.log(`✅ Đã load ${diseases.length} bệnh`);
+                console.log(` Đã load ${diseases.length} bệnh`);
             }
         }
     } catch (error) {
-        console.error('❌ Lỗi load danh sách bệnh:', error);
+        console.error(' Lỗi load danh sách bệnh:', error);
     }
 }
 
@@ -99,7 +99,7 @@ async function handlePredictSubmit(e) {
         return;
     }
     
-    console.log('🔍 Submitting prediction...');
+    console.log(' Submitting prediction...');
     
     // Lấy dữ liệu từ form
     const symptomsInput = document.getElementById('symptoms');
@@ -160,13 +160,13 @@ async function handlePredictSubmit(e) {
         
         if (data.success) {
             displayPredictionResult(data.data);
-            console.log('✅ Dự đoán thành công');
+            console.log(' Dự đoán thành công');
         } else {
             throw new Error(data.error || 'Không thể dự đoán bệnh');
         }
         
     } catch (error) {
-        console.error('❌ Lỗi dự đoán:', error);
+        console.error(' Lỗi dự đoán:', error);
         showAlert('Lỗi: ' + error.message, 'danger');
     } finally {
         isLoading = false;
@@ -182,7 +182,7 @@ function displayPredictionResult(data) {
     const predictionResults = document.getElementById('predictionResults');
     
     if (!resultsSection || !predictionResults) {
-        console.error('❌ Không tìm thấy div kết quả');
+        console.error(' Không tìm thấy div kết quả');
         return;
     }
     
@@ -191,7 +191,7 @@ function displayPredictionResult(data) {
     resultsSection.scrollIntoView({ behavior: 'smooth' });
     
     let html = '<div class="alert alert-info">';
-    html += '<h4 class="alert-heading">🎯 Kết quả dự đoán</h4>';
+    html += '<h4 class="alert-heading"> Kết quả dự đoán</h4>';
     
     // Hiển thị thông tin dịch nếu có
     if (data.isTranslated && data.translatedSymptoms) {
@@ -203,7 +203,7 @@ function displayPredictionResult(data) {
     
     if (data.predictions && data.predictions.length > 0) {
         html += '<div class="mt-3">';
-        html += '<h5>📋 Các bệnh có thể:</h5>';
+        html += '<h5> Các bệnh có thể:</h5>';
         
         data.predictions.forEach((pred, index) => {
             const confidencePercent = (pred.confidence * 100).toFixed(1);
@@ -336,13 +336,13 @@ function displayPredictionResult(data) {
         }
         
     } else {
-        html += '<p>❌ Không tìm thấy kết quả phù hợp. Vui lòng thử lại với mô tả chi tiết hơn.</p>';
+        html += '<p> Không tìm thấy kết quả phù hợp. Vui lòng thử lại với mô tả chi tiết hơn.</p>';
     }
     
     // Khuyến nghị
     if (data.recommendation) {
         html += `<div class="mt-3">`;
-        html += `<h5>💡 Khuyến nghị:</h5>`;
+        html += `<h5> Khuyến nghị:</h5>`;
         html += `<p>${data.recommendation}</p>`;
         html += `</div>`;
     }
@@ -356,7 +356,7 @@ function displayPredictionResult(data) {
     
     // Cảnh báo
     html += '<div class="mt-3 alert alert-warning">';
-    html += '<strong>⚠️ Lưu ý:</strong> Kết quả này chỉ mang tính chất tham khảo. ';
+    html += '<strong> Lưu ý:</strong> Kết quả này chỉ mang tính chất tham khảo. ';
     html += 'Vui lòng tham khảo ý kiến bác sĩ để được chẩn đoán và điều trị chính xác.';
     html += '</div>';
     
@@ -384,7 +384,7 @@ function clearForm() {
         historySection.classList.add('d-none');
     }
     
-    console.log('🧹 Form đã được xóa');
+    console.log(' Form đã được xóa');
 }
 
 /**
@@ -412,7 +412,7 @@ async function showPredictionHistory() {
         }
         
     } catch (error) {
-        console.error('❌ Lỗi load lịch sử:', error);
+        console.error(' Lỗi load lịch sử:', error);
         showAlert('Lỗi: ' + error.message, 'danger');
     }
 }
@@ -425,12 +425,12 @@ function displayHistory(predictions) {
     const predictionHistory = document.getElementById('predictionHistory');
     
     if (!historySection || !predictionHistory) {
-        console.error('❌ Không tìm thấy div lịch sử');
+        console.error(' Không tìm thấy div lịch sử');
         return;
     }
     
     if (predictions.length === 0) {
-        showAlert('📝 Chưa có lịch sử dự đoán', 'info');
+        showAlert(' Chưa có lịch sử dự đoán', 'info');
         return;
     }
     
@@ -541,11 +541,11 @@ function showEmergencyInfo() {
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title">🚨 Thông tin cấp cứu</h5>
+                        <h5 class="modal-title"> Thông tin cấp cứu</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <h6>⚠️ Các dấu hiệu cần cấp cứu ngay:</h6>
+                        <h6> Các dấu hiệu cần cấp cứu ngay:</h6>
                         <ul>
                             <li>Đau ngực dữ dội, khó thở</li>
                             <li>Đột quỵ: méo miệng, yếu tay chân, nói khó</li>
@@ -556,15 +556,15 @@ function showEmergencyInfo() {
                             <li>Ngộ độc thực phẩm/hóa chất</li>
                         </ul>
                         
-                        <h6 class="mt-3">📞 Số điện thoại cấp cứu:</h6>
+                        <h6 class="mt-3"> Số điện thoại cấp cứu:</h6>
                         <ul class="list-unstyled">
-                            <li>📞 <strong>115</strong> - Cấp cứu</li>
-                            <li>📞 <strong>114</strong> - Trung tâm chống độc</li>
-                            <li>📞 <strong>113</strong> - Công an</li>
+                            <li> <strong>115</strong> - Cấp cứu</li>
+                            <li> <strong>114</strong> - Trung tâm chống độc</li>
+                            <li> <strong>113</strong> - Công an</li>
                         </ul>
                         
                         <div class="alert alert-warning mt-3">
-                            <strong>⚠️ Lưu ý:</strong> Khi gọi cấp cứu, hãy nói rõ:
+                            <strong> Lưu ý:</strong> Khi gọi cấp cứu, hãy nói rõ:
                             <ul class="mb-0">
                                 <li>Địa chỉ cụ thể</li>
                                 <li>Tình trạng bệnh nhân</li>
@@ -694,6 +694,7 @@ function bookDoctor(doctorId, doctorName) {
 /**
  * Tìm kiếm chi tiết thuốc
  */
+// eslint-disable-next-line no-unused-vars
 function searchDrugDetail(drugName) {
     // Lưu tên thuốc vào localStorage
     localStorage.setItem('searchDrug', drugName);

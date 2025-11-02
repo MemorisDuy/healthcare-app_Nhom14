@@ -3,6 +3,22 @@
   padding-top: 80px;
   min-height: 100vh;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  /* Đảm bảo có thể scroll */
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tab display control */
+#postsFeed {
+  display: block;
+  /* Đảm bảo posts feed có thể scroll */
+  overflow: visible;
+  min-height: 0;
+}
+
+#myPostsFeed {
+  display: none;
 }
 
 /* Post Card Styles */
@@ -72,6 +88,98 @@
 .post-action-btn:hover {
   background: #f8f9fa;
   color: #007bff;
+}
+
+.post-action-btn.liked {
+  color: #dc3545 !important;
+  font-weight: 600;
+}
+
+.post-action-btn.liked i {
+  color: #dc3545;
+}
+
+.post-action-btn.liked:hover {
+  background: #fff5f5;
+  color: #c82333;
+}
+
+/* Reaction Picker Styles */
+.reaction-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.reaction-picker {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: white;
+  border-radius: 25px;
+  padding: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  z-index: 1000;
+  animation: slideUp 0.2s ease;
+  pointer-events: auto;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reaction-item {
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  display: inline-block;
+  line-height: 1;
+}
+
+.reaction-item:hover {
+  transform: scale(1.4);
+  background: #f0f0f0;
+}
+
+.reaction-item:active {
+    transform: scale(1.2);
+}
+
+/* Reaction Stats Styles */
+.reaction-stats {
+    transition: all 0.2s ease;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.reaction-stats:hover {
+    background-color: #f8f9fa;
+    transform: scale(1.05);
+}
+
+.reaction-details .reaction-type-group {
+    border-left: 3px solid #007bff;
+    padding-left: 15px;
+}
+
+.reaction-details .reaction-user {
+    transition: all 0.2s ease;
+}
+
+.reaction-details .reaction-user:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
 }
 
 .post-content {
@@ -203,8 +311,12 @@
 .chat-messages {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1rem;
   background: #f8f9fa;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
 }
 
 .chat-message {
@@ -330,15 +442,42 @@
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
+#createPostForm {
+  display: block;
+  visibility: visible;
+  position: relative;
+  z-index: 1;
+}
+
+#createPostForm .btn {
+  display: inline-block;
+  visibility: visible;
+  opacity: 1;
+  min-width: 120px;
+  height: auto;
+  padding: 0.5rem 1rem;
+  position: relative;
+  z-index: 2;
+}
+
 .btn-primary {
   background: linear-gradient(45deg, #007bff, #0056b3);
   border: none;
   transition: all 0.3s ease;
+  display: inline-block;
+  visibility: visible;
+  opacity: 1;
 }
 
 .btn-primary:hover {
   background: linear-gradient(45deg, #0056b3, #004085);
   transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Loading States */
@@ -501,4 +640,96 @@
 .chat-messages::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
+
+/* Comments Section Styles */
+.comments-section {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+#commentsList-comment-0 {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.comment-item {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 6px;
+  border-left: 3px solid #007bff;
+}
+
+.comment-item strong {
+  color: #495057;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.comment-item strong:hover {
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.comment-item small {
+  display: block;
+  color: #6c757d;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.comment-input-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* User Profile Card */
+.profile-modal {
+  text-align: center;
+}
+
+.profile-modal .modal-header {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.profile-modal .modal-body {
+  padding: 2rem;
+}
+
+.follow-btn {
+  transition: all 0.2s ease;
+}
+
+.follow-btn:hover {
+  transform: scale(1.02);
+}
+
+.unfollow-btn {
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+.unfollow-btn:hover {
+  background-color: #5a6268;
+  border-color: #545b62;
+}
+
+/* User Link Styles */
+a.user-link {
+  color: #007bff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.user-link:hover {
+  text-decoration: underline;
+  color: #0056b3;
+}
+
 

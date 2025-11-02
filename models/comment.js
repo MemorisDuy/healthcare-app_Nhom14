@@ -11,7 +11,7 @@ class Comment {
 
     // Create a new comment
     static async create(commentData) {
-        const { post_id, user_id, content } = commentData;
+        const { postId, userId, content } = commentData;
         
         const query = `
             INSERT INTO comments (post_id, user_id, content, created_at)
@@ -19,7 +19,7 @@ class Comment {
         `;
         
         try {
-            const [result] = await db.execute(query, [post_id, user_id, content]);
+            const [result] = await db.execute(query, [postId, userId, content]);
             return await Comment.getById(result.insertId);
         } catch (error) {
             console.error('Error creating comment:', error);
@@ -47,7 +47,9 @@ class Comment {
 
     // Get all comments for a post
     static async getByPostId(postId, page = 1, limit = 20) {
-        const offset = (page - 1) * limit;
+        const safePage = Math.max(1, parseInt(page) || 1);
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 20));
+        const safeOffset = Math.floor((safePage - 1) * safeLimit);
         
         const query = `
             SELECT c.*, u.name as user_name, u.email as user_email
@@ -55,11 +57,11 @@ class Comment {
             LEFT JOIN users u ON c.user_id = u.user_id
             WHERE c.post_id = ?
             ORDER BY c.created_at ASC
-            LIMIT ? OFFSET ?
+            LIMIT ${safeLimit} OFFSET ${safeOffset}
         `;
         
         try {
-            const [rows] = await db.execute(query, [postId, limit, offset]);
+            const [rows] = await db.execute(query, [postId]);
             return rows;
         } catch (error) {
             console.error('Error getting comments by post ID:', error);
@@ -69,7 +71,9 @@ class Comment {
 
     // Get comments by user ID
     static async getByUserId(userId, page = 1, limit = 20) {
-        const offset = (page - 1) * limit;
+        const safePage = Math.max(1, parseInt(page) || 1);
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 20));
+        const safeOffset = Math.floor((safePage - 1) * safeLimit);
         
         const query = `
             SELECT c.*, u.name as user_name, u.email as user_email,
@@ -79,11 +83,11 @@ class Comment {
             LEFT JOIN posts p ON c.post_id = p.post_id
             WHERE c.user_id = ?
             ORDER BY c.created_at DESC
-            LIMIT ? OFFSET ?
+            LIMIT ${safeLimit} OFFSET ${safeOffset}
         `;
         
         try {
-            const [rows] = await db.execute(query, [userId, limit, offset]);
+            const [rows] = await db.execute(query, [userId]);
             return rows;
         } catch (error) {
             console.error('Error getting comments by user ID:', error);
@@ -148,6 +152,7 @@ class Comment {
 
     // Get most active commenters
     static async getTopCommenters(limit = 10) {
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
         const query = `
             SELECT u.user_id, u.name, u.email, COUNT(c.comment_id) as comment_count
             FROM users u
@@ -158,7 +163,7 @@ class Comment {
         `;
         
         try {
-            const [rows] = await db.execute(query, [limit]);
+            const [rows] = await db.execute(query, [parseInt(safeLimit)]);
             return rows;
         } catch (error) {
             console.error('Error getting top commenters:', error);
@@ -224,4 +229,3 @@ class Comment {
 }
 
 module.exports = Comment;
-

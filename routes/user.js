@@ -1,17 +1,20 @@
 /**
  * USER ROUTES
  * Routes xử lý các chức năng liên quan đến user/patient
- * Tác giả: Nguyễn Ngọc Duy
+
  */
 
 const express = require('express');
 const router = express.Router();
 
+// Import database
+const db = require('../config/database');
+
 // Import models
 const { 
   getPatientByUserId, 
   updatePatient, 
-  getPatientStats,
+  // getPatientStats, // Reserved for future use
   searchPatients 
 } = require('../models/patient');
 const { 
@@ -21,26 +24,27 @@ const {
   deleteUser 
 } = require('../models/user');
 const { 
-  getAppointmentsByPatient,
-  getAppointmentStats 
+  getAppointmentsByPatient
+  // getAppointmentStats // Reserved for future use
 } = require('../models/appointment');
 const { 
-  getPredictionsByPatient,
-  getPredictionStats 
+  getPredictionsByPatient
+  // getPredictionStats // Reserved for future use
 } = require('../models/prediction');
 const { 
-  getChatLogsByUser,
-  getChatLogStats 
+  getChatLogsByUser
+  // getChatLogStats // Reserved for future use
 } = require('../models/chatLog');
+const Follower = require('../models/follower');
 
 // Import middleware
 const { 
   authMiddleware, 
-  patientMiddleware,
+  // patientMiddleware, // Reserved for future use
   adminMiddleware,
   resourceAccessMiddleware 
 } = require('../middleware/auth');
-const { validate } = require('../utils/validation');
+// const { validate } = require('../utils/validation'); // Reserved for future use
 
 // Import utilities
 const { sendEmail } = require('../utils/email');
@@ -306,7 +310,7 @@ router.get('/stats', async (req, res) => {
  * Lấy lịch sử hoạt động
  * GET /api/user/activity
  */
-router.get('/activity', authMiddleware, async (req, res) => { // FIX: Thêm authMiddleware
+router.get('/activity', async (req, res) => { // FIX: Bỏ authMiddleware trùng lặp
   try {
     const { page = 1, limit = 10 } = req.query;
     logger.info(`User ${req.user.id} (${req.user.role}) yêu cầu lịch sử hoạt động`);
@@ -499,6 +503,96 @@ router.delete('/:userId', resourceAccessMiddleware('user'), async (req, res) => 
     res.status(500).json({
       success: false,
       error: 'Lỗi hệ thống khi xóa tài khoản'
+    });
+  }
+});
+
+// Get user profile by ID - for community profile cards
+router.get('/:userId', authMiddleware, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const currentUserId = req.user.id;
+    
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        message: 'User ID is required'
+      });
+    }
+
+    const user = await getUserById(userId);
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Import Follower model to get follow info    
+    // Get follower/following counts
+    let followersCount = 0;
+    let followingCount = 0;
+    let isFollowing = false;
+    
+    try {
+      // Count followers (người theo dõi user này)
+      const followersData = await db.execute(
+        'SELECT COUNT(*) as count FROM user_followers WHERE following_id = ?',
+        [userId]
+      );
+      followersCount = followersData[0][0]?.count || 0;
+      
+      // Count following (người mà user này theo dõi)
+      const followingData = await db.execute(
+        'SELECT COUNT(*) as count FROM user_followers WHERE follower_id = ?',
+        [userId]
+      );
+      followingCount = followingData[0][0]?.count || 0;
+      
+      // Check if current user is following this user
+      isFollowing = await Follower.isFollowing(currentUserId, userId);
+    } catch (followerErr) {
+      logger.warn(`Could not get follower info: ${followerErr.message}`);
+    }
+
+    // Get patient info if user is a patient
+    let patientInfo = null;
+    if (user.role === 'patient') {
+      try {
+        patientInfo = await getPatientByUserId(userId);
+      } catch (err) {
+        logger.warn(`Could not get patient info: ${err.message}`);
+      }
+    }
+
+    // Return public user information
+    res.json({
+      success: true,
+      data: {
+        user_id: user.user_id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        is_verified: user.is_verified,
+        created_at: user.created_at,
+        followers_count: followersCount,
+        following_count: followingCount,
+        is_following: isFollowing,
+        patient: patientInfo ? {
+          patient_id: patientInfo.patient_id,
+          name: patientInfo.name,
+          age: patientInfo.age,
+          gender: patientInfo.gender,
+          address: patientInfo.address
+        } : null
+      }
+    });
+  } catch (err) {
+    logger.error(`Error getting user profile: ${err.message}`);
+    res.status(500).json({
+      success: false,
+      error: 'Error retrieving user profile'
     });
   }
 });

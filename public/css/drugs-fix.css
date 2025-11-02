@@ -1,0 +1,63 @@
+/* ===========================================
+   DRUGS PAGE FIX - Sửa lỗi giao diện
+   =========================================== */
+
+/* Đảm bảo body và html scroll được */
+html, body {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+}
+
+/* Đảm bảo drugs container hiển thị đúng */
+.drugs-container {
+  padding-top: 90px !important;
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Đảm bảo content có thể scroll */
+.drugs-container .row,
+.drugs-container main,
+.drugs-container .col-12 {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Fix cho card body */
+.drugs-container .card-body {
+  overflow: visible !important;
+}
+
+/* Đảm bảo search form hiển thị đúng */
+.drug-search-form {
+  overflow: visible !important;
+}
+
+/* Fix cho category cards */
+.category-card {
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+  .drugs-container {
+    padding-top: 80px !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+}
+
+/* Đảm bảo không có element nào block scroll */
+.drugs-container * {
+  box-sizing: border-box;
+}
+

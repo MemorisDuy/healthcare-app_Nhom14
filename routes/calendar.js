@@ -1,7 +1,6 @@
 /**
  * CALENDAR ROUTES
  * Routes xử lý các chức năng liên quan đến lịch hẹn
- * Tác giả: Nguyễn Ngọc Duy
  */
 
 const express = require('express');
@@ -30,10 +29,10 @@ const {
 const { 
   authMiddleware, 
   doctorMiddleware, 
-  adminMiddleware,
-  patientMiddleware 
+  adminMiddleware,  // eslint-disable-line no-unused-vars
+  patientMiddleware  // eslint-disable-line no-unused-vars
 } = require('../middleware/auth');
-const { validate } = require('../utils/validation');
+const { validate } = require('../utils/validation');  // eslint-disable-line no-unused-vars
 
 // Import utilities
 const winston = require('winston');

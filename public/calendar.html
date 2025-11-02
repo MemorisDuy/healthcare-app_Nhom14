@@ -18,91 +18,107 @@
   <!-- Font Awesome cho icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/navbar-modern.css">
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/navbar-custom.css">
+  <link rel="stylesheet" href="css/dropdown-fix.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/inline-fixes.css">
+  <link rel="stylesheet" href="css/scroll-fix.css">
+  <link rel="stylesheet" href="css/calendar-center.css">
+  <link rel="stylesheet" href="css/calendar-redesign.css">
 </head>
 <body>
-  <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-    <div class="container-fluid">
-      <!-- Logo và tên ứng dụng -->
-      <a class="navbar-brand fw-bold" href="dashboard.html">
-        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
-      </a>
-      
-      <!-- Mobile menu toggle -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      
-      <!-- Navigation menu -->
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="dashboard.html">
-              <i class="fas fa-home me-1"></i>Trang chủ
+  <!-- Modern Navigation Bar -->
+  <nav class="modern-navbar navbar-expand-lg">
+    <div class="navbar-container">
+      <!-- Left: Brand Logo -->
+      <div class="navbar-brand-section">
+        <a href="dashboard.html" class="navbar-brand-modern">
+          <i class="fas fa-hospital-alt"></i>
+          <span class="brand-text">Healthcare App</span>
+        </a>
+      </div>
+
+      <!-- Center: Main Navigation -->
+      <div class="navbar-menu-section">
+        <ul class="navbar-menu">
+          <li class="menu-item">
+            <a href="dashboard.html" class="menu-link" data-page="dashboard">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="predict.html">
-              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+          <li class="menu-item">
+            <a href="predict.html" class="menu-link" data-page="predict">
+              <i class="fas fa-brain"></i>
+              <span>Dự đoán bệnh</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="calendar.html">
-              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+          <li class="menu-item">
+            <a href="calendar.html" class="menu-link active" data-page="calendar">
+              <i class="fas fa-calendar-check"></i>
+              <span>Lịch hẹn</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="drugs.html">
-              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+          <li class="menu-item">
+            <a href="drugs.html" class="menu-link" data-page="drugs">
+              <i class="fas fa-pills"></i>
+              <span>Tra cứu thuốc</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="chat.html">
-              <i class="fas fa-robot me-1"></i>Chatbot
+          <li class="menu-item">
+            <a href="chat.html" class="menu-link" data-page="chat">
+              <i class="fas fa-robot"></i>
+              <span>Chatbot</span>
             </a>
           </li>
-          <li class="nav-item" id="communityNavItem">
-            <a class="nav-link" href="community.html">
-              <i class="fas fa-users me-1"></i>Cộng Đồng
+          <li class="menu-item">
+            <a href="community.html" class="menu-link" data-page="community">
+              <i class="fas fa-users"></i>
+              <span>Cộng Đồng</span>
             </a>
-          </li>
-          <li class="nav-item d-none" id="adminNavItem">
-            <a class="nav-link" href="admin.html">
-              <i class="fas fa-user-shield me-1"></i>Quản trị
-            </a>
-          </li>
-        </ul>
-        
-        <!-- User dropdown -->
-        <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fas fa-user-circle me-2"></i>
-              <span id="userDisplayName">User</span>
-              <span id="userRoleBadge" class="badge ms-2"></span>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-              <li><a class="dropdown-item" href="#" id="profileLink">
-                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
-              </a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="#" id="logoutLink">
-                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
-              </a></li>
-            </ul>
           </li>
         </ul>
       </div>
+
+      <!-- Right: User Section -->
+      <div class="navbar-user-section">
+        <div class="user-profile" id="userProfileDropdown">
+          <div class="user-info">
+            <i class="fas fa-user-circle user-icon"></i>
+            <span class="user-name" id="userDisplayName">User</span>
+            <span class="user-badge" id="userRoleBadge"></span>
+          </div>
+          <div class="user-dropdown-menu" id="userDropdownMenu">
+            <a href="#" class="dropdown-item" id="profileLink">
+              <i class="fas fa-user"></i>
+              <span>Hồ sơ cá nhân</span>
+            </a>
+            <a href="#" class="dropdown-item" id="settingsLink">
+              <i class="fas fa-cog"></i>
+              <span>Cài đặt</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item logout-item" id="logoutLink">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Toggle Button -->
+      <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </nav>
 
   <!-- Main Content -->
   <div class="container-fluid calendar-container">
-    <div class="row">
+    <div class="row justify-content-center">
       <!-- Main content area -->
       <main class="col-12">
         <!-- Header -->
@@ -124,81 +140,6 @@
 
         <!-- Alert container -->
         <div id="alertContainer"></div>
-
-        <!-- Stats cards -->
-        <div class="row mb-4">
-          <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-              <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                  <div class="col mr-2">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                      Tổng lịch hẹn
-                    </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalAppointments">0</div>
-                  </div>
-                  <div class="col-auto">
-                    <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-              <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                  <div class="col mr-2">
-                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                      Đã xác nhận
-                    </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="confirmedAppointments">0</div>
-                  </div>
-                  <div class="col-auto">
-                    <i class="fas fa-check-circle fa-2x text-gray-300"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2">
-              <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                  <div class="col mr-2">
-                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                      Chờ xác nhận
-                    </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="pendingAppointments">0</div>
-                  </div>
-                  <div class="col-auto">
-                    <i class="fas fa-clock fa-2x text-gray-300"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-danger shadow h-100 py-2">
-              <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                  <div class="col mr-2">
-                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                      Đã hủy
-                    </div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="cancelledAppointments">0</div>
-                  </div>
-                  <div class="col-auto">
-                    <i class="fas fa-times-circle fa-2x text-gray-300"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
         <!-- Appointments list -->
         <div class="row">
@@ -419,6 +360,7 @@
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
+  <script src="js/navbar-modern.js"></script>
   <script src="js/main.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/calendar.js"></script>

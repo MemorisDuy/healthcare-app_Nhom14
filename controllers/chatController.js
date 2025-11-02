@@ -8,11 +8,10 @@ const {
   getChatLogById,
   getChatLogStats
 } = require('../models/chatLog');
-const { chatSchema, validate } = require('../utils/validation');
 
 dotenv.config();
 
-// Tạo logger cho chat controller
+// Create logger for chat controller
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -31,7 +30,7 @@ const logger = winston.createLogger({
 });
 
 /**
- * Gửi tin nhắn đến chatbot Gemini
+ * Send message to Gemini chatbot
  */
 const sendChat = async (req, res) => {
   try {
@@ -41,43 +40,44 @@ const sendChat = async (req, res) => {
     if (!query || query.trim().length < 3) {
       return res.status(400).json({
         success: false,
-        error: 'Câu hỏi phải có ít nhất 3 ký tự'
+        error: 'Question must be at least 3 characters'
       });
     }
 
-    // Chuẩn bị prompt cho Gemini
-    const systemPrompt = `Bạn là một trợ lý AI thông minh và thân thiện, chuyên hỗ trợ về sức khỏe và các vấn đề chung trong cuộc sống.
+    // Prepare prompt for Gemini
+    const systemPrompt = `You are an intelligent and friendly AI assistant, specializing in health support and general life issues.
     
-    NHIỆM VỤ:
-    - Trả lời mọi câu hỏi của người dùng một cách hữu ích, chính xác và dễ hiểu
-    - Với câu hỏi về sức khỏe: đưa ra lời khuyên y tế cơ bản, luôn khuyến khích tham khảo bác sĩ cho vấn đề nghiêm trọng
-    - Với câu hỏi chung: trả lời đầy đủ, chi tiết và hữu ích
-    - Nếu không biết câu trả lời: thành thật nói "Tôi không có đủ thông tin để trả lời câu hỏi này"
+    TASKS:
+    - Answer all user questions in a helpful, accurate and easy-to-understand way
+    - For health questions: provide basic medical advice, always encourage consulting a doctor for serious issues
+    - For general questions: answer fully, detailed and helpful
+    - If you don't know the answer: honestly say "I don't have enough information to answer this question"
     
-    PHONG CÁCH:
-    - Sử dụng tiếng Việt
-    - Giữ câu trả lời ngắn gọn, súc tích (200-500 từ)
-    - Thân thiện, lịch sự và chuyên nghiệp
-    - Sử dụng ví dụ cụ thể khi cần
+    STYLE:
+    - Use Vietnamese
+    - Keep answers concise (200-500 words)
+    - Friendly, polite and professional
+    - Use specific examples when needed
     
-    LƯU Ý AN TOÀN:
-    - Không đưa ra chẩn đoán y khoa cụ thể
-    - Không khuyến khích tự ý dùng thuốc mà không có chỉ định
-    - Luôn đề xuất gặp bác sĩ cho các vấn đề sức khỏe nghiêm trọng`;
+    SAFETY NOTES:
+    - Do not provide specific medical diagnoses
+    - Do not encourage self-medication without prescription
+    - Always suggest seeing a doctor for serious health issues`;
 
-    const fullQuery = `${systemPrompt}\n\nCâu hỏi: ${query}\n\nTrả lời:`;
+    const fullQuery = `${systemPrompt}\n\nQuestion: ${query}\n\nAnswer:`;
 
-    // Kiểm tra API key
-    if (!process.env.GOOGLE_AI_API_KEY) {
-      logger.error('GOOGLE_AI_API_KEY không được cấu hình');
+    // Check API key - try both environment variables
+    const apiKey = process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      logger.error('GOOGLE_AI_API_KEY or GEMINI_API_KEY not configured');
       return res.status(500).json({
         success: false,
-        error: 'Dịch vụ chatbot chưa được cấu hình đúng cách'
+        error: 'Chatbot service not configured correctly'
       });
     }
 
-    // Gọi Gemini API với model mới nhất
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GOOGLE_AI_API_KEY}`;
+    // Call Gemini API with latest model
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
     
     let apiResponse;
     try {
@@ -100,55 +100,57 @@ const sendChat = async (req, res) => {
         }
       });
     } catch (apiError) {
-      logger.error(`Lỗi gọi Gemini API: ${apiError.message}`);
+      logger.error(`Error calling Gemini API: ${apiError.message}`);
       logger.error(`API Error Response: ${JSON.stringify(apiError.response?.data)}`);
       
-      if (apiError.response?.status === 429) {
-        return res.status(429).json({
-          success: false,
-          error: 'Hệ thống đang quá tải, vui lòng thử lại sau ít phút'
-        });
-      }
+      // Fallback: Use sample response instead of error
+      const fallbackReply = getFallbackResponse(query);
       
-      if (apiError.response?.status === 400) {
-        return res.status(400).json({
-          success: false,
-          error: 'API key không hợp lệ hoặc đã hết hạn'
-        });
-      }
+      // Still save to database with fallback response
+      const chatLogId = await createChatLog(req.user.id, query, fallbackReply);
       
-      return res.status(503).json({
-        success: false,
-        error: 'Không thể kết nối đến dịch vụ chatbot, vui lòng thử lại sau'
+      logger.info(`Using fallback response for user ${req.user.id}: ${query.substring(0, 50)}...`);
+      
+      return res.json({
+        success: true,
+        message: 'Received AI response (fallback mode)',
+        data: {
+          chatLogId,
+          query,
+          reply: fallbackReply,
+          timestamp: new Date().toISOString(),
+          disclaimer: 'This information is for reference only. Please consult a doctor for accurate diagnosis and treatment.',
+          fallback: true
+        }
       });
     }
 
-    // Xử lý response từ Gemini
+    // Process response from Gemini
     let reply = '';
     try {
       if (apiResponse.data?.candidates?.[0]?.content?.parts?.[0]?.text) {
         reply = apiResponse.data.candidates[0].content.parts[0].text.trim();
       } else {
-        throw new Error('Không nhận được phản hồi từ AI');
+        throw new Error('No response received from AI');
       }
     } catch (parseError) {
-      logger.error(`Lỗi parse response từ Gemini: ${parseError.message}`);
-      reply = 'Xin lỗi, tôi không thể xử lý câu hỏi này lúc này. Vui lòng thử lại sau hoặc liên hệ bác sĩ để được tư vấn trực tiếp.';
+      logger.error(`Error parsing response from Gemini: ${parseError.message}`);
+      reply = 'Sorry, I cannot process this question right now. Please try again later or contact a doctor for direct consultation.';
     }
 
-    // Fallback response nếu reply rỗng
+    // Fallback response if reply is empty
     if (!reply || reply.trim().length === 0) {
       reply = getFallbackResponse(query);
     }
 
-    // Lưu chat log vào database
+    // Save chat log to database
     const chatLogId = await createChatLog(req.user.id, query, reply);
 
-    logger.info(`Chat thành công cho user ${req.user.id}: ${query.substring(0, 50)}...`);
+    logger.info(`Chat successful for user ${req.user.id}: ${query.substring(0, 50)}...`);
 
     res.json({
       success: true,
-      message: 'Nhận phản hồi từ AI thành công',
+      message: 'AI response received successfully',
       data: {
         chatLogId,
         query,
@@ -159,16 +161,16 @@ const sendChat = async (req, res) => {
     });
 
   } catch (err) {
-    logger.error(`Lỗi chat: ${err.message}`);
+    logger.error(`Chat error: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống, vui lòng thử lại sau'
+      error: 'System error, please try again later'
     });
   }
 };
 
 /**
- * Lấy lịch sử chat của user
+ * Get user chat history
  */
 const getChatHistory = async (req, res) => {
   try {
@@ -181,16 +183,16 @@ const getChatHistory = async (req, res) => {
       data: result
     });
   } catch (err) {
-    logger.error(`Lỗi lấy lịch sử chat: ${err.message}`);
+    logger.error(`Error getting chat history: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy chi tiết một cuộc trò chuyện
+ * Get conversation details
  */
 const getChatDetail = async (req, res) => {
   try {
@@ -200,15 +202,15 @@ const getChatDetail = async (req, res) => {
     if (!chatLog) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy cuộc trò chuyện'
+        error: 'Conversation not found'
       });
     }
 
-    // Kiểm tra quyền truy cập
+    // Check access permission
     if (chatLog.user_id !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
-        error: 'Không có quyền truy cập cuộc trò chuyện này'
+        error: 'No permission to access this conversation'
       });
     }
 
@@ -219,16 +221,16 @@ const getChatDetail = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy chi tiết chat: ${err.message}`);
+    logger.error(`Error getting chat details: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy thống kê chat (chỉ admin)
+ * Get chat statistics (admin only)
  */
 const getChatStatistics = async (req, res) => {
   try {
@@ -241,64 +243,64 @@ const getChatStatistics = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy thống kê chat: ${err.message}`);
+    logger.error(`Error getting chat statistics: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Xóa lịch sử chat của user
+ * Clear user chat history
  */
 const clearChatHistory = async (req, res) => {
   try {
-    // Trong thực tế, có thể implement soft delete hoặc xóa thật
-    // Ở đây chỉ trả về success message
-    logger.info(`User ${req.user.id} yêu cầu xóa lịch sử chat`);
+    // In practice, can implement soft delete or real delete
+    // Here just return success message
+    logger.info(`User ${req.user.id} requested to clear chat history`);
 
     res.json({
       success: true,
-      message: 'Lịch sử chat đã được xóa thành công'
+      message: 'Chat history cleared successfully'
     });
   } catch (err) {
-    logger.error(`Lỗi xóa lịch sử chat: ${err.message}`);
+    logger.error(`Error clearing chat history: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Tạo response fallback khi AI không hoạt động
+ * Create fallback response when AI is not working
  */
 const getFallbackResponse = (query) => {
   const lowerQuery = query.toLowerCase();
   
-  // Các câu trả lời mẫu cho các câu hỏi thường gặp
+  // Sample responses for common questions
   const responses = {
-    'hello': 'Xin chào! Tôi là AI tư vấn sức khỏe. Tôi có thể giúp bạn giải thích triệu chứng, tư vấn về chế độ ăn uống và lối sống, hướng dẫn sơ cứu cơ bản, và trả lời câu hỏi về thuốc. Hãy đặt câu hỏi cụ thể để tôi có thể hỗ trợ bạn tốt nhất!',
-    'hi': 'Xin chào! Tôi là AI tư vấn sức khỏe. Tôi có thể giúp bạn giải thích triệu chứng, tư vấn về chế độ ăn uống và lối sống, hướng dẫn sơ cứu cơ bản, và trả lời câu hỏi về thuốc. Hãy đặt câu hỏi cụ thể để tôi có thể hỗ trợ bạn tốt nhất!',
-    'sốt': 'Sốt là phản ứng tự nhiên của cơ thể khi chống lại nhiễm trùng. Nếu sốt trên 38.5°C, bạn nên:\n- Uống nhiều nước\n- Nghỉ ngơi\n- Dùng thuốc hạ sốt (paracetamol)\n- Đến bác sĩ nếu sốt kéo dài hoặc có triệu chứng nghiêm trọng',
-    'đau đầu': 'Đau đầu có thể do nhiều nguyên nhân: stress, thiếu ngủ, mất nước, hoặc các vấn đề sức khỏe khác. Bạn nên:\n- Nghỉ ngơi trong phòng tối\n- Uống đủ nước\n- Massage nhẹ vùng thái dương\n- Đến bác sĩ nếu đau đầu dữ dội hoặc kéo dài',
-    'cảm cúm': 'Triệu chứng cảm cúm thường gồm: sốt, đau đầu, đau cơ, mệt mỏi, ho, nghẹt mũi. Để phục hồi nhanh:\n- Nghỉ ngơi nhiều\n- Uống nhiều nước\n- Ăn thức ăn dễ tiêu\n- Rửa tay thường xuyên\n- Đến bác sĩ nếu triệu chứng nặng',
-    'tiểu đường': 'Bệnh tiểu đường cần được quản lý cẩn thận:\n- Ăn uống lành mạnh, hạn chế đường\n- Tập thể dục đều đặn\n- Theo dõi đường huyết\n- Uống thuốc theo chỉ định\n- Khám bác sĩ định kỳ',
-    'bỏng': 'Sơ cứu khi bị bỏng:\n- Làm mát vết bỏng bằng nước lạnh 15-20 phút\n- Không dùng đá lạnh trực tiếp\n- Không bóc da bị bỏng\n- Che vết thương bằng gạc sạch\n- Đến bệnh viện nếu bỏng nặng',
-    'kháng sinh': 'Thuốc kháng sinh chỉ có tác dụng với vi khuẩn, không có tác dụng với virus. Tác dụng phụ có thể gồm:\n- Buồn nôn, tiêu chảy\n- Dị ứng\n- Kháng thuốc nếu dùng không đúng\n- Luôn uống theo chỉ định của bác sĩ',
-    'tim mạch': 'Để phòng ngừa bệnh tim mạch:\n- Ăn uống lành mạnh, ít muối, ít chất béo\n- Tập thể dục đều đặn\n- Không hút thuốc, hạn chế rượu bia\n- Kiểm soát stress\n- Khám sức khỏe định kỳ'
+    'hello': 'Hello! I am a health AI consultant. I can help you understand symptoms, advise on diet and lifestyle, guide basic first aid, and answer questions about medicines. Please ask specific questions so I can best assist you!',
+    'hi': 'Hello! I am a health AI consultant. I can help you understand symptoms, advise on diet and lifestyle, guide basic first aid, and answer questions about medicines. Please ask specific questions so I can best assist you!',
+    'sốt': 'Fever is the body natural response when fighting infection. If fever above 38.5°C, you should:\n- Drink plenty of water\n- Rest\n- Take fever reducer (paracetamol)\n- See doctor if fever persists or has severe symptoms',
+    'đau đầu': 'Headache can be caused by many reasons: stress, lack of sleep, dehydration, or other health issues. You should:\n- Rest in dark room\n- Drink enough water\n- Gently massage temples\n- See doctor if severe or persistent headache',
+    'cảm cúm': 'Flu symptoms usually include: fever, headache, muscle pain, fatigue, cough, stuffy nose. To recover quickly:\n- Rest a lot\n- Drink plenty of water\n- Eat easily digestible food\n- Wash hands frequently\n- See doctor if symptoms are severe',
+    'tiểu đường': 'Diabetes needs careful management:\n- Healthy diet, limit sugar\n- Regular exercise\n- Monitor blood sugar\n- Take medication as prescribed\n- Regular doctor checkups',
+    'bỏng': 'First aid for burns:\n- Cool burn with cold water for 15-20 minutes\n- Do not use ice directly\n- Do not peel burned skin\n- Cover wound with clean gauze\n- Go to hospital if severe burn',
+    'kháng sinh': 'Antibiotics only work against bacteria, not viruses. Side effects may include:\n- Nausea, diarrhea\n- Allergies\n- Antibiotic resistance if used incorrectly\n- Always take as prescribed by doctor',
+    'tim mạch': 'To prevent cardiovascular disease:\n- Healthy diet, low salt, low fat\n- Regular exercise\n- No smoking, limit alcohol\n- Manage stress\n- Regular health checkups'
   };
   
-  // Tìm response phù hợp
+  // Find appropriate response
   for (const [keyword, response] of Object.entries(responses)) {
     if (lowerQuery.includes(keyword)) {
       return response;
     }
   }
   
-  // Response mặc định
-  return 'Xin lỗi, tôi đang gặp sự cố kỹ thuật và không thể trả lời câu hỏi của bạn lúc này. Tuy nhiên, tôi có thể đưa ra một số lời khuyên chung:\n\n- Đối với các vấn đề sức khỏe nghiêm trọng, hãy đến gặp bác sĩ ngay\n- Duy trì lối sống lành mạnh: ăn uống đủ chất, tập thể dục, ngủ đủ giấc\n- Uống đủ nước và rửa tay thường xuyên\n- Không tự ý dùng thuốc mà không có chỉ định của bác sĩ\n\nVui lòng thử lại sau hoặc liên hệ bác sĩ để được tư vấn trực tiếp.';
+  // Default response
+  return 'Sorry, I am experiencing technical issues and cannot answer your question right now. However, I can provide some general advice:\n\n- For serious health issues, see a doctor immediately\n- Maintain a healthy lifestyle: eat well, exercise, sleep enough\n- Drink enough water and wash hands frequently\n- Do not self-medicate without doctor prescription\n\nPlease try again later or contact a doctor for direct consultation.';
 };
 
 module.exports = {

@@ -170,7 +170,7 @@ const deleteDisease = async (diseaseId) => {
  */
 const getAllDiseases = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const offset = Math.floor(Math.floor((page - 1) * limit));
     let whereClause = '';
     let queryParams = [];
 
@@ -188,8 +188,8 @@ const getAllDiseases = async (page = 1, limit = 10, search = null) => {
 
     // Lấy danh sách diseases
     const [rows] = await db.execute(
-      `SELECT * FROM diseases ${whereClause} ORDER BY name ASC LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+      `SELECT * FROM diseases ${whereClause} ORDER BY name ASC LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      queryParams
     );
 
     const totalPages = Math.ceil(total / limit);

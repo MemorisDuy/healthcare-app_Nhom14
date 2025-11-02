@@ -89,6 +89,8 @@ app.use('/api/drugs', require('./routes/drugs'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/community', require('./routes/community'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/support-groups', require('./routes/supportGroups'));
+app.use('/api/messages', require('./routes/messages'));
 
 // Serve main pages
 app.get('/', (req, res) => {
@@ -138,6 +140,17 @@ process.on('SIGTERM', () => {
 process.on('SIGINT', () => {
   logger.info('SIGINT received, shutting down gracefully');
   process.exit(0);
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught Exception:', err);
+  // Don't exit immediately, let the process continue
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  // Don't exit immediately, let the process continue
 });
 
 // Start server

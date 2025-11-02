@@ -1,7 +1,6 @@
 /**
  * DASHBOARD CSS - Modern & Minimal Design
  * File CSS cho trang dashboard với thiết kế hiện đại
- * Tác giả: Nguyễn Ngọc Duy
  */
 
 /* ===========================================
@@ -70,6 +69,7 @@
   align-items: center;
   justify-content: center;
   margin: 0 auto 1rem;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 

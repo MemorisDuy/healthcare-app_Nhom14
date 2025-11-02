@@ -24,5 +24,3 @@ router.delete('/history', clearChatHistory);
 router.get('/admin/statistics', adminMiddleware, getChatStatistics);
 
 module.exports = router;
-
-

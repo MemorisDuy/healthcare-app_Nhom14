@@ -136,10 +136,20 @@ CREATE TABLE posts (
   title VARCHAR(200) NOT NULL,
   content TEXT NOT NULL,
   image_url VARCHAR(255),
+  tags VARCHAR(500),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  status ENUM('active', 'deleted') DEFAULT 'active',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  status ENUM('pending', 'approved', 'rejected', 'deleted') DEFAULT 'pending',
+  approved_by INT,
+  rejection_reason TEXT,
+  report_count INT DEFAULT 0,
+  likes_count INT DEFAULT 0,
+  comments_count INT DEFAULT 0,
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-  INDEX idx_title (title)
+  FOREIGN KEY (approved_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_title (title),
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at)
 );
 
 -- Dòng 21: Tạo bảng comments - lưu bình luận dưới bài đăng
@@ -148,11 +158,60 @@ CREATE TABLE comments (
   post_id INT NOT NULL,
   user_id INT NOT NULL,
   content TEXT NOT NULL,
+  is_doctor_response BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  INDEX idx_post_id (post_id),
+  INDEX idx_created_at (created_at)
+);
+
+-- Tạo bảng post_likes - lưu tương tác cảm xúc của người dùng với bài đăng
+CREATE TABLE post_likes (
+  like_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  reaction_type ENUM('useful', 'empathy', 'care') DEFAULT 'useful',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  UNIQUE KEY unique_post_user_like (post_id, user_id),
   INDEX idx_post_id (post_id)
 );
+
+-- Tạo bảng post_reports - lưu báo cáo bài đăng vi phạm
+CREATE TABLE post_reports (
+  report_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  reported_by INT NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status ENUM('pending', 'reviewed', 'resolved') DEFAULT 'pending',
+  admin_notes TEXT,
+  FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (reported_by) REFERENCES users(user_id) ON DELETE CASCADE,
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at)
+);
+
+-- Tạo bảng user_followers - lưu quan hệ theo dõi giữa các người dùng
+CREATE TABLE user_followers (
+  follow_id INT AUTO_INCREMENT PRIMARY KEY,
+  follower_id INT NOT NULL,
+  following_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (follower_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (following_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  UNIQUE KEY unique_follow (follower_id, following_id),
+  INDEX idx_following_id (following_id)
+);
+
+-- Thêm cột verified vào users để đánh dấu bác sĩ đã xác thực
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_date TIMESTAMP NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS license_number VARCHAR(50) NULL;
 
 -- Dòng 33: Tạo bảng messages - lưu tin nhắn
 CREATE TABLE messages (

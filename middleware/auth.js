@@ -1,7 +1,6 @@
 /**
  * AUTHENTICATION MIDDLEWARE
  * Middleware xử lý xác thực và phân quyền
- * Tác giả: Nguyễn Ngọc Duy
  */
 
 const jwt = require('jsonwebtoken');
@@ -70,10 +69,13 @@ const authMiddleware = async (req, res, next) => {
 
     // Xử lý các loại lỗi JWT khác nhau
     if (err.name === 'TokenExpiredError') {
+      logger.warn(`Token hết hạn từ IP ${req.ip}: ${err.message}`);
       return res.status(401).json({
         success: false,
         error: 'Token đã hết hạn',
-        message: 'Vui lòng đăng nhập lại'
+        message: 'Vui lòng đăng nhập lại',
+        code: 'TOKEN_EXPIRED',
+        redirect: '/login' // Thêm thông tin redirect
       });
     }
 

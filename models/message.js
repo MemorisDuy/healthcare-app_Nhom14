@@ -2,17 +2,17 @@ const db = require('../config/database');
 
 class Message {
     constructor(data) {
-        this.message_id = data.message_id;
-        this.sender_id = data.sender_id;
-        this.receiver_id = data.receiver_id;
+        this.messageId = data.message_id;
+        this.senderId = data.sender_id;
+        this.receiverId = data.receiver_id;
         this.content = data.content;
-        this.sent_at = data.sent_at;
-        this.is_read = data.is_read;
+        this.sentAt = data.sent_at;
+        this.isRead = data.is_read;
     }
 
     // Create a new message
     static async create(messageData) {
-        const { sender_id, receiver_id, content } = messageData;
+        const { senderId, receiverId, content } = messageData;
         
         const query = `
             INSERT INTO messages (sender_id, receiver_id, content, sent_at, is_read)
@@ -20,7 +20,7 @@ class Message {
         `;
         
         try {
-            const [result] = await db.execute(query, [sender_id, receiver_id, content]);
+            const [result] = await db.execute(query, [senderId, receiverId, content]);
             return await Message.getById(result.insertId);
         } catch (error) {
             console.error('Error creating message:', error);
@@ -32,8 +32,12 @@ class Message {
     static async getById(messageId) {
         const query = `
             SELECT m.*, 
-                   s.name as sender_name, s.email as sender_email,
-                   r.name as receiver_name, r.email as receiver_email
+                   COALESCE(s.name, s.username, 'Unknown') as sender_name, 
+                   s.email as sender_email,
+                   s.username as sender_username,
+                   COALESCE(r.name, r.username, 'Unknown') as receiver_name, 
+                   r.email as receiver_email,
+                   r.username as receiver_username
             FROM messages m
             LEFT JOIN users s ON m.sender_id = s.user_id
             LEFT JOIN users r ON m.receiver_id = r.user_id
@@ -51,23 +55,29 @@ class Message {
 
     // Get messages between two users
     static async getConversation(userId1, userId2, page = 1, limit = 50) {
-        const offset = (page - 1) * limit;
+        const safePage = Math.max(1, parseInt(page) || 1);
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 50));
+        const safeOffset = Math.floor((safePage - 1) * safeLimit);
         
         const query = `
             SELECT m.*, 
-                   s.name as sender_name, s.email as sender_email,
-                   r.name as receiver_name, r.email as receiver_email
+                   COALESCE(s.name, s.username, 'Unknown') as sender_name, 
+                   s.email as sender_email,
+                   s.username as sender_username,
+                   COALESCE(r.name, r.username, 'Unknown') as receiver_name, 
+                   r.email as receiver_email,
+                   r.username as receiver_username
             FROM messages m
             LEFT JOIN users s ON m.sender_id = s.user_id
             LEFT JOIN users r ON m.receiver_id = r.user_id
             WHERE ((m.sender_id = ? AND m.receiver_id = ?) OR 
                    (m.sender_id = ? AND m.receiver_id = ?))
             ORDER BY m.sent_at ASC
-            LIMIT ? OFFSET ?
+            LIMIT ${safeLimit} OFFSET ${safeOffset}
         `;
         
         try {
-            const [rows] = await db.execute(query, [userId1, userId2, userId2, userId1, limit, offset]);
+            const [rows] = await db.execute(query, [userId1, userId2, userId2, userId1]);
             return rows;
         } catch (error) {
             console.error('Error getting conversation:', error);
@@ -77,7 +87,9 @@ class Message {
 
     // Get public messages (where receiver_id is NULL)
     static async getPublicMessages(page = 1, limit = 50) {
-        const offset = (page - 1) * limit;
+        const safePage = Math.max(1, parseInt(page) || 1);
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 50));
+        const safeOffset = Math.floor((safePage - 1) * safeLimit);
         
         const query = `
             SELECT m.*, 
@@ -86,11 +98,11 @@ class Message {
             LEFT JOIN users s ON m.sender_id = s.user_id
             WHERE m.receiver_id IS NULL
             ORDER BY m.sent_at DESC
-            LIMIT ? OFFSET ?
+            LIMIT ${safeLimit} OFFSET ${safeOffset}
         `;
         
         try {
-            const [rows] = await db.execute(query, [limit, offset]);
+            const [rows] = await db.execute(query, []);
             return rows.reverse(); // Return in chronological order
         } catch (error) {
             console.error('Error getting public messages:', error);
@@ -192,6 +204,41 @@ class Message {
         }
     }
 
+    // Get all messages with pagination (Admin)
+    static async getAll(page = 1, limit = 20, isPublic = null) {
+        const safePage = Math.max(1, parseInt(page) || 1);
+        const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 20));
+        const safeOffset = Math.floor((safePage - 1) * safeLimit);
+        
+        let whereClause = '';
+        let queryParams = [];
+        
+        if (isPublic !== null) {
+            whereClause = 'WHERE m.is_public = ?';
+            queryParams.push(isPublic === 'true' ? 1 : 0);
+        }
+        
+        const query = `
+            SELECT m.*, 
+                   COALESCE(s.name, s.username, 'Unknown') as sender_name,
+                   COALESCE(r.name, r.username, 'Unknown') as receiver_name
+            FROM messages m
+            LEFT JOIN users s ON m.sender_id = s.user_id
+            LEFT JOIN users r ON m.receiver_id = r.user_id
+            ${whereClause}
+            ORDER BY m.sent_at DESC
+            LIMIT ? OFFSET ?
+        `;
+
+        try {
+            const [rows] = await db.execute(query, [...queryParams, safeLimit, safeOffset]);
+            return rows;
+        } catch (error) {
+            console.error('Error getting all messages:', error);
+            throw error;
+        }
+    }
+
     // Get message statistics
     static async getStats() {
         const query = `
@@ -288,4 +335,3 @@ class Message {
 }
 
 module.exports = Message;
-

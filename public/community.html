@@ -19,83 +19,98 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/navbar-modern.css">
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/navbar-custom.css">
-  <link rel="stylesheet" href="css/mobile.css">
-  <link rel="stylesheet" href="css/community.css">
+  <link rel="stylesheet" href="css/dropdown-fix.css">
+  <link rel="stylesheet" href="css/facebook-style.css">
+  <link rel="stylesheet" href="css/scroll-fix.css">
 </head>
-<body>
-  <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-    <div class="container-fluid">
-      <a class="navbar-brand fw-bold" href="dashboard.html">
-        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
-      </a>
-      
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="dashboard.html">
-              <i class="fas fa-home me-1"></i>Trang chủ
+<body class="community-page">
+  <!-- Modern Navigation Bar -->
+  <nav class="modern-navbar navbar-expand-lg">
+    <div class="navbar-container">
+      <!-- Left: Brand Logo (Hidden on community page) -->
+      <div class="navbar-brand-section">
+        <a href="dashboard.html" class="navbar-brand-modern">
+          <i class="fas fa-hospital-alt"></i>
+          <span class="brand-text">Healthcare App</span>
+        </a>
+      </div>
+
+      <!-- Center: Main Navigation -->
+      <div class="navbar-menu-section">
+        <ul class="navbar-menu">
+          <li class="menu-item">
+            <a href="dashboard.html" class="menu-link" data-page="dashboard">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="predict.html">
-              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+          <li class="menu-item">
+            <a href="predict.html" class="menu-link" data-page="predict">
+              <i class="fas fa-brain"></i>
+              <span>Dự đoán bệnh</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="calendar.html">
-              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+          <li class="menu-item">
+            <a href="calendar.html" class="menu-link" data-page="calendar">
+              <i class="fas fa-calendar-check"></i>
+              <span>Lịch hẹn</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="drugs.html">
-              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+          <li class="menu-item">
+            <a href="drugs.html" class="menu-link" data-page="drugs">
+              <i class="fas fa-pills"></i>
+              <span>Tra cứu thuốc</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="chat.html">
-              <i class="fas fa-robot me-1"></i>Chatbot
+          <li class="menu-item">
+            <a href="chat.html" class="menu-link" data-page="chat">
+              <i class="fas fa-robot"></i>
+              <span>Chatbot</span>
             </a>
           </li>
-          <li class="nav-item" id="communityNavItem">
-            <a class="nav-link active" href="community.html">
-              <i class="fas fa-users me-1"></i>Cộng Đồng
+          <li class="menu-item">
+            <a href="community.html" class="menu-link active" data-page="community">
+              <i class="fas fa-users"></i>
+              <span>Cộng Đồng</span>
             </a>
-          </li>
-          <li class="nav-item d-none" id="adminNavItem">
-            <a class="nav-link" href="admin.html">
-              <i class="fas fa-user-shield me-1"></i>Quản trị
-            </a>
-          </li>
-        </ul>
-        
-        <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fas fa-user-circle me-2"></i>
-              <span id="userDisplayName">User</span>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-              <li><a class="dropdown-item" href="#" id="profileLink">
-                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
-              </a></li>
-              <li><a class="dropdown-item" href="#" id="settingsLink">
-                <i class="fas fa-cog me-2"></i>Cài đặt
-              </a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="#" id="logoutLink">
-                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
-              </a></li>
-            </ul>
           </li>
         </ul>
       </div>
+
+      <!-- Right: User Section -->
+      <div class="navbar-user-section">
+        <div class="user-profile" id="userProfileDropdown">
+          <div class="user-info">
+            <i class="fas fa-user-circle user-icon"></i>
+            <span class="user-name" id="userDisplayName">User</span>
+            <span class="user-badge" id="userRoleBadge"></span>
+          </div>
+          <div class="user-dropdown-menu" id="userDropdownMenu">
+            <a href="#" class="dropdown-item" id="profileLink">
+              <i class="fas fa-user"></i>
+              <span>Hồ sơ cá nhân</span>
+            </a>
+            <a href="#" class="dropdown-item" id="settingsLink">
+              <i class="fas fa-cog"></i>
+              <span>Cài đặt</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item logout-item" id="logoutLink">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Toggle Button -->
+      <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </nav>
 
@@ -120,14 +135,15 @@
       <div class="row">
         <!-- Left Column - Posts Feed -->
         <div class="col-lg-8">
-          <!-- Create Post Section -->
-          <div class="card border-0 shadow mb-4">
-            <div class="card-header bg-white">
-              <h6 class="mb-0">
-                <i class="fas fa-edit me-2"></i>Chia sẻ với cộng đồng
-              </h6>
+          <!-- Create Post Section - Facebook Style -->
+          <div class="create-post-card">
+            <div class="create-post-input-section">
+              <div class="create-post-avatar">B</div>
+              <input type="text" class="create-post-input" id="postTitleInput" placeholder="Bạn đang nghĩ gì thế?" onclick="expandCreatePostForm()">
             </div>
-            <div class="card-body">
+
+            <!-- Hidden form that expands -->
+            <div id="expandedForm" style="display: none;">
               <form id="createPostForm">
                 <div class="mb-3">
                   <label for="postTitle" class="form-label visually-hidden">Tiêu đề bài đăng</label>
@@ -140,14 +156,11 @@
                   <label for="postImage" class="form-label visually-hidden">Tải lên hình ảnh</label>
                   <input type="file" class="form-control" id="postImage" accept="image/*" title="Chọn hình ảnh để tải lên">
                   <small class="text-muted">Hỗ trợ JPG, PNG (tối đa 5MB)</small>
+                  <div id="imagePreview"></div>
                 </div>
-                <div class="mb-3">
-                  <input type="text" class="form-control" id="postTags" placeholder="Thẻ tag (ví dụ: #đauđầu #sốt #cảmlạnh)">
-                  <small class="text-muted">Sử dụng # để tạo thẻ tag</small>
-                </div>
-                <div class="d-flex justify-content-between">
-                  <button type="button" class="btn btn-outline-secondary" id="previewBtn">
-                    <i class="fas fa-eye me-1"></i>Xem trước
+                <div class="d-flex justify-content-between gap-2">
+                  <button type="button" class="btn btn-outline-secondary" onclick="collapseCreatePostForm()">
+                    <i class="fas fa-times me-1"></i>Hủy
                   </button>
                   <button type="submit" class="btn btn-primary">
                     <i class="fas fa-paper-plane me-1"></i>Đăng bài
@@ -157,10 +170,24 @@
             </div>
           </div>
 
-          <!-- Search and Filter -->
-          <div class="card border-0 shadow mb-4">
+          <!-- Search and Filter - Minimal -->
+          <div class="card border-0 shadow mb-4" style="display: none;">
             <div class="card-body">
-              <div class="row">
+              <!-- Tab Navigation -->
+              <ul class="nav nav-tabs mb-3" id="postsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="all-posts-tab" type="button" role="tab" aria-selected="true" onclick="switchToAllPosts(event)">
+                    <i class="fas fa-globe me-1"></i>Tất cả bài đăng
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="my-posts-tab" type="button" role="tab" aria-selected="false" onclick="switchToMyPosts(event)">
+                    <i class="fas fa-newspaper me-1"></i>Bài của tôi
+                  </button>
+                </li>
+              </ul>
+
+              <div class="row mb-3">
                 <div class="col-md-8">
                   <div class="input-group">
                     <span class="input-group-text">
@@ -169,13 +196,24 @@
                     <input type="text" class="form-control" id="searchPosts" placeholder="Tìm kiếm bài đăng...">
                   </div>
                 </div>
-                <div class="col-md-4">
-                  <label for="filterPosts" class="form-label visually-hidden">Lọc bài đăng</label>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <label for="filterPosts" class="form-label">Bộ lọc</label>
                   <select class="form-select" id="filterPosts" title="Chọn bộ lọc bài đăng" aria-label="Lọc bài đăng">
                     <option value="all">Tất cả bài đăng</option>
                     <option value="recent">Mới nhất</option>
-                    <option value="popular">Phổ biến</option>
-                    <option value="my">Bài của tôi</option>
+                    <option value="popular">Phổ biến nhất</option>
+                    <option value="doctor">Bài của bác sĩ</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="sortPosts" class="form-label">Sắp xếp</label>
+                  <select class="form-select" id="sortPosts" aria-label="Sắp xếp bài đăng">
+                    <option value="newest">Mới nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="most-liked">Hữu ích nhất</option>
+                    <option value="most-comments">Bình luận nhiều</option>
                   </select>
                 </div>
               </div>
@@ -183,118 +221,103 @@
           </div>
 
           <!-- Posts Feed -->
-          <div id="postsFeed">
+          <div id="postsFeed"></div>
+
+          <!-- My Posts Feed (Hidden by default) -->
+          <div id="myPostsFeed" style="display: none;">
             <div class="text-center text-muted py-4">
               <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
-              <p>Đang tải bài đăng...</p>
+              <p>Đang tải bài viết của bạn...</p>
             </div>
           </div>
         </div>
 
-        <!-- Right Column - Chat and Quick Actions -->
+        <!-- Right Column - Community Hub -->
         <div class="col-lg-4">
-          <!-- Quick Actions -->
-          <div class="card border-0 shadow mb-4">
-            <div class="card-header bg-white">
-              <h6 class="mb-0">
-                <i class="fas fa-bolt me-2"></i>Thao tác nhanh
-              </h6>
-            </div>
-            <div class="card-body">
-              <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" id="askDoctorBtn">
-                  <i class="fas fa-user-md me-2"></i>Hỏi bác sĩ
-                </button>
-                <button class="btn btn-outline-success" id="shareExperienceBtn">
-                  <i class="fas fa-share-alt me-2"></i>Chia sẻ kinh nghiệm
-                </button>
-                <button class="btn btn-outline-info" id="findSupportBtn">
-                  <i class="fas fa-heart me-2"></i>Tìm nhóm hỗ trợ
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Online Users -->
-          <div class="card border-0 shadow mb-4">
-            <div class="card-header bg-white">
-              <h6 class="mb-0">
-                <i class="fas fa-users me-2"></i>Thành viên online
-              </h6>
-            </div>
-            <div class="card-body">
-              <div id="onlineUsers">
-                <div class="text-center text-muted">
-                  <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
-                  <p>Đang tải...</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Chat Section -->
+          <!-- Community Hub - Online Users & Chat -->
           <div class="card border-0 shadow">
             <div class="card-header bg-white">
-              <h6 class="mb-0">
-                <i class="fas fa-comments me-2"></i>Tin nhắn
+              <h6 class="mb-3">
+                <i class="fas fa-comments me-2"></i>Cộng đồng
               </h6>
-            </div>
-            <div class="card-body p-0">
-              <!-- Chat Tabs -->
-              <ul class="nav nav-tabs" id="chatTabs" role="tablist">
+              <!-- Tab Navigation -->
+              <ul class="nav nav-tabs" id="communityTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                  <button class="nav-link active" id="public-chat-tab" data-bs-toggle="tab" data-bs-target="#public-chat" type="button" role="tab">
-                    <i class="fas fa-globe me-1"></i>Công khai
+                  <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-content" type="button" role="tab">
+                    <i class="fas fa-users me-1"></i>Thành viên
                   </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                  <button class="nav-link" id="private-chat-tab" data-bs-toggle="tab" data-bs-target="#private-chat" type="button" role="tab">
-                    <i class="fas fa-lock me-1"></i>Riêng tư
+                  <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages-content" type="button" role="tab">
+                    <i class="fas fa-comments me-1"></i>Tin nhắn
                   </button>
                 </li>
               </ul>
+            </div>
 
-              <!-- Chat Content -->
-              <div class="tab-content" id="chatTabContent">
-                <!-- Public Chat -->
-                <div class="tab-pane fade show active" id="public-chat" role="tabpanel">
-                  <div class="chat-container">
-                    <div class="chat-messages" id="publicChatMessages">
-                      <div class="text-center text-muted py-3">
-                        <i class="fas fa-comments fa-2x mb-2"></i>
-                        <p>Chào mừng đến với chat công khai!</p>
-                      </div>
+            <div class="tab-content">
+              <!-- Users Tab -->
+              <div class="tab-pane fade show active" id="users-content" role="tabpanel">
+                <div class="card-body">
+                  <div id="onlineUsers">
+                    <div class="text-center text-muted py-3">
+                      <small>Đang tải thành viên online...</small>
                     </div>
-                    <div class="chat-input">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Messages Tab -->
+              <div class="tab-pane fade" id="messages-content" role="tabpanel">
+                <div class="card-body p-0">
+                  <!-- Chat Sub-tabs -->
+                  <ul class="nav nav-pills nav-fill" id="chatTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link active" id="public-chat-tab" data-bs-toggle="tab" data-bs-target="#public-chat" type="button" role="tab">
+                        <i class="fas fa-globe me-1"></i>Công khai
+                      </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="private-chat-tab" data-bs-toggle="tab" data-bs-target="#private-chat" type="button" role="tab">
+                        <i class="fas fa-lock me-1"></i>Riêng tư
+                      </button>
+                    </li>
+                  </ul>
+
+                  <!-- Chat Content -->
+                  <div class="tab-content" id="chatTabContent">
+                    <!-- Public Chat -->
+                    <div class="tab-pane fade show active p-3" id="public-chat" role="tabpanel">
+                      <div class="chat-messages" id="publicChatMessages" style="height: 250px; overflow-y: auto; margin-bottom: 12px;">
+                        <div class="text-center text-muted py-3">
+                          <i class="fas fa-comments fa-2x mb-2"></i>
+                          <p>Chào mừng đến với chat công khai!</p>
+                        </div>
+                      </div>
                       <div class="input-group">
-                        <input type="text" class="form-control" id="publicMessageInput" placeholder="Nhập tin nhắn...">
-                        <button class="btn btn-primary" type="button" id="sendPublicMessage" title="Gửi tin nhắn công khai" aria-label="Gửi tin nhắn công khai">
+                        <input type="text" class="form-control form-control-sm" id="publicMessageInput" placeholder="Nhập tin nhắn...">
+                        <button class="btn btn-primary btn-sm" type="button" onclick="sendPublicMessage()" aria-label="Gửi tin nhắn công khai" title="Gửi tin nhắn">
                           <i class="fas fa-paper-plane"></i>
                         </button>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                <!-- Private Chat -->
-                <div class="tab-pane fade" id="private-chat" role="tabpanel">
-                  <div class="chat-container">
-                    <div class="chat-header p-3 border-bottom">
-                      <label for="chatUserSelect" class="form-label visually-hidden">Chọn người chat</label>
-                      <select class="form-select" id="chatUserSelect" title="Chọn người để chat" aria-label="Chọn người để chat">
-                        <option value="">Chọn người để chat...</option>
-                      </select>
-                    </div>
-                    <div class="chat-messages" id="privateChatMessages">
-                      <div class="text-center text-muted py-3">
-                        <i class="fas fa-user-friends fa-2x mb-2"></i>
-                        <p>Chọn người để bắt đầu chat riêng tư</p>
+                    <!-- Private Chat -->
+                    <div class="tab-pane fade p-3" id="private-chat" role="tabpanel">
+                      <div class="mb-2">
+                        <select class="form-select form-select-sm" id="chatUserSelect" onchange="selectChatUser()" aria-label="Chọn người để chat" title="Chọn người để chat">
+                          <option value="">Chọn người để chat...</option>
+                        </select>
                       </div>
-                    </div>
-                    <div class="chat-input">
+                      <div class="chat-messages" id="privateChatMessages" style="height: 200px; overflow-y: auto; margin-bottom: 12px; background: #f5f5f5; border-radius: 6px; padding: 8px;">
+                        <div class="text-center text-muted py-3">
+                          <i class="fas fa-user-friends fa-2x mb-2"></i>
+                          <p>Chọn người để bắt đầu chat</p>
+                        </div>
+                      </div>
                       <div class="input-group">
-                        <input type="text" class="form-control" id="privateMessageInput" placeholder="Nhập tin nhắn..." disabled>
-                        <button class="btn btn-primary" type="button" id="sendPrivateMessage" disabled title="Gửi tin nhắn riêng tư" aria-label="Gửi tin nhắn riêng tư">
+                        <input type="text" class="form-control form-control-sm" id="privateMessageInput" placeholder="Nhập tin nhắn..." disabled>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="sendPrivateMessage()" disabled aria-label="Gửi tin nhắn riêng tư" title="Gửi tin nhắn">
                           <i class="fas fa-paper-plane"></i>
                         </button>
                       </div>
@@ -304,6 +327,49 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Post Modal -->
+  <div class="modal fade" id="createPostModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Tạo bài đăng mới</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" title="Đóng" aria-label="Đóng hộp thoại"></button>
+        </div>
+        <div class="modal-body">
+          <form id="createPostModalForm">
+            <div class="mb-3">
+              <label for="modalPostTitle" class="form-label">Tiêu đề</label>
+              <input type="text" class="form-control" id="modalPostTitle" placeholder="Tiêu đề bài đăng..." required>
+            </div>
+            <div class="mb-3">
+              <label for="modalPostContent" class="form-label">Nội dung</label>
+              <textarea class="form-control" id="modalPostContent" rows="4" placeholder="Chia sẻ tình trạng sức khỏe, kinh nghiệm hoặc câu hỏi của bạn..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="modalPostImage" class="form-label">Hình ảnh (tùy chọn)</label>
+              <input type="file" class="form-control" id="modalPostImage" accept="image/*">
+              <div id="modalImagePreview" class="mt-2"></div>
+            </div>
+            <div class="mb-3">
+              <label for="modalPostTags" class="form-label">Thẻ tag (tùy chọn)</label>
+              <input type="text" class="form-control" id="modalPostTags" placeholder="Thẻ tag (ví dụ: #đauđầu #sốt #cảmlạnh)">
+              <small class="text-muted">Sử dụng # để tạo thẻ tag</small>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="button" class="btn btn-outline-secondary" onclick="showModalPreview()">
+            <i class="fas fa-eye me-1"></i>Xem trước
+          </button>
+          <button type="button" class="btn btn-primary" onclick="handleModalCreatePost()">
+            <i class="fas fa-paper-plane me-1"></i>Đăng bài
+          </button>
         </div>
       </div>
     </div>
@@ -338,9 +404,10 @@
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
+  <script src="js/navbar-modern.js"></script>
   <script src="js/main.js"></script>
   <script src="js/auth.js"></script>
-  <script src="js/community.js"></script>
+  <script src="js/community-realworld.js?v=4"></script>
   
   <script>
     // Setup dropdown menu functionality for community page
@@ -386,7 +453,30 @@
       });
     });
   </script>
+
+  <!-- User Profile Modal -->
+  <div class="modal fade" id="userProfileModal" tabindex="-1" aria-labelledby="userProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title" id="userProfileModalLabel">Hồ sơ người dùng</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="userProfileContent">
+            <div class="text-center">
+              <div class="spinner-border" role="status">
+                <span class="visually-hidden">Đang tải...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
+
+
 
 

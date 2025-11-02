@@ -177,7 +177,7 @@ const deletePatient = async (patientId) => {
  */
 const getAllPatients = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const offset = Math.floor(Math.floor((page - 1) * limit));
     let whereClause = '';
     let queryParams = [];
 
@@ -203,8 +203,8 @@ const getAllPatients = async (page = 1, limit = 10, search = null) => {
        JOIN users u ON p.user_id = u.user_id 
        ${whereClause} 
        ORDER BY p.patient_id DESC 
-       LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+       LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      queryParams
     );
 
     const totalPages = Math.ceil(total / limit);
@@ -315,5 +315,3 @@ module.exports = {
   getPatientStats,
   searchPatients
 };
-
-

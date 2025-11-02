@@ -11,7 +11,7 @@ const {
 const { getPatientByUserId } = require('../models/patient');
 const { findDiseasesByName, createDisease } = require('../models/disease');
 
-// Tạo logger cho predict controller
+// Create logger for predict controller
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -30,13 +30,13 @@ const logger = winston.createLogger({
 });
 
 /**
- * Tạo dự đoán thông minh khi không tìm thấy kết quả chính xác
+ * Generate smart prediction when no exact results found
  */
 async function generateSmartPredictions(symptoms, translatedSymptoms) {
   const symptomsLower = (symptoms + ' ' + translatedSymptoms).toLowerCase();
   const predictions = [];
   
-  // Phân tích triệu chứng để đưa ra gợi ý phù hợp
+  // Analyze symptoms to provide appropriate suggestions
   const painKeywords = ['đau', 'nhức', 'pain', 'ache', 'sore'];
   const feverKeywords = ['sốt', 'nóng', 'fever', 'hot', 'temperature'];
   const respiratoryKeywords = ['ho', 'khó thở', 'hơi', 'cough', 'breath', 'respiratory'];
@@ -49,7 +49,7 @@ async function generateSmartPredictions(symptoms, translatedSymptoms) {
   const hasDigestive = digestiveKeywords.some(k => symptomsLower.includes(k));
   const hasFatigue = fatigueKeywords.some(k => symptomsLower.includes(k));
   
-  // Dựa vào phân tích, đưa ra gợi ý phù hợp
+  // Based on analysis, provide appropriate suggestions
   if (hasRespiratory || hasFever) {
     predictions.push(
       ['Viral infection', ['B34.9']],
@@ -75,7 +75,7 @@ async function generateSmartPredictions(symptoms, translatedSymptoms) {
       ['Other malaise', ['R53.89']]
     );
   } else {
-    // Mặc định
+    // Default
     predictions.push(
       ['General symptoms and signs', ['R68.89']],
       ['Unspecified general symptoms', ['R69']],
@@ -87,13 +87,13 @@ async function generateSmartPredictions(symptoms, translatedSymptoms) {
 }
 
 /**
- * Gợi ý thuốc dựa trên tên bệnh (chỉ mang tính tham khảo)
+ * Suggest drugs based on disease name (for reference only)
  */
 function suggestDrugsForDisease(diseaseName, diseaseNameVi) {
   const diseaseNameLower = diseaseName.toLowerCase();
   const diseaseNameViLower = diseaseNameVi.toLowerCase();
   
-  // Mapping thuốc cho các bệnh phổ biến
+  // Drug mapping for common diseases
   const drugMappings = {
     'headache': ['Paracetamol', 'Ibuprofen', 'Aspirin'],
     'migraine': ['Paracetamol', 'Sumatriptan', 'Ibuprofen'],
@@ -168,10 +168,10 @@ function suggestDrugsForDisease(diseaseName, diseaseNameVi) {
     'tiểu đường': ['Metformin', 'Glimepiride', 'Insulin']
   };
   
-  // Tìm thuốc phù hợp
+  // Find appropriate drugs
   let suggestedDrugs = [];
   
-  // Tìm theo tên tiếng Anh
+  // Search by English name
   for (const [key, drugs] of Object.entries(drugMappings)) {
     if (diseaseNameLower.includes(key) || key.includes(diseaseNameLower)) {
       suggestedDrugs = [...new Set([...suggestedDrugs, ...drugs])];
@@ -179,7 +179,7 @@ function suggestDrugsForDisease(diseaseName, diseaseNameVi) {
     }
   }
   
-  // Nếu chưa có, tìm theo tên tiếng Việt
+  // If not found, search by Vietnamese name
   if (suggestedDrugs.length === 0) {
     for (const [key, drugs] of Object.entries(drugMappings)) {
       if (diseaseNameViLower.includes(key) || key.includes(diseaseNameViLower)) {
@@ -189,16 +189,16 @@ function suggestDrugsForDisease(diseaseName, diseaseNameVi) {
     }
   }
   
-  // Giới hạn 5 thuốc
+  // Limit to 5 drugs
   return suggestedDrugs.slice(0, 5);
 }
 
 /**
- * Keyword matching để dự đoán bệnh từ triệu chứng
+ * Keyword matching to predict disease from symptoms
  */
 async function performKeywordMatching(symptoms, originalSymptoms) {
   const keywordMappings = [
-    // ĐẶT CÁC TRIỆU CHỨNG CỤ THỂ LÊN TRƯỚC để ưu tiên
+    // PUT SPECIFIC SYMPTOMS FIRST for priority
     {
       keywords: ['eye pain', 'đau mắt', 'mắt đỏ', 'red eye', 'pink eye', 'mắt đau', 'viêm mắt', 'ngứa mắt'],
       diseases: [
@@ -576,7 +576,7 @@ async function performKeywordMatching(symptoms, originalSymptoms) {
 }
 
 /**
- * Tạo mô tả bệnh tự động
+ * Generate automatic disease description
  */
 async function generateDiseaseDescription(diseaseName, symptoms) {
   const descriptions = {
@@ -667,7 +667,7 @@ async function generateDiseaseDescription(diseaseName, symptoms) {
 }
 
 /**
- * Tạo thông tin điều trị tự động
+ * Generate automatic treatment information
  */
 async function generateTreatmentInfo(diseaseName) {
   const treatments = {
@@ -755,12 +755,12 @@ async function generateTreatmentInfo(diseaseName) {
 }
 
 /**
- * Dự đoán bệnh từ triệu chứng
+ * Predict disease from symptoms
  */
 const predictDisease = async (req, res) => {
   try {
-    // Log request body để debug
-    console.log('📦 Request body:', req.body);
+    // Log request body for debugging
+    console.log('Request body:', req.body);
     logger.info(`Request body: ${JSON.stringify(req.body)}`);
     
     let { symptoms } = req.body;
@@ -768,34 +768,34 @@ const predictDisease = async (req, res) => {
 
     // Validate input
     if (!symptoms || symptoms.trim().length < 3) {
-      logger.warn(`Triệu chứng không hợp lệ: ${symptoms}`);
+      logger.warn(`Invalid symptoms: ${symptoms}`);
       return res.status(400).json({
         success: false,
-        error: 'Triệu chứng phải có ít nhất 3 ký tự'
+        error: 'Symptoms must be at least 3 characters'
       });
     }
 
-    // Tự động dịch sang tiếng Anh nếu cần
+    // Auto-translate to English if needed
     let translatedSymptoms = symptoms;
     let isTranslated = false;
     
     try {
-      // Kiểm tra xem có ký tự tiếng Việt không (Unicode Vietnamese)
+      // Check if contains Vietnamese characters (Unicode Vietnamese)
       const vietnameseRegex = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
       
       if (vietnameseRegex.test(symptoms)) {
-        logger.info(`🌐 Đang dịch triệu chứng từ tiếng Việt: ${symptoms}`);
+        logger.info(`Translating symptoms from Vietnamese: ${symptoms}`);
         const result = await translate(symptoms, { from: 'vi', to: 'en' });
         translatedSymptoms = result.text;
         isTranslated = true;
-        logger.info(`✅ Đã dịch sang tiếng Anh: ${translatedSymptoms}`);
+        logger.info(`Translated to English: ${translatedSymptoms}`);
       }
     } catch (translateError) {
-      logger.warn(`⚠️ Không thể dịch triệu chứng, sử dụng bản gốc: ${translateError.message}`);
-      // Nếu dịch thất bại, vẫn sử dụng bản gốc
+      logger.warn(`Cannot translate symptoms, using original: ${translateError.message}`);
+      // If translation fails, still use original
     }
 
-    // Lấy thông tin patient (nếu là patient hoặc doctor)
+    // Get patient information (if patient or doctor)
     let patient = null;
     let patientId = null;
     
@@ -806,11 +806,11 @@ const predictDisease = async (req, res) => {
       }
     }
     
-    // Admin hoặc user không có patient record vẫn có thể dự đoán
-    // nhưng không lưu vào database
+    // Admin or user without patient record can still predict
+    // but won't save to database
     const canSavePrediction = patientId !== null;
 
-    // Gọi Clinical Tables API với triệu chứng đã dịch
+    // Call Clinical Tables API with translated symptoms
     const url = `https://clinicaltables.nlm.nih.gov/api/conditions/v3/search?terms=${encodeURIComponent(translatedSymptoms)}&maxList=10&df=primary_name,icd10cm_codes`;
     
     let apiResponse;
@@ -818,37 +818,37 @@ const predictDisease = async (req, res) => {
       apiResponse = await axios.get(url, { timeout: 10000 });
       logger.info(`API Response: ${JSON.stringify(apiResponse.data)}`);
     } catch (apiError) {
-      logger.error(`Lỗi gọi Clinical Tables API: ${apiError.message}`);
+      logger.error(`Error calling Clinical Tables API: ${apiError.message}`);
       return res.status(503).json({
         success: false,
-        error: 'Không thể kết nối đến dịch vụ dự đoán bệnh, vui lòng thử lại sau'
+        error: 'Cannot connect to prediction service, please try again later'
       });
     }
 
-    // Clinical Tables API trả về format: [totalCount, ids, null, results]
+    // Clinical Tables API returns format: [totalCount, ids, null, results]
     const responseData = apiResponse.data;
     let predictions = [];
     
     if (Array.isArray(responseData) && responseData.length >= 4) {
-      predictions = responseData[3] || []; // Index 3 chứa array kết quả thực tế
+      predictions = responseData[3] || []; // Index 3 contains actual results array
       logger.info(`Found ${predictions.length} predictions from API`);
     }
     
-    // Nếu API không trả về kết quả, sử dụng keyword matching
+    // If API returns no results, use keyword matching
     if (!predictions || predictions.length === 0) {
-      logger.info('API không trả về kết quả, sử dụng keyword matching...');
+      logger.info('API returned no results, using keyword matching...');
       predictions = await performKeywordMatching(translatedSymptoms, originalSymptoms);
       logger.info(`Keyword matching found ${predictions.length} results`);
     }
     
-    // Nếu vẫn không có kết quả, tạo dự đoán thông minh dựa trên phân tích triệu chứng
+    // If still no results, create smart prediction based on symptom analysis
     if (!predictions || predictions.length === 0) {
-      logger.info('⚠️ Không tìm thấy kết quả từ API và keyword matching, tạo dự đoán thông minh...');
+      logger.info('No results found from API and keyword matching, creating smart prediction...');
       predictions = await generateSmartPredictions(originalSymptoms, translatedSymptoms);
-      logger.info(`Tạo ${predictions.length} dự đoán thông minh cho triệu chứng: ${originalSymptoms}`);
+      logger.info(`Created ${predictions.length} smart predictions for symptoms: ${originalSymptoms}`);
     }
 
-    // Xử lý kết quả từ API
+    // Process results from API
     const processedPredictions = [];
     let predictedDiseaseId = null;
 
@@ -857,26 +857,26 @@ const predictDisease = async (req, res) => {
       logger.info(`Processing prediction ${i}: ${JSON.stringify(prediction)}`);
       
       if (prediction && Array.isArray(prediction) && prediction.length >= 2) {
-        // API format: [disease_name, icd_code] - cả hai đều là string
+        // API format: [disease_name, icd_code] - both are strings
         const diseaseName = prediction[0];
         const icdCode = prediction[1] || '';
         
         logger.info(`Disease: ${diseaseName}, ICD: ${icdCode}`);
         
-        // Dịch tên bệnh sang tiếng Việt
+        // Translate disease name to Vietnamese
         let diseaseNameVi = diseaseName;
         try {
           const translateResult = await translate(diseaseName, { from: 'en', to: 'vi' });
           diseaseNameVi = translateResult.text;
-          logger.info(`Đã dịch tên bệnh: ${diseaseName} -> ${diseaseNameVi}`);
+          logger.info(`Translated disease name: ${diseaseName} -> ${diseaseNameVi}`);
         } catch (translateError) {
-          logger.warn(`Không thể dịch tên bệnh: ${translateError.message}`);
+          logger.warn(`Cannot translate disease name: ${translateError.message}`);
         }
         
-        // Tìm hoặc tạo disease trong database
+        // Find or create disease in database
         let disease = await findDiseasesByName(diseaseName);
         if (disease.length === 0) {
-          // Tạo disease mới với thông tin chi tiết
+          // Create new disease with detailed information
           const description = await generateDiseaseDescription(diseaseName, originalSymptoms);
           const treatment = await generateTreatmentInfo(diseaseName);
           
@@ -899,30 +899,30 @@ const predictDisease = async (req, res) => {
           diseaseName,
           diseaseNameVi,
           icdCode,
-          confidence: Math.max(0.8 - (i * 0.1), 0.3), // Giảm dần confidence
+          confidence: Math.max(0.8 - (i * 0.1), 0.3), // Decrease confidence gradually
           diseaseId: disease[0].disease_id,
           description: disease[0].description || '',
           treatment: disease[0].treatment || '',
-          suggestedDrugs: suggestDrugsForDisease(diseaseName, diseaseNameVi) // Thêm gợi ý thuốc
+          suggestedDrugs: suggestDrugsForDisease(diseaseName, diseaseNameVi) // Add drug suggestions
         });
 
-        // Lưu disease đầu tiên làm dự đoán chính
+        // Save first disease as main prediction
         if (i === 0) {
           predictedDiseaseId = disease[0].disease_id;
         }
       }
     }
 
-    // Lưu prediction vào database (chỉ nếu có patient record)
+    // Save prediction to database (only if patient record exists)
     let predictionId = null;
     if (canSavePrediction) {
       predictionId = await createPrediction(patientId, originalSymptoms, predictedDiseaseId);
-      logger.info(`Dự đoán thành công cho patient ${patientId}: ${originalSymptoms} -> ${processedPredictions.length} kết quả`);
+      logger.info(`Prediction successful for patient ${patientId}: ${originalSymptoms} -> ${processedPredictions.length} results`);
     } else {
-      logger.info(`Dự đoán thành công (không lưu): ${originalSymptoms} -> ${processedPredictions.length} kết quả`);
+      logger.info(`Prediction successful (not saved): ${originalSymptoms} -> ${processedPredictions.length} results`);
     }
 
-    // Phân loại mức độ nghiêm trọng dựa trên confidence cao nhất
+    // Classify severity level based on highest confidence
     const maxConfidence = processedPredictions.length > 0 ? processedPredictions[0].confidence : 0;
     const severity = {
       level: maxConfidence >= 0.7 ? 'serious' : maxConfidence >= 0.5 ? 'moderate' : 'mild',
@@ -930,52 +930,52 @@ const predictDisease = async (req, res) => {
       recommendation: ''
     };
 
-    // Gợi ý hành động dựa trên mức độ nghiêm trọng
+    // Suggest actions based on severity level
     if (severity.level === 'serious') {
-      severity.recommendation = 'Bệnh có thể nghiêm trọng. Nên liên hệ bác sĩ để được khám và tư vấn chuyên môn.';
+      severity.recommendation = 'Disease may be serious. Should contact doctor for examination and professional consultation.';
       severity.actions = ['contact_doctor', 'book_appointment'];
       severity.actionLabels = {
-        contact_doctor: '🩺 Liên hệ bác sĩ ngay',
-        book_appointment: '📅 Đặt lịch khám'
+        contact_doctor: 'Contact Doctor Now',
+        book_appointment: 'Book Appointment'
       };
     } else if (severity.level === 'moderate') {
-      severity.recommendation = 'Bệnh ở mức độ trung bình. Có thể tham khảo ý kiến cộng đồng hoặc bác sĩ.';
+      severity.recommendation = 'Disease at moderate level. Can consult community or doctor.';
       severity.actions = ['ask_ai', 'share_community', 'book_appointment'];
       severity.actionLabels = {
-        ask_ai: '🤖 Hỏi AI',
-        share_community: '👥 Chia sẻ cộng đồng',
-        book_appointment: '📅 Đặt lịch khám'
+        ask_ai: 'Ask AI',
+        share_community: 'Share Community',
+        book_appointment: 'Book Appointment'
       };
     } else {
-      severity.recommendation = 'Triệu chứng nhẹ. Có thể tham khảo ý kiến cộng đồng hoặc tư vấn AI.';
+      severity.recommendation = 'Mild symptoms. Can consult community or AI advice.';
       severity.actions = ['ask_ai', 'share_community'];
       severity.actionLabels = {
-        ask_ai: '🤖 Hỏi AI',
-        share_community: '👥 Chia sẻ cộng đồng'
+        ask_ai: 'Ask AI',
+        share_community: 'Share Community'
       };
     }
 
-    // Lấy danh sách bác sĩ gợi ý cho bệnh nghiêm trọng
+    // Get suggested doctors list for serious diseases
     let suggestedDoctors = [];
     if (severity.level === 'serious' || severity.level === 'moderate') {
       try {
         const { getAvailableDoctors } = require('../models/doctor');
-        const doctors = await getAvailableDoctors(5); // Lấy 5 bác sĩ
+        const doctors = await getAvailableDoctors(5); // Get 5 doctors
         suggestedDoctors = doctors.map(doc => ({
           doctorId: doc.doctor_id,
           name: doc.name,
           specialty: doc.specialty || 'Đa khoa',
-          phone: doc.phone || 'Chưa cập nhật',
+          phone: doc.phone || 'Not updated',
           email: doc.email || ''
         }));
       } catch (error) {
-        logger.warn(`Không thể lấy danh sách bác sĩ: ${error.message}`);
+        logger.warn(`Cannot get doctors list: ${error.message}`);
       }
     }
 
     res.json({
       success: true,
-      message: canSavePrediction ? 'Dự đoán bệnh thành công' : 'Dự đoán bệnh thành công (chưa lưu vào hồ sơ)',
+      message: canSavePrediction ? 'Disease prediction successful' : 'Disease prediction successful (not saved to record)',
       data: {
         predictionId,
         symptoms: originalSymptoms,
@@ -984,33 +984,33 @@ const predictDisease = async (req, res) => {
         predictions: processedPredictions,
         severity,
         suggestedDoctors,
-        drugDisclaimer: '⚠️ Thông tin thuốc chỉ mang tính tham khảo. Vui lòng tham khảo ý kiến bác sĩ trước khi sử dụng. Bạn có thể xem chi tiết thuốc tại tab "Tra cứu thuốc".',
-        disclaimer: 'Kết quả dự đoán chỉ mang tính chất tham khảo. Vui lòng tham khảo ý kiến bác sĩ để được chẩn đoán chính xác.'
+        drugDisclaimer: 'Drug information is for reference only. Please consult doctor before use. You can view drug details in the "Drug Search" tab.',
+        disclaimer: 'Prediction results are for reference only. Please consult a doctor for accurate diagnosis.'
       }
     });
 
   } catch (err) {
-    logger.error(`Lỗi dự đoán bệnh: ${err.message}`);
+    logger.error(`Error predicting disease: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống, vui lòng thử lại sau'
+      error: 'System error, please try again later'
     });
   }
 };
 
 /**
- * Lấy lịch sử dự đoán của patient
+ * Get prediction history of patient
  */
 const getPredictionHistory = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     
-    // Lấy thông tin patient
+    // Get patient information
     const patient = await getPatientByUserId(req.user.id);
     if (!patient) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy hồ sơ bệnh nhân'
+        error: 'Patient record not found'
       });
     }
 
@@ -1021,16 +1021,16 @@ const getPredictionHistory = async (req, res) => {
       data: result
     });
   } catch (err) {
-    logger.error(`Lỗi lấy lịch sử dự đoán: ${err.message}`);
+    logger.error(`Error getting prediction history: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy chi tiết một dự đoán
+ * Get prediction details
  */
 const getPredictionDetail = async (req, res) => {
   try {
@@ -1040,16 +1040,16 @@ const getPredictionDetail = async (req, res) => {
     if (!prediction) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy dự đoán'
+        error: 'Prediction not found'
       });
     }
 
-    // Kiểm tra quyền truy cập
+    // Check access permission
     const patient = await getPatientByUserId(req.user.id);
     if (!patient || prediction.patient_id !== patient.patient_id) {
       return res.status(403).json({
         success: false,
-        error: 'Không có quyền truy cập dự đoán này'
+        error: 'No permission to access this prediction'
       });
     }
 
@@ -1060,16 +1060,16 @@ const getPredictionDetail = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy chi tiết dự đoán: ${err.message}`);
+    logger.error(`Error getting prediction details: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy danh sách bệnh
+ * Get diseases list
  */
 const getDiseases = async (req, res) => {
   try {
@@ -1083,16 +1083,16 @@ const getDiseases = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy danh sách bệnh: ${err.message}`);
+    logger.error(`Error getting diseases list: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy thống kê dự đoán (chỉ admin)
+ * Get prediction statistics (admin only)
  */
 const getPredictionStatistics = async (req, res) => {
   try {
@@ -1105,10 +1105,10 @@ const getPredictionStatistics = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy thống kê dự đoán: ${err.message}`);
+    logger.error(`Error getting prediction statistics: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };

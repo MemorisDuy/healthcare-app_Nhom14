@@ -7,11 +7,12 @@
 // Biến global để lưu trữ dữ liệu
 let appointments = [];
 let doctors = [];
+// eslint-disable-next-line no-unused-vars
 let currentAppointment = null;
 
 // Khởi tạo khi trang được tải
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🚀 Khởi tạo trang Calendar...');
+    console.log(' Khởi tạo trang Calendar...');
     
     // Kiểm tra authentication
     checkAuthentication();
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load appointments
     loadAppointments();
     
-    console.log('✅ Calendar page initialized successfully');
+    console.log(' Calendar page initialized successfully');
 });
 
 /**
@@ -71,14 +72,14 @@ function checkAuthentication() {
         }
     }
     
-    console.log(`✅ User authenticated: ${userName} (${userRole})`);
+    console.log(` User authenticated: ${userName} (${userRole})`);
 }
 
 /**
  * Điều chỉnh giao diện dựa trên role của user
  */
 function adjustUIForUserRole(role) {
-    console.log(`🎨 Adjusting UI for role: ${role}`);
+    console.log(` Adjusting UI for role: ${role}`);
     
     // Nếu là bệnh nhân, ẩn các chức năng chỉ dành cho bác sĩ
     if (role === 'patient') {
@@ -94,10 +95,10 @@ function adjustUIForUserRole(role) {
             }
         }
         
-        console.log('✅ UI adjusted for patient role');
+        console.log(' UI adjusted for patient role');
     } else if (role === 'doctor' || role === 'admin') {
         // Bác sĩ/Admin thấy đầy đủ chức năng
-        console.log('✅ UI adjusted for doctor/admin role');
+        console.log(' UI adjusted for doctor/admin role');
     }
 }
 
@@ -106,7 +107,7 @@ function adjustUIForUserRole(role) {
  */
 async function loadInitialData() {
     try {
-        console.log('📊 Loading initial data...');
+        console.log(' Loading initial data...');
         
         // Load doctors và appointments song song
         await Promise.all([
@@ -114,9 +115,9 @@ async function loadInitialData() {
             loadAppointmentStats()
         ]);
         
-        console.log('✅ Initial data loaded successfully');
+        console.log(' Initial data loaded successfully');
     } catch (error) {
-        console.error('❌ Error loading initial data:', error);
+        console.error(' Error loading initial data:', error);
         showAlert('Lỗi khi tải dữ liệu ban đầu', 'danger');
     }
 }
@@ -126,7 +127,7 @@ async function loadInitialData() {
  */
 async function loadDoctors() {
     try {
-        console.log('👨‍⚕️ Loading doctors...');
+        console.log('‍ Loading doctors...');
         console.log('Token:', localStorage.getItem('authToken') ? 'exists' : 'missing');
         
         const response = await authenticatedFetch('/api/calendar/doctors');
@@ -139,12 +140,12 @@ async function loadDoctors() {
             doctors = data.data || [];
             console.log(`Got ${doctors.length} doctors:`, doctors);
             populateDoctorSelect();
-            console.log(`✅ Loaded ${doctors.length} doctors`);
+            console.log(` Loaded ${doctors.length} doctors`);
         } else {
             throw new Error(data.error || 'Failed to load doctors');
         }
     } catch (error) {
-        console.error('❌ Error loading doctors:', error);
+        console.error(' Error loading doctors:', error);
         console.error('Error details:', error.message, error.stack);
         showAlert('Không thể tải danh sách bác sĩ: ' + error.message, 'warning');
         // Fallback: tạo dropdown trống
@@ -157,21 +158,21 @@ async function loadDoctors() {
  * Populate doctor select dropdown
  */
 function populateDoctorSelect() {
-    console.log('📝 Populating doctor select with', doctors.length, 'doctors');
+    console.log(' Populating doctor select with', doctors.length, 'doctors');
     
     const doctorSelect = document.getElementById('doctorSelect');
     if (!doctorSelect) {
-        console.error('❌ doctorSelect element not found!');
+        console.error(' doctorSelect element not found!');
         return;
     }
     
-    console.log('✅ Found doctorSelect element');
+    console.log(' Found doctorSelect element');
     
     // Clear existing options
     doctorSelect.innerHTML = '<option value="">Chọn bác sĩ theo chuyên khoa</option>';
     
     if (doctors.length === 0) {
-        console.warn('⚠️ No doctors to display');
+        console.warn(' No doctors to display');
         return;
     }
     
@@ -194,7 +195,7 @@ function populateDoctorSelect() {
     // Tạo optgroup cho từng chuyên khoa
     specialties.forEach(specialty => {
         const optgroup = document.createElement('optgroup');
-        optgroup.label = `🏥 ${specialty}`;
+        optgroup.label = ` ${specialty}`;
         
         // Sắp xếp bác sĩ trong chuyên khoa theo tên
         doctorsBySpecialty[specialty].sort((a, b) => a.name.localeCompare(b.name));
@@ -213,7 +214,7 @@ function populateDoctorSelect() {
                 if (locations.length > 0) {
                     // Lấy tên ngắn gọn của địa điểm đầu tiên
                     const firstLocation = locations[0].split('-')[0].trim();
-                    displayText += ` | 📍 ${firstLocation}`;
+                    displayText += ` |  ${firstLocation}`;
                     if (locations.length > 1) {
                         displayText += ` (+${locations.length - 1} địa điểm)`;
                     }
@@ -227,7 +228,7 @@ function populateDoctorSelect() {
         doctorSelect.appendChild(optgroup);
     });
     
-    console.log(`✅ Populated doctor select with ${doctors.length} doctors in ${specialties.length} specialties`);
+    console.log(` Populated doctor select with ${doctors.length} doctors in ${specialties.length} specialties`);
 }
 
 /**
@@ -235,19 +236,19 @@ function populateDoctorSelect() {
  */
 async function loadAppointmentStats() {
     try {
-        console.log('📈 Loading appointment stats...');
+        console.log(' Loading appointment stats...');
         
         const response = await authenticatedFetch('/api/calendar/appointments/stats');
         const data = await response.json();
         
         if (data.success) {
             updateStatsCards(data.data);
-            console.log('✅ Appointment stats loaded');
+            console.log(' Appointment stats loaded');
         } else {
             throw new Error(data.error || 'Failed to load stats');
         }
     } catch (error) {
-        console.error('❌ Error loading appointment stats:', error);
+        console.error(' Error loading appointment stats:', error);
         // Không hiển thị alert cho stats vì không quan trọng lắm
     }
 }
@@ -257,10 +258,11 @@ async function loadAppointmentStats() {
  */
 function updateStatsCards(stats) {
     const elements = {
-        totalAppointments: document.getElementById('totalAppointments'),
-        confirmedAppointments: document.getElementById('confirmedAppointments'),
-        pendingAppointments: document.getElementById('pendingAppointments'),
-        cancelledAppointments: document.getElementById('cancelledAppointments')
+        // Stats cards đã được xóa
+        totalAppointments: null,
+        confirmedAppointments: null,
+        pendingAppointments: null,
+        cancelledAppointments: null
     };
     
     // Cập nhật từng thẻ
@@ -277,7 +279,7 @@ function updateStatsCards(stats) {
         elements.cancelledAppointments.textContent = stats.cancelled || 0;
     }
     
-    console.log('✅ Stats cards updated');
+    console.log(' Stats cards updated');
 }
 
 /**
@@ -285,7 +287,7 @@ function updateStatsCards(stats) {
  */
 async function loadAppointments() {
     try {
-        console.log('📅 Loading appointments...');
+        console.log(' Loading appointments...');
         
         const response = await authenticatedFetch('/api/calendar/appointments');
         const data = await response.json();
@@ -293,12 +295,12 @@ async function loadAppointments() {
         if (data.success) {
             appointments = data.data;
             displayAppointments(appointments);
-            console.log(`✅ Loaded ${appointments.length} appointments`);
+            console.log(` Loaded ${appointments.length} appointments`);
         } else {
             throw new Error(data.error || 'Failed to load appointments');
         }
     } catch (error) {
-        console.error('❌ Error loading appointments:', error);
+        console.error(' Error loading appointments:', error);
         showAlert('Không thể tải danh sách lịch hẹn', 'danger');
     }
 }
@@ -396,7 +398,7 @@ function displayAppointments(appointmentsList) {
     }).join('');
     
     appointmentsListElement.innerHTML = appointmentsHTML;
-    console.log('✅ Appointments displayed');
+    console.log(' Appointments displayed');
 }
 
 /**
@@ -418,7 +420,7 @@ function getStatusBadge(status) {
  * Setup event listeners
  */
 function setupEventListeners() {
-    console.log('🎧 Setting up event listeners...');
+    console.log(' Setting up event listeners...');
     
     // Appointment form submission
     const appointmentForm = document.getElementById('appointmentForm');
@@ -450,7 +452,7 @@ function setupEventListeners() {
         doctorSelect.addEventListener('change', handleDoctorChange);
     }
     
-    console.log('✅ Event listeners setup complete');
+    console.log(' Event listeners setup complete');
 }
 
 /**
@@ -460,7 +462,7 @@ async function handleAppointmentSubmit(event) {
     event.preventDefault();
     
     try {
-        console.log('📝 Submitting appointment form...');
+        console.log(' Submitting appointment form...');
         
         // Lấy dữ liệu từ form
         const locationSelect = document.getElementById('locationSelect');
@@ -478,7 +480,7 @@ async function handleAppointmentSubmit(event) {
             patient_phone: document.getElementById('patientPhone').value
         };
         
-        console.log('📧 Patient contact info:', {
+        console.log(' Patient contact info:', {
             email: formData.patient_email,
             phone: formData.patient_phone
         });
@@ -515,13 +517,13 @@ async function handleAppointmentSubmit(event) {
             await loadAppointments();
             await loadAppointmentStats();
             
-            console.log('✅ Appointment created successfully');
+            console.log(' Appointment created successfully');
         } else {
             throw new Error(data.error || 'Failed to create appointment');
         }
         
     } catch (error) {
-        console.error('❌ Error creating appointment:', error);
+        console.error(' Error creating appointment:', error);
         showAlert(`Lỗi khi đặt lịch hẹn: ${error.message}`, 'danger');
     } finally {
         showLoading(false);
@@ -581,7 +583,7 @@ function validateAppointmentForm(formData) {
  */
 function handleStatusFilter(event) {
     const status = event.target.value;
-    console.log(`🔍 Filtering appointments by status: ${status}`);
+    console.log(` Filtering appointments by status: ${status}`);
     
     let filteredAppointments = appointments;
     
@@ -590,7 +592,7 @@ function handleStatusFilter(event) {
     }
     
     displayAppointments(filteredAppointments);
-    console.log(`✅ Filtered to ${filteredAppointments.length} appointments`);
+    console.log(` Filtered to ${filteredAppointments.length} appointments`);
 }
 
 /**
@@ -598,7 +600,7 @@ function handleStatusFilter(event) {
  */
 function handleDateChange(event) {
     const selectedDate = event.target.value;
-    console.log(`📅 Date changed to: ${selectedDate}`);
+    console.log(` Date changed to: ${selectedDate}`);
     
     // Có thể load available time slots cho ngày được chọn
     // loadAvailableTimeSlots(selectedDate);
@@ -609,7 +611,7 @@ function handleDateChange(event) {
  */
 function handleDoctorChange(event) {
     const doctorId = event.target.value;
-    console.log(`👨‍⚕️ Doctor changed to: ${doctorId}`);
+    console.log(`‍ Doctor changed to: ${doctorId}`);
     
     // Hiển thị dropdown chọn địa điểm khám
     const locationContainer = document.getElementById('locationSelectContainer');
@@ -623,7 +625,7 @@ function handleDoctorChange(event) {
     }
     
     // Tìm bác sĩ được chọn
-    const selectedDoctor = doctors.find(d => d.doctor_id == doctorId);
+    const selectedDoctor = doctors.find(d => d.doctor_id === doctorId);
     if (!selectedDoctor || !selectedDoctor.address) {
         locationContainer.style.display = 'none';
         return;
@@ -654,7 +656,7 @@ function handleDoctorChange(event) {
     });
     
     locationContainer.style.display = 'block';
-    console.log(`📍 Loaded ${locations.length} locations for doctor ${selectedDoctor.name}`);
+    console.log(` Loaded ${locations.length} locations for doctor ${selectedDoctor.name}`);
 }
 
 /**
@@ -662,7 +664,7 @@ function handleDoctorChange(event) {
  */
 async function viewAppointmentDetail(appointmentId) {
     try {
-        console.log(`👁️ Viewing appointment detail: ${appointmentId}`);
+        console.log(` Viewing appointment detail: ${appointmentId}`);
         
         const appointment = appointments.find(apt => apt.appointment_id === appointmentId);
         if (!appointment) {
@@ -759,8 +761,8 @@ async function viewAppointmentDetail(appointmentId) {
             try {
                 const user = JSON.parse(userData);
                 userRole = user.role || 'patient';
-                console.log('🔍 DEBUG - User role:', userRole);
-                console.log('🔍 DEBUG - Appointment status:', appointment.status);
+                console.log(' DEBUG - User role:', userRole);
+                console.log(' DEBUG - Appointment status:', appointment.status);
             } catch (error) {
                 console.error('Error parsing user data:', error);
             }
@@ -776,11 +778,11 @@ async function viewAppointmentDetail(appointmentId) {
             deleteBtn.style.display = 'inline-block';
             deleteBtn.classList.remove('d-none');
             deleteBtn.onclick = () => deleteAppointmentAction(appointmentId);
-            console.log('✅ Showing delete button');
+            console.log(' Showing delete button');
         } else {
             deleteBtn.style.display = 'none';
             deleteBtn.classList.add('d-none');
-            console.log('❌ Hiding delete button');
+            console.log(' Hiding delete button');
         }
         
         // Nút HỦY: Chỉ hiển thị khi status = pending (bất kỳ ai cũng có thể hủy)
@@ -788,11 +790,11 @@ async function viewAppointmentDetail(appointmentId) {
             cancelBtn.style.display = 'inline-block';
             cancelBtn.classList.remove('d-none');
             cancelBtn.onclick = () => cancelAppointment(appointmentId);
-            console.log('✅ Showing cancel button');
+            console.log(' Showing cancel button');
         } else {
             cancelBtn.style.display = 'none';
             cancelBtn.classList.add('d-none');
-            console.log('❌ Hiding cancel button');
+            console.log(' Hiding cancel button');
         }
         
         // Nút XÁC NHẬN: CHỈ hiển thị cho doctor/admin và khi status = pending
@@ -800,21 +802,21 @@ async function viewAppointmentDetail(appointmentId) {
             confirmBtn.style.display = 'inline-block';
             confirmBtn.classList.remove('d-none');
             confirmBtn.onclick = () => confirmAppointmentAction(appointmentId);
-            console.log('✅ Showing confirm button for doctor/admin');
+            console.log(' Showing confirm button for doctor/admin');
         } else {
             // Force ẩn nút bằng nhiều cách
             confirmBtn.style.display = 'none';
             confirmBtn.style.visibility = 'hidden';
             confirmBtn.classList.add('d-none');
             confirmBtn.disabled = true;
-            console.log('❌ Hiding confirm button');
+            console.log(' Hiding confirm button');
         }
         
         modal.show();
-        console.log('✅ Appointment detail modal shown');
+        console.log(' Appointment detail modal shown');
         
     } catch (error) {
-        console.error('❌ Error viewing appointment detail:', error);
+        console.error(' Error viewing appointment detail:', error);
         showAlert('Không thể xem chi tiết lịch hẹn', 'danger');
     }
 }
@@ -824,7 +826,7 @@ async function viewAppointmentDetail(appointmentId) {
  */
 async function confirmAppointmentAction(appointmentId) {
     try {
-        console.log(`✅ Confirming appointment: ${appointmentId}`);
+        console.log(` Confirming appointment: ${appointmentId}`);
         
         // Kiểm tra quyền
         const userData = localStorage.getItem('userData');
@@ -869,13 +871,13 @@ async function confirmAppointmentAction(appointmentId) {
             await loadAppointments();
             await loadAppointmentStats();
             
-            console.log('✅ Appointment confirmed successfully');
+            console.log(' Appointment confirmed successfully');
         } else {
             throw new Error(data.error || 'Failed to confirm appointment');
         }
         
     } catch (error) {
-        console.error('❌ Error confirming appointment:', error);
+        console.error(' Error confirming appointment:', error);
         showAlert(`Lỗi khi xác nhận lịch hẹn: ${error.message}`, 'danger');
     } finally {
         showLoading(false);
@@ -887,7 +889,7 @@ async function confirmAppointmentAction(appointmentId) {
  */
 async function cancelAppointment(appointmentId) {
     try {
-        console.log(`❌ Cancelling appointment: ${appointmentId}`);
+        console.log(` Cancelling appointment: ${appointmentId}`);
         
         if (!confirm('Bạn có chắc chắn muốn hủy lịch hẹn này?')) {
             return;
@@ -914,13 +916,13 @@ async function cancelAppointment(appointmentId) {
             await loadAppointments();
             await loadAppointmentStats();
             
-            console.log('✅ Appointment cancelled successfully');
+            console.log(' Appointment cancelled successfully');
         } else {
             throw new Error(data.error || 'Failed to cancel appointment');
         }
         
     } catch (error) {
-        console.error('❌ Error cancelling appointment:', error);
+        console.error(' Error cancelling appointment:', error);
         showAlert(`Lỗi khi hủy lịch hẹn: ${error.message}`, 'danger');
     } finally {
         showLoading(false);
@@ -932,7 +934,7 @@ async function cancelAppointment(appointmentId) {
  */
 async function deleteAppointmentAction(appointmentId) {
     try {
-        console.log(`🗑️ Deleting appointment: ${appointmentId}`);
+        console.log(` Deleting appointment: ${appointmentId}`);
         
         const appointment = appointments.find(apt => apt.appointment_id === appointmentId);
         if (!appointment) {
@@ -989,13 +991,13 @@ async function deleteAppointmentAction(appointmentId) {
             await loadAppointments();
             await loadAppointmentStats();
             
-            console.log('✅ Appointment deleted successfully');
+            console.log(' Appointment deleted successfully');
         } else {
             throw new Error(data.error || 'Failed to delete appointment');
         }
         
     } catch (error) {
-        console.error('❌ Error deleting appointment:', error);
+        console.error(' Error deleting appointment:', error);
         showAlert(`Lỗi khi xóa lịch hẹn: ${error.message}`, 'danger');
     } finally {
         showLoading(false);
@@ -1006,7 +1008,7 @@ async function deleteAppointmentAction(appointmentId) {
  * Refresh appointments
  */
 async function refreshAppointments() {
-    console.log('🔄 Refreshing appointments...');
+    console.log(' Refreshing appointments...');
     showAlert('Đang làm mới dữ liệu...', 'info');
     
     try {
@@ -1017,9 +1019,9 @@ async function refreshAppointments() {
         ]);
         
         showAlert('Làm mới dữ liệu thành công!', 'success');
-        console.log('✅ Appointments refreshed');
+        console.log(' Appointments refreshed');
     } catch (error) {
-        console.error('❌ Error refreshing appointments:', error);
+        console.error(' Error refreshing appointments:', error);
         showAlert('Lỗi khi làm mới dữ liệu', 'danger');
     }
 }

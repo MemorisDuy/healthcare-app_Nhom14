@@ -177,7 +177,7 @@ const getAllDoctors = async (page = null, limit = null, specialization = null, s
     }
 
     // Có params, dùng phân trang
-    const offset = (page - 1) * limit;
+    const offset = Math.floor(Math.floor((page - 1) * limit));
     let whereClause = '';
     let queryParams = [];
     const conditions = [];

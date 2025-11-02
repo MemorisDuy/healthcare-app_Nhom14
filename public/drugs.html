@@ -18,85 +18,104 @@
   <!-- Font Awesome cho icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/navbar-modern.css">
   <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/navbar-custom.css">
+  <link rel="stylesheet" href="css/dropdown-fix.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/inline-fixes.css">
+  <!-- Drugs Page Mobile Optimized CSS -->
+  <link rel="stylesheet" href="css/drugs-mobile.css">
+  <!-- Simple Drugs CSS -->
+  <link rel="stylesheet" href="css/drugs-simple.css">
+  <link rel="stylesheet" href="css/scroll-fix.css">
+  <link rel="stylesheet" href="css/drugs-fix.css">
 </head>
 <body>
-  <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-    <div class="container-fluid">
-      <!-- Logo và tên ứng dụng -->
-      <a class="navbar-brand fw-bold" href="dashboard.html">
-        <i class="fas fa-hospital-alt me-2"></i>Healthcare App
-      </a>
-      
-      <!-- Mobile menu toggle -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" title="Toggle navigation menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      
-      <!-- Navigation menu -->
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="dashboard.html">
-              <i class="fas fa-home me-1"></i>Trang chủ
+  <!-- Modern Navigation Bar -->
+  <nav class="modern-navbar navbar-expand-lg">
+    <div class="navbar-container">
+      <!-- Left: Brand Logo -->
+      <div class="navbar-brand-section">
+        <a href="dashboard.html" class="navbar-brand-modern">
+          <i class="fas fa-hospital-alt"></i>
+          <span class="brand-text">Healthcare App</span>
+        </a>
+      </div>
+
+      <!-- Center: Main Navigation -->
+      <div class="navbar-menu-section">
+        <ul class="navbar-menu">
+          <li class="menu-item">
+            <a href="dashboard.html" class="menu-link" data-page="dashboard">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="predict.html">
-              <i class="fas fa-brain me-1"></i>Dự đoán bệnh
+          <li class="menu-item">
+            <a href="predict.html" class="menu-link" data-page="predict">
+              <i class="fas fa-brain"></i>
+              <span>Dự đoán bệnh</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="calendar.html">
-              <i class="fas fa-calendar-check me-1"></i>Lịch hẹn
+          <li class="menu-item">
+            <a href="calendar.html" class="menu-link" data-page="calendar">
+              <i class="fas fa-calendar-check"></i>
+              <span>Lịch hẹn</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="drugs.html">
-              <i class="fas fa-pills me-1"></i>Tra cứu thuốc
+          <li class="menu-item">
+            <a href="drugs.html" class="menu-link active" data-page="drugs">
+              <i class="fas fa-pills"></i>
+              <span>Tra cứu thuốc</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="chat.html">
-              <i class="fas fa-robot me-1"></i>Chatbot
+          <li class="menu-item">
+            <a href="chat.html" class="menu-link" data-page="chat">
+              <i class="fas fa-robot"></i>
+              <span>Chatbot</span>
             </a>
           </li>
-          <li class="nav-item" id="communityNavItem">
-            <a class="nav-link" href="community.html">
-              <i class="fas fa-users me-1"></i>Cộng Đồng
+          <li class="menu-item">
+            <a href="community.html" class="menu-link" data-page="community">
+              <i class="fas fa-users"></i>
+              <span>Cộng Đồng</span>
             </a>
-          </li>
-          <li class="nav-item d-none" id="adminNavItem">
-            <a class="nav-link" href="admin.html">
-              <i class="fas fa-user-shield me-1"></i>Quản trị
-            </a>
-          </li>
-        </ul>
-        
-        <!-- User dropdown -->
-        <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fas fa-user-circle me-2"></i>
-              <span id="userDisplayName">User</span>
-              <span id="userRoleBadge" class="badge ms-2"></span>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-              <li><a class="dropdown-item" href="#" id="profileLink">
-                <i class="fas fa-user me-2"></i>Hồ sơ cá nhân
-              </a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="#" id="logoutLink">
-                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
-              </a></li>
-            </ul>
           </li>
         </ul>
       </div>
+
+      <!-- Right: User Section -->
+      <div class="navbar-user-section">
+        <div class="user-profile" id="userProfileDropdown">
+          <div class="user-info">
+            <i class="fas fa-user-circle user-icon"></i>
+            <span class="user-name" id="userDisplayName">User</span>
+            <span class="user-badge" id="userRoleBadge"></span>
+          </div>
+          <div class="user-dropdown-menu" id="userDropdownMenu">
+            <a href="#" class="dropdown-item" id="profileLink">
+              <i class="fas fa-user"></i>
+              <span>Hồ sơ cá nhân</span>
+            </a>
+            <a href="#" class="dropdown-item" id="settingsLink">
+              <i class="fas fa-cog"></i>
+              <span>Cài đặt</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item logout-item" id="logoutLink">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Toggle Button -->
+      <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </nav>
 
@@ -128,41 +147,51 @@
         <!-- Search section -->
         <div class="row mb-4">
           <div class="col-12">
-            <div class="card shadow">
-              <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                  <i class="fas fa-search me-2"></i>Tìm kiếm thông tin thuốc
+            <div class="card shadow-sm border-0 drug-search-form">
+              <div class="card-header bg-primary text-white py-3 drug-search-header">
+                <h6 class="m-0 font-weight-bold">
+                  <i class="fas fa-search me-2"></i>🔍 TRA CỨU THÔNG TIN THUỐC
                 </h6>
               </div>
-              <div class="card-body">
+              <div class="card-body p-3">
                 <form id="drugSearchForm">
-                  <div class="row">
-                    <div class="col-md-8 mb-3">
-                      <label for="drugName" class="form-label fw-semibold">
-                        <i class="fas fa-pills me-1"></i>Tên thuốc
-                      </label>
-                      <input type="text" class="form-control form-control-lg" id="drugName" 
-                             placeholder="Nhập tên thuốc cần tìm kiếm..." required>
-                      <div class="form-text">
-                        <i class="fas fa-info-circle me-1"></i>
-                        Tìm kiếm theo tên thuốc, hoạt chất, hoặc nhà sản xuất
-                      </div>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                      <label for="searchType" class="form-label fw-semibold">
-                        <i class="fas fa-filter me-1"></i>Loại tìm kiếm
-                      </label>
-                      <select class="form-select form-select-lg" id="searchType">
-                        <option value="drug">Thông tin thuốc</option>
-                        <option value="adverse">Tác dụng phụ</option>
-                        <option value="interaction">Tương tác thuốc</option>
-                      </select>
+                  <!-- Nhập tên thuốc -->
+                  <div class="mb-3">
+                    <label for="drugName" class="form-label fw-semibold drug-search-label">
+                      <i class="fas fa-pills me-2" style="color: #ff9800;"></i>Tên thuốc cần tìm kiếm
+                    </label>
+                    <input type="text" class="form-control form-control-lg drug-search-input" id="drugName" 
+                           placeholder="Ví dụ: Aspirin, Paracetamol, Ibuprofen..." required>
+                    <div class="form-text mt-2">
+                      <i class="fas fa-lightbulb me-1" style="color: #ffc107;"></i>
+                      Bạn có thể tìm kiếm theo tên thuốc, tên hoạt chất, hoặc tên nhà sản xuất
                     </div>
                   </div>
-                  <div class="d-grid">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                      <i class="fas fa-search me-2"></i>Tìm kiếm
+
+                  <!-- Loại tìm kiếm -->
+                  <div class="mb-3">
+                    <label for="searchType" class="form-label fw-semibold drug-search-label">
+                      <i class="fas fa-filter me-2" style="color: #2196f3;"></i>Loại thông tin cần tìm
+                    </label>
+                    <select class="form-select form-select-lg drug-search-input" id="searchType">
+                      <option value="drug">📋 Thông tin thuốc (Công dụng, liều lượng, tác dụng phụ)</option>
+                      <option value="adverse">⚠️ Tác dụng phụ (Các phản ứng có thể gặp)</option>
+                      <option value="interaction">🔄 Tương tác thuốc (Xung đột với thuốc khác)</option>
+                    </select>
+                  </div>
+
+                  <!-- Nút tìm kiếm -->
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg fw-bold drug-action-btn">
+                      <i class="fas fa-search me-2"></i>TÌM KIẾM
                     </button>
+                  </div>
+
+                  <!-- Hướng dẫn sử dụng -->
+                  <div class="alert alert-info mt-3 mb-0">
+                    <small><strong>💡 Hướng dẫn sử dụng:</strong></small>
+                    <small style="display: block; margin-bottom: 4px;">✅ Nhập tên thuốc, ví dụ: <strong>Aspirin</strong></small>
+                    <small style="display: block;">✅ Đọc kỹ thông tin trước khi sử dụng - Liên hệ bác sĩ nếu có thắc mắc</small>
                   </div>
                 </form>
               </div>
@@ -196,27 +225,16 @@
           </div>
         </div>
 
-        <!-- Popular drugs -->
-        <div class="row" id="popularDrugsSection">
+
+        <!-- Interaction result -->
+        <div class="row d-none" id="interactionResultSection">
           <div class="col-12">
-            <div class="card shadow mb-4">
-              <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                  <i class="fas fa-star me-2"></i>Thuốc phổ biến
-                </h6>
-              </div>
-              <div class="card-body">
-                <div class="row" id="popularDrugsList">
-                  <!-- Popular drugs will be loaded here -->
-                  <div class="text-center text-muted py-4">
-                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
-                    <p>Đang tải danh sách thuốc phổ biến...</p>
-                  </div>
-                </div>
-              </div>
+            <div id="interactionResult">
+              <!-- Interaction result will be displayed here -->
             </div>
           </div>
         </div>
+
 
         <!-- Drug categories -->
         <div class="row">
@@ -229,6 +247,7 @@
               </div>
               <div class="card-body">
                 <div class="row">
+                  <!-- Tim mạch -->
                   <div class="col-md-3 mb-3">
                     <div class="category-card p-3 text-center border rounded">
                       <i class="fas fa-heart fa-3x text-danger mb-3"></i>
@@ -239,6 +258,8 @@
                       </button>
                     </div>
                   </div>
+                  
+                  <!-- Hô hấp -->
                   <div class="col-md-3 mb-3">
                     <div class="category-card p-3 text-center border rounded">
                       <i class="fas fa-lungs fa-3x text-info mb-3"></i>
@@ -249,6 +270,8 @@
                       </button>
                     </div>
                   </div>
+                  
+                  <!-- Thần kinh -->
                   <div class="col-md-3 mb-3">
                     <div class="category-card p-3 text-center border rounded">
                       <i class="fas fa-brain fa-3x text-warning mb-3"></i>
@@ -259,6 +282,8 @@
                       </button>
                     </div>
                   </div>
+                  
+                  <!-- Xương khớp -->
                   <div class="col-md-3 mb-3">
                     <div class="category-card p-3 text-center border rounded">
                       <i class="fas fa-bone fa-3x text-success mb-3"></i>
@@ -269,48 +294,115 @@
                       </button>
                     </div>
                   </div>
+                  
+                  <!-- Tiêu hóa -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-stomach fa-3x text-primary mb-3"></i>
+                      <h6>Tiêu hóa</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh tiêu hóa</p>
+                      <button class="btn btn-outline-primary btn-sm" onclick="searchByCategory('gastrointestinal')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Nội tiết -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-seedling fa-3x text-success mb-3"></i>
+                      <h6>Nội tiết</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh nội tiết</p>
+                      <button class="btn btn-outline-success btn-sm" onclick="searchByCategory('endocrine')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Da liễu -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-hand-holding-heart fa-3x text-pink mb-3"></i>
+                      <h6>Da liễu</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh da liễu</p>
+                      <button class="btn btn-outline-pink btn-sm" onclick="searchByCategory('dermatology')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Mắt -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-eye fa-3x text-info mb-3"></i>
+                      <h6>Mắt</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh mắt</p>
+                      <button class="btn btn-outline-info btn-sm" onclick="searchByCategory('ophthalmology')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Tai mũi họng -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-head-side-cough fa-3x text-warning mb-3"></i>
+                      <h6>Tai mũi họng</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh tai mũi họng</p>
+                      <button class="btn btn-outline-warning btn-sm" onclick="searchByCategory('ent')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Sản phụ khoa -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-baby fa-3x text-pink mb-3"></i>
+                      <h6>Sản phụ khoa</h6>
+                      <p class="text-muted small">Thuốc điều trị sản phụ khoa</p>
+                      <button class="btn btn-outline-pink btn-sm" onclick="searchByCategory('gynecology')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Nhi khoa -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-child fa-3x text-success mb-3"></i>
+                      <h6>Nhi khoa</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh nhi khoa</p>
+                      <button class="btn btn-outline-success btn-sm" onclick="searchByCategory('pediatrics')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Ung thư -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-ribbon fa-3x text-danger mb-3"></i>
+                      <h6>Ung thư</h6>
+                      <p class="text-muted small">Thuốc điều trị ung thư</p>
+                      <button class="btn btn-outline-danger btn-sm" onclick="searchByCategory('oncology')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Tâm thần -->
+                  <div class="col-md-3 mb-3">
+                    <div class="category-card p-3 text-center border rounded">
+                      <i class="fas fa-brain fa-3x text-purple mb-3"></i>
+                      <h6>Tâm thần</h6>
+                      <p class="text-muted small">Thuốc điều trị bệnh tâm thần</p>
+                      <button class="btn btn-outline-purple btn-sm" onclick="searchByCategory('psychiatry')">
+                        Xem thuốc
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Drug interaction checker -->
-        <div class="row">
-          <div class="col-12">
-            <div class="card shadow mb-4">
-              <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                  <i class="fas fa-exclamation-triangle me-2"></i>Kiểm tra tương tác thuốc
-                </h6>
-              </div>
-              <div class="card-body">
-                <form id="interactionForm">
-                  <div class="row">
-                    <div class="col-md-5 mb-3">
-                      <label for="drug1" class="form-label fw-semibold">
-                        <i class="fas fa-pills me-1"></i>Thuốc thứ nhất
-                      </label>
-                      <input type="text" class="form-control" id="drug1" 
-                             placeholder="Nhập tên thuốc thứ nhất" required>
-                    </div>
-                    <div class="col-md-2 mb-3 d-flex align-items-end justify-content-center">
-                      <i class="fas fa-plus fa-2x text-muted"></i>
-                    </div>
-                    <div class="col-md-5 mb-3">
-                      <label for="drug2" class="form-label fw-semibold">
-                        <i class="fas fa-pills me-1"></i>Thuốc thứ hai
-                      </label>
-                      <input type="text" class="form-control" id="drug2" 
-                             placeholder="Nhập tên thuốc thứ hai" required>
-                    </div>
-                  </div>
-                  <div class="d-grid">
-                    <button type="submit" class="btn btn-warning">
-                      <i class="fas fa-search me-2"></i>Kiểm tra tương tác
-                    </button>
-                  </div>
-                </form>
               </div>
             </div>
           </div>
@@ -340,30 +432,8 @@
             </div>
           </div>
         </div>
-      </main>
-    </div>
-  </div>
 
-  <!-- Drug detail modal -->
-  <div class="modal fade" id="drugDetailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">
-            <i class="fas fa-pills me-2"></i>Chi tiết thuốc
-          </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" title="Close modal"></button>
-        </div>
-        <div class="modal-body" id="drugDetailContent">
-          <!-- Content will be loaded here -->
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-          <button type="button" class="btn btn-primary" onclick="saveDrugInfo()">
-            <i class="fas fa-save me-1"></i>Lưu thông tin
-          </button>
-        </div>
-      </div>
+      </main>
     </div>
   </div>
 
@@ -381,6 +451,7 @@
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Custom JS -->
+  <script src="js/navbar-modern.js"></script>
   <script src="js/main.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/drugs.js"></script>

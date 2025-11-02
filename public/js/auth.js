@@ -8,6 +8,60 @@
 let currentUser = null;
 let authToken = null;
 
+/**
+ * Utility function để gọi API với xử lý token hết hạn
+ */
+// eslint-disable-next-line no-unused-vars
+async function apiCall(url, options = {}) {
+    try {
+        // Thêm token vào header nếu có
+        if (authToken) {
+            options.headers = {
+                ...options.headers,
+                'Authorization': `Bearer ${authToken}`
+            };
+        }
+        
+        const response = await fetch(url, options);
+        
+        // Kiểm tra nếu token hết hạn
+        if (response.status === 401) {
+            const errorData = await response.json();
+            if (errorData.code === 'TOKEN_EXPIRED') {
+                console.warn(' Token đã hết hạn, đăng xuất và chuyển hướng...');
+                handleTokenExpired();
+                return null;
+            }
+        }
+        
+        return response;
+    } catch (error) {
+        console.error('API call error:', error);
+        throw error;
+    }
+}
+
+/**
+ * Xử lý khi token hết hạn
+ */
+function handleTokenExpired() {
+    // Xóa thông tin user khỏi localStorage
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userData');
+    
+    // Reset biến toàn cục
+    currentUser = null;
+    authToken = null;
+    
+    // Hiển thị thông báo
+    showNotification('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'warning');
+    
+    // Chuyển hướng về trang login sau 2 giây
+    setTimeout(() => {
+        window.location.href = '/login.html';
+    }, 2000);
+}
+
 // Khởi tạo khi trang được tải
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Khởi tạo Authentication Module');
@@ -48,8 +102,24 @@ function checkExistingAuth() {
             currentUser = JSON.parse(userData);
             authToken = token;
             
-            console.log('User đã đăng nhập:', currentUser.username);
+            // Đảm bảo có user_id (có thể từ id hoặc user_id)
+            if (!currentUser.user_id && currentUser.id) {
+                currentUser.user_id = currentUser.id;
+            }
+            // Cũng đảm bảo có name từ username nếu chưa có
+            if (!currentUser.name && currentUser.username) {
+                currentUser.name = currentUser.username;
+            }
+            
+            // Set window.currentUser để các module khác có thể dùng
+            window.currentUser = currentUser;
+            
+            console.log('User đã đăng nhập:', currentUser.username || currentUser.name);
             console.log('User role:', currentUser.role);
+            console.log('User ID:', currentUser.user_id || currentUser.id);
+            
+            // Cập nhật giao diện user (tên và badge vai trò)
+            updateUserInterface();
             
             // Chuyển hướng đến dashboard nếu đang ở trang login
             const currentPath = window.location.pathname;
@@ -228,6 +298,20 @@ async function handleLogin(event) {
             currentUser = data.data.user;
             authToken = data.data.accessToken;
             
+            // Đảm bảo có user_id (response trả về id, cần map sang user_id)
+            if (!currentUser.user_id && currentUser.id) {
+                currentUser.user_id = currentUser.id;
+            }
+            // Cũng đảm bảo có name từ username nếu chưa có
+            if (!currentUser.name && currentUser.username) {
+                currentUser.name = currentUser.username;
+            }
+            
+            // Set window.currentUser để các module khác có thể dùng
+            window.currentUser = currentUser;
+            
+            console.log(' Login successful:', currentUser.username, 'ID:', currentUser.user_id || currentUser.id);
+            
             // Lưu vào localStorage
             localStorage.setItem('authToken', authToken);
             localStorage.setItem('userData', JSON.stringify(currentUser));
@@ -373,7 +457,7 @@ async function handleLogout(event) {
  * Đăng nhập nhanh với tài khoản demo
  */
 function quickLogin(username, password) {
-    console.log(`⚡ Đăng nhập nhanh với tài khoản: ${username}`);
+    console.log(` Đăng nhập nhanh với tài khoản: ${username}`);
     
     // Điền form
     document.getElementById('username').value = username;
@@ -791,7 +875,7 @@ function clearAuthData() {
  * Cập nhật giao diện với thông tin user
  */
 function updateUserInterface() {
-    console.log('🔄 Đang cập nhật giao diện user...');
+    console.log(' Đang cập nhật giao diện user...');
     console.log('Current user:', currentUser);
     
     const userDisplayName = document.getElementById('userDisplayName');
@@ -800,9 +884,9 @@ function updateUserInterface() {
     if (userDisplayName && currentUser) {
         const displayName = currentUser.name || currentUser.username;
         userDisplayName.textContent = displayName;
-        console.log('✅ Đã cập nhật tên user:', displayName);
+        console.log(' Đã cập nhật tên user:', displayName);
     } else {
-        console.warn('❌ Không thể cập nhật tên user - Element hoặc currentUser null');
+        console.warn(' Không thể cập nhật tên user - Element hoặc currentUser null');
     }
     
     // Cập nhật badge vai trò
@@ -821,38 +905,40 @@ function updateUserInterface() {
         userRoleBadge.className = `badge ${roleInfo.class} ms-2`;
         userRoleBadge.textContent = roleInfo.text;
         
-        console.log('✅ Đã cập nhật badge vai trò:', roleInfo.text, '- Class:', userRoleBadge.className);
+        console.log(' Đã cập nhật badge vai trò:', roleInfo.text, '- Class:', userRoleBadge.className);
+        
+        // Admin navigation removed from navbar - now available in chatbox widget only
     } else {
-        console.warn('❌ Không có currentUser hoặc userRoleBadge');
+        console.warn(' Không có currentUser hoặc userRoleBadge');
     }
     
-    // Đảm bảo dropdown toggle hoạt động
-    const userDropdown = document.getElementById('userDropdown');
+    // Đảm bảo dropdown toggle hoạt động - Sử dụng đúng ID
+    const userDropdown = document.getElementById('userProfileDropdown') || document.getElementById('userDropdown');
     console.log('userDropdown element:', userDropdown);
     
     if (userDropdown) {
-        // Xóa tất cả event listeners cũ và thêm lại
-        const newDropdown = userDropdown.cloneNode(true);
-        userDropdown.parentNode.replaceChild(newDropdown, userDropdown);
-        
         // Thêm event listener cho dropdown
-        newDropdown.addEventListener('click', function(e) {
+        userDropdown.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🖱️ Clicked on dropdown');
+            console.log(' Clicked on dropdown');
             
-            const dropdownMenu = this.nextElementSibling;
-            if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+            // Tìm dropdown menu
+            const dropdownMenu = this.querySelector('.user-dropdown-menu') || 
+                                 this.querySelector('#userDropdownMenu') ||
+                                 this.nextElementSibling;
+            if (dropdownMenu && (dropdownMenu.classList.contains('user-dropdown-menu') || dropdownMenu.classList.contains('dropdown-menu'))) {
                 dropdownMenu.classList.toggle('show');
+                userDropdown.classList.toggle('active');
                 console.log('Dropdown menu toggled:', dropdownMenu.classList.contains('show'));
             } else {
-                console.warn('❌ Không tìm thấy dropdown menu');
+                console.warn(' Không tìm thấy dropdown menu');
             }
         });
         
-        console.log('✅ Đã thiết lập dropdown menu');
+        console.log(' Đã thiết lập dropdown menu');
     } else {
-        console.warn('❌ Không tìm thấy userDropdown element');
+        console.warn(' Không tìm thấy userDropdown element (tìm userProfileDropdown)');
     }
     
     // Setup logout link
@@ -861,9 +947,9 @@ function updateUserInterface() {
     
     if (logoutLink) {
         logoutLink.addEventListener('click', handleLogout);
-        console.log('✅ Đã thiết lập nút logout');
+        console.log(' Đã thiết lập nút logout');
     } else {
-        console.warn('❌ Không tìm thấy logoutLink element');
+        console.warn(' Không tìm thấy logoutLink element');
     }
     
     // Setup profile link
@@ -875,9 +961,9 @@ function updateUserInterface() {
             e.preventDefault();
             showProfile();
         });
-        console.log('✅ Đã thiết lập nút profile');
+        console.log(' Đã thiết lập nút profile');
     } else {
-        console.warn('❌ Không tìm thấy profileLink element');
+        console.warn(' Không tìm thấy profileLink element');
     }
     
     // Áp dụng phân quyền menu theo role
@@ -976,18 +1062,18 @@ function showProfile(event) {
 }
 
 /**
- * Chỉnh sửa profile
+ * Chỉnh sửa profile - TODO: Sẽ được phát triển trong phiên bản tiếp theo
  */
-function editProfile() {
-    // Đóng profile modal
-    const profileModal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
-    if (profileModal) {
-        profileModal.hide();
-    }
-    
-    // TODO: Mở form chỉnh sửa profile
-    showAlert('Tính năng chỉnh sửa profile đang được phát triển', 'info');
-}
+// function editProfile() {
+//     // Đóng profile modal
+//     const profileModal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+//     if (profileModal) {
+//         profileModal.hide();
+//     }
+//     
+//     // TODO: Mở form chỉnh sửa profile
+//     showAlert('Tính năng chỉnh sửa profile đang được phát triển', 'info');
+// }
 
 /**
  * Lấy token hiện tại
@@ -1035,6 +1121,15 @@ function isAuthenticated() {
             // Cập nhật lại biến toàn cục nếu chưa có
             if (!currentUser) {
                 currentUser = JSON.parse(userData);
+                // Đảm bảo có user_id và name
+                if (!currentUser.user_id && currentUser.id) {
+                    currentUser.user_id = currentUser.id;
+                }
+                if (!currentUser.name && currentUser.username) {
+                    currentUser.name = currentUser.username;
+                }
+                // Set window.currentUser
+                window.currentUser = currentUser;
             }
             if (!authToken) {
                 authToken = token;
@@ -1073,3 +1168,33 @@ window.showAlert = showAlert;
 window.quickLogin = quickLogin;
 
 console.log('Auth module functions exported to window');
+
+// ===== CRITICAL: LOAD USER DATA ON PAGE LOAD =====
+// Khôi phục user data từ localStorage khi page load
+(function initAuth() {
+    console.log(' Khởi tạo auth module...');
+    
+    // Load token từ localStorage
+    const savedToken = localStorage.getItem('authToken');
+    const savedUser = localStorage.getItem('userData');
+    
+    if (savedToken && savedUser) {
+        try {
+            authToken = savedToken;
+            currentUser = JSON.parse(savedUser);
+            console.log(' Đã load user từ localStorage:', currentUser.username);
+            
+            // Cập nhật UI ngay lập tức
+            if (typeof updateUserInterface === 'function') {
+                updateUserInterface();
+            }
+        } catch (error) {
+            console.error(' Lỗi parse userData:', error);
+            // Clear invalid data
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userData');
+        }
+    } else {
+        console.log(' Không có user data trong localStorage');
+    }
+})();

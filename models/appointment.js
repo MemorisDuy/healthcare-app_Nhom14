@@ -1,7 +1,7 @@
 const db = require('../config/database');
 const winston = require('winston');
 
-// Tạo logger cho appointment model
+// Create logger for appointment model
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -20,15 +20,15 @@ const logger = winston.createLogger({
 });
 
 /**
- * Tạo appointment mới
- * @param {number} patientId - ID của patient
- * @param {number} doctorId - ID của doctor
- * @param {Date} dateTime - Ngày giờ hẹn
- * @param {string} status - Trạng thái (pending, confirmed, cancelled)
- * @param {string} patientEmail - Email liên hệ của bệnh nhân
- * @param {string} patientPhone - Số điện thoại liên hệ của bệnh nhân
- * @param {string} location - Địa điểm khám bệnh đã chọn
- * @returns {Promise<number>} ID của appointment mới tạo
+ * Create new appointment
+ * @param {number} patientId - Patient ID
+ * @param {number} doctorId - Doctor ID
+ * @param {Date} dateTime - Appointment date and time
+ * @param {string} status - Status (pending, confirmed, cancelled)
+ * @param {string} patientEmail - Patient contact email
+ * @param {string} patientPhone - Patient contact phone
+ * @param {string} location - Selected clinic location
+ * @returns {Promise<number>} ID of newly created appointment
  */
 const createAppointment = async (patientId, doctorId, dateTime, status = 'pending', patientEmail = null, patientPhone = null, location = null) => {
   try {
@@ -37,18 +37,18 @@ const createAppointment = async (patientId, doctorId, dateTime, status = 'pendin
       [patientId, doctorId, dateTime, status, patientEmail, patientPhone, location]
     );
 
-    logger.info(`Tạo appointment thành công: Patient ${patientId} - Doctor ${doctorId} (ID: ${result.insertId}) - Location: ${location} - Contact: ${patientEmail}, ${patientPhone}`);
+    logger.info(`Appointment created successfully: Patient ${patientId} - Doctor ${doctorId} (ID: ${result.insertId}) - Location: ${location} - Contact: ${patientEmail}, ${patientPhone}`);
     return result.insertId;
   } catch (err) {
-    logger.error(`Lỗi tạo appointment: ${err.message}`);
+    logger.error(`Error creating appointment: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy appointment theo ID
- * @param {number} appointmentId - ID của appointment
- * @returns {Promise<Object|null>} Thông tin appointment hoặc null
+ * Get appointment by ID
+ * @param {number} appointmentId - Appointment ID
+ * @returns {Promise<Object|null>} Appointment information or null
  */
 const getAppointmentById = async (appointmentId) => {
   try {
@@ -66,23 +66,23 @@ const getAppointmentById = async (appointmentId) => {
     );
 
     if (rows.length === 0) {
-      logger.warn(`Không tìm thấy appointment với ID: ${appointmentId}`);
+      logger.warn(`Appointment not found with ID: ${appointmentId}`);
       return null;
     }
 
-    logger.info(`Lấy thông tin appointment thành công: ${appointmentId}`);
+    logger.info(`Appointment information retrieved successfully: ${appointmentId}`);
     return rows[0];
   } catch (err) {
-    logger.error(`Lỗi lấy appointment theo ID ${appointmentId}: ${err.message}`);
+    logger.error(`Error getting appointment by ID ${appointmentId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Cập nhật trạng thái appointment
- * @param {number} appointmentId - ID của appointment
- * @param {string} status - Trạng thái mới
- * @returns {Promise<boolean>} Kết quả cập nhật
+ * Update appointment status
+ * @param {number} appointmentId - Appointment ID
+ * @param {string} status - New status
+ * @returns {Promise<boolean>} Update result
  */
 const updateAppointmentStatus = async (appointmentId, status) => {
   try {
@@ -92,23 +92,23 @@ const updateAppointmentStatus = async (appointmentId, status) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy appointment để cập nhật: ${appointmentId}`);
+      logger.warn(`Appointment not found to update: ${appointmentId}`);
       return false;
     }
 
-    logger.info(`Cập nhật trạng thái appointment thành công: ${appointmentId} -> ${status}`);
+    logger.info(`Appointment status updated successfully: ${appointmentId} -> ${status}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi cập nhật appointment ${appointmentId}: ${err.message}`);
+    logger.error(`Error updating appointment ${appointmentId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Cập nhật thông tin appointment
- * @param {number} appointmentId - ID của appointment
- * @param {Object} updateData - Dữ liệu cần cập nhật
- * @returns {Promise<boolean>} Kết quả cập nhật
+ * Update appointment information
+ * @param {number} appointmentId - Appointment ID
+ * @param {Object} updateData - Data to update
+ * @returns {Promise<boolean>} Update result
  */
 const updateAppointment = async (appointmentId, updateData) => {
   try {
@@ -116,7 +116,7 @@ const updateAppointment = async (appointmentId, updateData) => {
     const fields = [];
     const values = [];
 
-    // Chỉ cho phép cập nhật các field được phép
+    // Only allow updating permitted fields
     for (const [key, value] of Object.entries(updateData)) {
       if (allowedFields.includes(key) && value !== undefined) {
         fields.push(`${key} = ?`);
@@ -125,7 +125,7 @@ const updateAppointment = async (appointmentId, updateData) => {
     }
 
     if (fields.length === 0) {
-      logger.warn(`Không có field nào được cập nhật cho appointment ${appointmentId}`);
+      logger.warn(`No fields to update for appointment ${appointmentId}`);
       return false;
     }
 
@@ -136,22 +136,22 @@ const updateAppointment = async (appointmentId, updateData) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy appointment để cập nhật: ${appointmentId}`);
+      logger.warn(`Appointment not found to update: ${appointmentId}`);
       return false;
     }
 
-    logger.info(`Cập nhật appointment thành công: ${appointmentId}`);
+    logger.info(`Appointment updated successfully: ${appointmentId}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi cập nhật appointment ${appointmentId}: ${err.message}`);
+    logger.error(`Error updating appointment ${appointmentId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Xóa appointment
- * @param {number} appointmentId - ID của appointment
- * @returns {Promise<boolean>} Kết quả xóa
+ * Delete appointment
+ * @param {number} appointmentId - Appointment ID
+ * @returns {Promise<boolean>} Delete result
  */
 const deleteAppointment = async (appointmentId) => {
   try {
@@ -161,37 +161,40 @@ const deleteAppointment = async (appointmentId) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy appointment để xóa: ${appointmentId}`);
+      logger.warn(`Appointment not found to delete: ${appointmentId}`);
       return false;
     }
 
-    logger.info(`Xóa appointment thành công: ${appointmentId}`);
+    logger.info(`Appointment deleted successfully: ${appointmentId}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi xóa appointment ${appointmentId}: ${err.message}`);
+    logger.error(`Error deleting appointment ${appointmentId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy appointments của patient
- * @param {number} patientId - ID của patient
- * @param {number} page - Trang hiện tại
- * @param {number} limit - Số lượng per page
- * @returns {Promise<Object>} Danh sách appointments và thông tin phân trang
+ * Get patient appointments
+ * @param {number} patientId - Patient ID
+ * @param {number} page - Current page
+ * @param {number} limit - Items per page
+ * @returns {Promise<Object>} Appointments list and pagination info
  */
 const getAppointmentsByPatient = async (patientId, page = 1, limit = 10) => {
   try {
-    const offset = (page - 1) * limit;
+    // Validate and sanitize parameters
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
 
-    // Lấy tổng số records
+    // Get total records count
     const [countResult] = await db.execute(
       'SELECT COUNT(*) as total FROM appointments WHERE patient_id = ?',
       [patientId]
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách appointments
+    // Get appointments list
     const [rows] = await db.execute(
       `SELECT a.*, p.name as patient_name, d.name as doctor_name, d.specialization
        FROM appointments a
@@ -199,27 +202,27 @@ const getAppointmentsByPatient = async (patientId, page = 1, limit = 10) => {
        LEFT JOIN doctors d ON a.doctor_id = d.doctor_id
        WHERE a.patient_id = ?
        ORDER BY a.date_time DESC
-       LIMIT ? OFFSET ?`,
-      [patientId, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      [patientId]
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy appointments của patient thành công: ${rows.length} appointments (trang ${page}/${totalPages})`);
+    logger.info(`Patient appointments retrieved successfully: ${rows.length} appointments (page ${safePage}/${totalPages})`);
 
     return {
       appointments: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
-    logger.error(`Lỗi lấy appointments của patient ${patientId}: ${err.message}`);
+    logger.error(`Error getting patient appointments ${patientId}: ${err.message}`);
     throw err;
   }
 };
@@ -233,16 +236,18 @@ const getAppointmentsByPatient = async (patientId, page = 1, limit = 10) => {
  */
 const getAppointmentsByDoctor = async (doctorId, page = 1, limit = 10) => {
   try {
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
 
-    // Lấy tổng số records
+    // Get total records count
     const [countResult] = await db.execute(
       'SELECT COUNT(*) as total FROM appointments WHERE doctor_id = ?',
       [doctorId]
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách appointments
+    // Get appointments list
     const [rows] = await db.execute(
       `SELECT a.*, p.name as patient_name, d.name as doctor_name, d.specialization
        FROM appointments a
@@ -250,42 +255,44 @@ const getAppointmentsByDoctor = async (doctorId, page = 1, limit = 10) => {
        LEFT JOIN doctors d ON a.doctor_id = d.doctor_id
        WHERE a.doctor_id = ?
        ORDER BY a.date_time DESC
-       LIMIT ? OFFSET ?`,
-      [doctorId, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      [doctorId]
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy appointments của doctor thành công: ${rows.length} appointments (trang ${page}/${totalPages})`);
+    logger.info(`Doctor appointments retrieved successfully: ${rows.length} appointments (page ${safePage}/${totalPages})`);
 
     return {
       appointments: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
-    logger.error(`Lỗi lấy appointments của doctor ${doctorId}: ${err.message}`);
+    logger.error(`Error getting doctor appointments ${doctorId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy tất cả appointments với phân trang
- * @param {number} page - Trang hiện tại
- * @param {number} limit - Số lượng per page
- * @param {string} status - Lọc theo trạng thái (optional)
- * @param {string} search - Tìm kiếm theo tên patient/doctor (optional)
- * @returns {Promise<Object>} Danh sách appointments và thông tin phân trang
+ * Get appointments by time range
+ * @param {number} page - Current page
+ * @param {number} limit - Items per page
+ * @param {string} status - Filter by status (optional)
+ * @param {string} search - Search by patient/doctor name (optional)
+ * @returns {Promise<Object>} Appointments list and pagination info
  */
 const getAllAppointments = async (page = 1, limit = 10, status = null, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
     let whereClause = '';
     let queryParams = [];
     const conditions = [];
@@ -304,7 +311,7 @@ const getAllAppointments = async (page = 1, limit = 10, status = null, search = 
       whereClause = 'WHERE ' + conditions.join(' AND ');
     }
 
-    // Lấy tổng số records
+    // Get total records count
     const [countResult] = await db.execute(
       `SELECT COUNT(*) as total 
        FROM appointments a
@@ -315,7 +322,7 @@ const getAllAppointments = async (page = 1, limit = 10, status = null, search = 
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách appointments
+    // Get appointments list
     const [rows] = await db.execute(
       `SELECT a.*, p.name as patient_name, d.name as doctor_name, d.specialization
        FROM appointments a
@@ -323,36 +330,36 @@ const getAllAppointments = async (page = 1, limit = 10, status = null, search = 
        LEFT JOIN doctors d ON a.doctor_id = d.doctor_id
        ${whereClause}
        ORDER BY a.date_time DESC
-       LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      queryParams
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy danh sách appointments thành công: ${rows.length} appointments (trang ${page}/${totalPages})`);
+    logger.info(`Appointments list retrieved successfully: ${rows.length} appointments (page ${safePage}/${totalPages})`);
 
     return {
       appointments: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
-    logger.error(`Lỗi lấy danh sách appointments: ${err.message}`);
+    logger.error(`Error getting appointments list: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy appointments theo ngày
- * @param {Date} date - Ngày cần lấy
- * @param {number} doctorId - ID của doctor (optional)
- * @returns {Promise<Array>} Danh sách appointments
+ * Get appointments by date
+ * @param {Date} date - Date to get
+ * @param {number} doctorId - Doctor ID (optional)
+ * @returns {Promise<Array>} Appointments list
  */
 const getAppointmentsByDate = async (date, doctorId = null) => {
   try {
@@ -380,10 +387,10 @@ const getAppointmentsByDate = async (date, doctorId = null) => {
       queryParams
     );
 
-    logger.info(`Lấy appointments theo ngày thành công: ${rows.length} appointments cho ngày ${date.toDateString()}`);
+    logger.info(`Appointments by date retrieved successfully: ${rows.length} appointments for ${date.toDateString()}`);
     return rows;
   } catch (err) {
-    logger.error(`Lỗi lấy appointments theo ngày: ${err.message}`);
+    logger.error(`Error getting appointments by date: ${err.message}`);
     throw err;
   }
 };
@@ -414,7 +421,7 @@ const getAppointmentStats = async () => {
       ORDER BY month DESC
     `);
 
-    logger.info('Lấy thống kê appointments thành công');
+    logger.info('Appointments statistics retrieved successfully');
 
     return {
       total,
@@ -422,7 +429,7 @@ const getAppointmentStats = async () => {
       monthly: monthlyResult
     };
   } catch (err) {
-    logger.error(`Lỗi lấy thống kê appointments: ${err.message}`);
+    logger.error(`Error getting appointments statistics: ${err.message}`);
     throw err;
   }
 };
@@ -457,12 +464,12 @@ const hasAppointmentConflict = async (doctorId, dateTime, excludeAppointmentId =
 
     const hasConflict = rows.length > 0;
     if (hasConflict) {
-      logger.warn(`Phát hiện xung đột lịch hẹn cho doctor ${doctorId} tại ${dateTime}`);
+      logger.warn(`Appointment conflict detected for doctor ${doctorId} at ${dateTime}`);
     }
 
     return hasConflict;
   } catch (err) {
-    logger.error(`Lỗi kiểm tra xung đột lịch hẹn: ${err.message}`);
+    logger.error(`Error checking appointment conflict: ${err.message}`);
     throw err;
   }
 };
@@ -506,10 +513,10 @@ const getAppointmentsByUserId = async (userId, userRole) => {
 
     const [rows] = await db.execute(query, params);
     
-    logger.info(`Lấy appointments cho user ${userId} (${userRole}) thành công: ${rows.length} appointments`);
+    logger.info(`Appointments for user ${userId} (${userRole}) retrieved successfully: ${rows.length} appointments`);
     return rows;
   } catch (err) {
-    logger.error(`Lỗi lấy appointments theo user: ${err.message}`);
+    logger.error(`Error getting appointments by user: ${err.message}`);
     throw err;
   }
 };
@@ -546,10 +553,10 @@ const getAppointmentStatsByUserId = async (userId, userRole) => {
 
     const [rows] = await db.execute(query, params);
     
-    logger.info(`Lấy thống kê appointments cho user ${userId} (${userRole}) thành công`);
+    logger.info(`Appointments statistics for user ${userId} (${userRole}) retrieved successfully`);
     return rows[0];
   } catch (err) {
-    logger.error(`Lỗi lấy thống kê appointments theo user: ${err.message}`);
+    logger.error(`Error getting appointments statistics by user: ${err.message}`);
     throw err;
   }
 };

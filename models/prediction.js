@@ -148,12 +148,11 @@ const deletePrediction = async (predictionId) => {
  */
 const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
   try {
-    const offset = (page - 1) * limit;
-    
     // Validate và sanitize parameters
+    const safePage = Math.max(1, parseInt(page) || 1);
     const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
-    const safeOffset = Math.max(0, parseInt(offset) || 0);
-
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
+    
     // Lấy tổng số records
     const [countResult] = await db.execute(
       'SELECT COUNT(*) as total FROM predictions WHERE patient_id = ?',
@@ -161,7 +160,7 @@ const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách predictions - sử dụng template string cho LIMIT/OFFSET
+    // Lấy danh sách predictions
     const [rows] = await db.execute(
       `SELECT p.*, pt.name as patient_name, d.name as predicted_disease, d.description, d.treatment
        FROM predictions p
@@ -175,17 +174,17 @@ const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
 
     const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy predictions của patient thành công: ${rows.length} predictions (trang ${page}/${totalPages})`);
+    logger.info(`Lấy predictions của patient thành công: ${rows.length} predictions (trang ${safePage}/${totalPages})`);
 
     return {
       predictions: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
         itemsPerPage: safeLimit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
@@ -203,11 +202,9 @@ const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
  */
 const getAllPredictions = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
-    
-    // Validate và sanitize parameters
+    const safePage = Math.max(1, parseInt(page) || 1);
     const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
-    const safeOffset = Math.max(0, parseInt(offset) || 0);
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
     
     let whereClause = '';
     let queryParams = [];
@@ -228,7 +225,7 @@ const getAllPredictions = async (page = 1, limit = 10, search = null) => {
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách predictions - sử dụng template string cho LIMIT/OFFSET
+    // Lấy danh sách predictions
     const [rows] = await db.execute(
       `SELECT p.*, pt.name as patient_name, d.name as predicted_disease, d.description, d.treatment
        FROM predictions p
@@ -242,17 +239,17 @@ const getAllPredictions = async (page = 1, limit = 10, search = null) => {
 
     const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy danh sách predictions thành công: ${rows.length} predictions (trang ${page}/${totalPages})`);
+    logger.info(`Lấy danh sách predictions thành công: ${rows.length} predictions (trang ${safePage}/${totalPages})`);
 
     return {
       predictions: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
         itemsPerPage: safeLimit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {

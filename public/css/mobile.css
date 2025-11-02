@@ -1,7 +1,6 @@
 /**
  * MOBILE CSS - HEALTHCARE APP
  * File CSS chuyên dụng cho tối ưu hóa trải nghiệm mobile
- * Tác giả: Nguyễn Ngọc Duy
  * Phiên bản: 1.0 - Mobile-First Design
  */
 
@@ -26,11 +25,67 @@
     font-size: var(--font-size-lg);
   }
   
+  /* Menu hiển thị trên một dòng, không wrap - FORCE OVERRIDE */
+  .navbar-collapse .navbar-nav,
+  .navbar-collapse.show .navbar-nav,
+  .navbar .navbar-collapse .navbar-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+  
+  .navbar-nav::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari, Opera */
+    width: 0 !important;
+    height: 0 !important;
+  }
+  
+  .navbar-nav .nav-item {
+    flex-shrink: 0 !important;
+  }
+  
+  /* Desktop navbar - DO NOT override with mobile styles */
+  .navbar-nav.me-auto .nav-item,
+  .navbar-nav.me-auto .nav-item .nav-link {
+    /* Override này sẽ bị navbar-force-uniform.css ghi đè */
+  }
+  
   .navbar-nav .nav-link {
-    padding: var(--spacing-md) var(--spacing-lg);
-    font-size: var(--font-size-base);
+    padding: 0.4rem 0.6rem !important;
+    font-size: 0.75rem !important;
     border-radius: var(--border-radius-md);
-    margin-bottom: var(--spacing-xs);
+    margin-bottom: 0 !important;
+    margin-right: 0.25rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.25rem !important;
+    /* REMOVED: min-width overrides that conflict with uniform sizing */
+  }
+  
+  .navbar-nav .nav-link i {
+    font-size: 0.875rem !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+    margin: 0 !important;
+  }
+  
+  .navbar-nav .nav-link span,
+  .navbar-nav .nav-link {
+    white-space: nowrap !important;
+    word-wrap: normal !important;
+    word-break: keep-all !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
   }
   
   .navbar-collapse {
@@ -39,7 +94,9 @@
     backdrop-filter: blur(10px);
     border-radius: var(--border-radius-lg);
     margin-top: var(--spacing-sm);
-    padding: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-xs);
+    overflow-x: auto;
+    overflow-y: hidden;
   }
   
   /* Cards Mobile */

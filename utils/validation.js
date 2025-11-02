@@ -348,25 +348,25 @@ const drugSearchSchema = Joi.object({
 const validate = (schema, property = 'body') => {
   return (req, res, next) => {
     // Log để debug
-    console.log(`🔍 Validating ${property}:`, JSON.stringify(req[property]));
+    console.log(`Validating ${property}:`, JSON.stringify(req[property]));
     
     const { error, value } = schema.validate(req[property], {
       abortEarly: false,
-      stripUnknown: true,  // Cho phép loại bỏ field không có trong schema
-      allowUnknown: false  // Không cho phép field không xác định
+      stripUnknown: true,  // Allow removing fields not in schema
+      allowUnknown: false  // Do not allow unknown fields
     });
 
     if (error) {
       const errorMessages = error.details.map(detail => detail.message);
-      console.log('❌ Validation errors:', errorMessages);
+      console.log('Validation errors:', errorMessages);
       return res.status(400).json({
         success: false,
-        error: 'Dữ liệu không hợp lệ',
+        error: 'Invalid data',
         details: errorMessages
       });
     }
 
-    console.log('✅ Validation passed, value:', JSON.stringify(value));
+    console.log('Validation passed, value:', JSON.stringify(value));
     req[property] = value;
     next();
   };
@@ -374,8 +374,8 @@ const validate = (schema, property = 'body') => {
 
 /**
  * Validate email format
- * @param {string} email - Email cần validate
- * @returns {boolean} Kết quả validate
+ * @param {string} email - Email to validate
+ * @returns {boolean} Validation result
  */
 const isValidEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

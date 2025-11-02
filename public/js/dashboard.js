@@ -6,7 +6,15 @@
 
 // Initialize dashboard
 function initializeDashboard() {
-    console.log('📊 Initializing Dashboard...');
+    console.log(' Initializing Dashboard...');
+    
+    // Đóng tất cả Bootstrap modals khi trang load
+    document.querySelectorAll('.modal.show').forEach(modal => {
+        const bsModal = bootstrap.Modal.getInstance(modal);
+        if (bsModal) {
+            bsModal.hide();
+        }
+    });
     
     // Load user info
     loadUserInfo();
@@ -220,6 +228,51 @@ function setupDashboardListeners() {
             handleQuickAction(action);
         });
     });
+    
+    // Fix "Hướng dẫn sử dụng" links to open in new tab (full page navigation, not overlay)
+    const guideLinks = document.querySelectorAll('a[href*="#guide"], a[href*="guide"]');
+    guideLinks.forEach(link => {
+        // Đảm bảo link luôn mở trong tab mới
+        if (!link.hasAttribute('target')) {
+            link.setAttribute('target', '_blank');
+        }
+        link.setAttribute('rel', 'noopener noreferrer');
+        
+        link.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            
+            // Đóng bất kỳ Bootstrap modal nào đang mở
+            document.querySelectorAll('.modal.show').forEach(modal => {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) {
+                    bsModal.hide();
+                }
+            });
+            
+            // Luôn mở trong tab mới với full page navigation
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation(); // Ngăn các listener khác chạy
+            
+            let url;
+            if (href.startsWith('#')) {
+                // Nếu là anchor link, chuyển thành full URL
+                const basePath = window.location.pathname.includes('dashboard.html') 
+                    ? window.location.pathname 
+                    : window.location.pathname.replace(/[^/]*$/, 'dashboard.html');
+                url = window.location.origin + basePath + href;
+            } else if (href.startsWith('/') || href.startsWith('http')) {
+                // Đã là full URL
+                url = href;
+            } else {
+                // Relative path
+                url = new URL(href, window.location.origin).href;
+            }
+            
+            // Mở trong tab mới - đây là full page navigation, không phải overlay
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }, true); // Sử dụng capture phase để chạy trước các listener khác
+    });
 }
 
 // Handle quick actions
@@ -241,4 +294,4 @@ function handleQuickAction(action) {
 // Make function available globally
 window.initializeDashboard = initializeDashboard;
 
-console.log('✅ Dashboard module loaded');
+console.log(' Dashboard module loaded');

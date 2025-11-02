@@ -1,52 +1,75 @@
 const express = require('express');
 const router = express.Router();
-
+const { authMiddleware } = require('../middleware/auth');
 const { 
-  getDashboardStats,
-  getUsers,
-  updateUser,
-  deleteUser,
-  getPatients,
-  getDoctors,
-  createDoctor,
-  getAppointments,
-  getDiseases,
-  createDisease,
-  exportReport,
-  getDetailedStats
+    getUsers, 
+    getUserById, 
+    banUser, 
+    unbanUser, 
+    verifyDoctor,
+    getStats,
+    getDetailedStats,
+    getActivityStats,
+    getAppointments,
+    getDiseases,
+    getPendingPosts,
+    approvePost,
+    rejectPost,
+    deletePost,
+    getReports,
+    resolveReport,
+    rejectReport,
+    exportUsersReport,
+    exportAppointmentsReport,
+    exportPredictionsReport
 } = require('../controllers/adminController');
-const { authMiddleware, adminMiddleware } = require('../config/auth');
 
-// Tất cả routes cần authentication và admin role
+// Apply authentication middleware to all routes
 router.use(authMiddleware);
-router.use(adminMiddleware);
 
-// Dashboard
-router.get('/dashboard', getDashboardStats);
+// Check if user is admin
+router.use((req, res, next) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Chỉ quản trị viên mới có quyền truy cập'
+        });
+    }
+    next();
+});
 
-// User management
+// User management routes
 router.get('/users', getUsers);
-router.put('/users/:userId', updateUser);
-router.delete('/users/:userId', deleteUser);
+router.get('/users/:userId', getUserById);
+router.post('/users/:userId/ban', banUser);
+router.post('/users/:userId/unban', unbanUser);
+router.post('/users/:userId/verify', verifyDoctor);
 
-// Patient management
-router.get('/patients', getPatients);
+// Stats routes
+router.get('/stats', getStats);
+router.get('/stats/detailed', getDetailedStats);
+router.get('/activity', getActivityStats);
 
-// Doctor management
-router.get('/doctors', getDoctors);
-router.post('/doctors', createDoctor);
-
-// Appointment management
+// Appointment management routes
 router.get('/appointments', getAppointments);
 
-// Disease management
+// Disease management routes
 router.get('/diseases', getDiseases);
-router.post('/diseases', createDisease);
 
-// Reports and statistics
-router.get('/export', exportReport);
-router.get('/stats/:type', getDetailedStats);
+// Community/Posts management routes
+router.get('/posts/pending', getPendingPosts);
+router.post('/posts/:postId/approve', approvePost);
+router.post('/posts/:postId/reject', rejectPost);
+router.delete('/posts/:postId', deletePost);
+
+// Reports routes
+router.get('/reports', getReports);
+router.post('/reports/:reportId/resolve', resolveReport);
+router.post('/reports/:reportId/reject', rejectReport);
+
+// Export reports routes
+router.get('/reports/users', exportUsersReport);
+router.get('/reports/appointments', exportAppointmentsReport);
+router.get('/reports/predictions', exportPredictionsReport);
 
 module.exports = router;
-
-

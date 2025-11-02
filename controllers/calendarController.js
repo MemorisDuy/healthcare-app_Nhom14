@@ -18,7 +18,7 @@ const {
 
 dotenv.config();
 
-// Tạo logger cho calendar controller
+// Create logger for calendar controller
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -36,7 +36,7 @@ const logger = winston.createLogger({
   ]
 });
 
-// Cấu hình Google Calendar API
+// Configure Google Calendar API
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
@@ -44,7 +44,7 @@ const oauth2Client = new google.auth.OAuth2(
 );
 
 /**
- * Tạo lịch hẹn mới
+ * Create new appointment
  */
 const createAppointment = async (req, res) => {
   try {
@@ -54,7 +54,7 @@ const createAppointment = async (req, res) => {
     if (!doctorId || !dateTime) {
       return res.status(400).json({
         success: false,
-        error: 'Vui lòng cung cấp đầy đủ thông tin bác sĩ và thời gian hẹn'
+        error: 'Please provide doctor information and appointment time'
       });
     }
     
@@ -62,7 +62,7 @@ const createAppointment = async (req, res) => {
     if (!patientEmail || !patientPhone) {
       return res.status(400).json({
         success: false,
-        error: 'Vui lòng cung cấp email và số điện thoại để nhận thông báo xác nhận'
+        error: 'Please provide email and phone number to receive confirmation notification'
       });
     }
 
@@ -70,38 +70,38 @@ const createAppointment = async (req, res) => {
     if (appointmentDateTime <= new Date()) {
       return res.status(400).json({
         success: false,
-        error: 'Thời gian hẹn phải lớn hơn thời điểm hiện tại'
+        error: 'Appointment time must be greater than current time'
       });
     }
 
-    // Lấy thông tin patient
+    // Get patient information
     const patient = await getPatientByUserId(req.user.id);
     if (!patient) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy hồ sơ bệnh nhân'
+        error: 'Patient record not found'
       });
     }
 
-    // Lấy thông tin doctor
+    // Get doctor information
     const doctor = await getDoctorById(doctorId);
     if (!doctor) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy thông tin bác sĩ'
+        error: 'Doctor information not found'
       });
     }
 
-    // Kiểm tra xung đột lịch hẹn
+    // Check appointment conflict
     const hasConflict = await hasAppointmentConflict(doctorId, appointmentDateTime);
     if (hasConflict) {
       return res.status(409).json({
         success: false,
-        error: 'Bác sĩ đã có lịch hẹn trong khoảng thời gian này. Vui lòng chọn thời gian khác.'
+        error: 'Doctor already has appointment in this time period. Please choose another time.'
       });
     }
 
-    // Tạo appointment trong database với thông tin liên hệ bệnh nhân
+    // Create appointment in database with patient contact information
     const appointmentId = await createAppointmentModel(
       patient.patient_id,
       doctorId,
@@ -111,11 +111,11 @@ const createAppointment = async (req, res) => {
       patientPhone
     );
 
-    logger.info(`Tạo appointment thành công: ${appointmentId} cho patient ${patient.patient_id} - Email: ${patientEmail}, Phone: ${patientPhone}`);
+    logger.info(`Appointment created successfully: ${appointmentId} for patient ${patient.patient_id} - Email: ${patientEmail}, Phone: ${patientPhone}`);
 
     res.status(201).json({
       success: true,
-      message: 'Đặt lịch hẹn thành công! Bác sĩ sẽ xem và xác nhận lịch hẹn. Bạn sẽ nhận email xác nhận qua địa chỉ ' + patientEmail,
+      message: 'Appointment created successfully! Doctor will review and confirm appointment. You will receive confirmation email at ' + patientEmail,
       data: {
         appointmentId,
         patient: {
@@ -129,32 +129,32 @@ const createAppointment = async (req, res) => {
         },
         dateTime: appointmentDateTime.toISOString(),
         status: 'pending',
-        note: '📌 Lịch hẹn đang chờ bác sĩ xác nhận. Bạn sẽ nhận email thông báo tại ' + patientEmail + ' khi bác sĩ duyệt lịch.'
+        note: 'Appointment is pending doctor confirmation. You will receive email notification at ' + patientEmail + ' when doctor approves appointment.'
       }
     });
 
   } catch (err) {
-    logger.error(`Lỗi tạo appointment: ${err.message}`);
+    logger.error(`Error creating appointment: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống, vui lòng thử lại sau'
+      error: 'System error, please try again later'
     });
   }
 };
 
 /**
- * Lấy lịch hẹn của patient
+ * Get patient appointments
  */
 const getPatientAppointments = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     
-    // Lấy thông tin patient
+    // Get patient information
     const patient = await getPatientByUserId(req.user.id);
     if (!patient) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy hồ sơ bệnh nhân'
+        error: 'Patient record not found'
       });
     }
 
@@ -165,16 +165,16 @@ const getPatientAppointments = async (req, res) => {
       data: result
     });
   } catch (err) {
-    logger.error(`Lỗi lấy lịch hẹn patient: ${err.message}`);
+    logger.error(`Error getting patient appointments: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy chi tiết một lịch hẹn
+ * Get appointment details
  */
 const getAppointmentDetail = async (req, res) => {
   try {
@@ -184,16 +184,16 @@ const getAppointmentDetail = async (req, res) => {
     if (!appointment) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy lịch hẹn'
+        error: 'Appointment not found'
       });
     }
 
-    // Kiểm tra quyền truy cập
+    // Check access permission
     const patient = await getPatientByUserId(req.user.id);
     if (!patient || appointment.patient_id !== patient.patient_id) {
       return res.status(403).json({
         success: false,
-        error: 'Không có quyền truy cập lịch hẹn này'
+        error: 'No permission to access this appointment'
       });
     }
 
@@ -204,16 +204,16 @@ const getAppointmentDetail = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy chi tiết appointment: ${err.message}`);
+    logger.error(`Error getting appointment details: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Hủy lịch hẹn
+ * Cancel appointment
  */
 const cancelAppointment = async (req, res) => {
   try {
@@ -223,53 +223,53 @@ const cancelAppointment = async (req, res) => {
     if (!appointment) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy lịch hẹn'
+        error: 'Appointment not found'
       });
     }
 
-    // Kiểm tra quyền truy cập
+    // Check access permission
     const patient = await getPatientByUserId(req.user.id);
     if (!patient || appointment.patient_id !== patient.patient_id) {
       return res.status(403).json({
         success: false,
-        error: 'Không có quyền hủy lịch hẹn này'
+        error: 'No permission to cancel this appointment'
       });
     }
 
-    // Kiểm tra trạng thái
+    // Check status
     if (appointment.status === 'cancelled') {
       return res.status(400).json({
         success: false,
-        error: 'Lịch hẹn đã được hủy trước đó'
+        error: 'Appointment already cancelled'
       });
     }
 
-    // Cập nhật trạng thái
+    // Update status
     const success = await updateAppointmentStatus(appointmentId, 'cancelled');
     if (!success) {
       return res.status(500).json({
         success: false,
-        error: 'Không thể hủy lịch hẹn'
+        error: 'Cannot cancel appointment'
       });
     }
 
-    logger.info(`Appointment ${appointmentId} đã được hủy bởi patient ${patient.patient_id}`);
+    logger.info(`Appointment ${appointmentId} cancelled by patient ${patient.patient_id}`);
 
     res.json({
       success: true,
-      message: 'Hủy lịch hẹn thành công'
+      message: 'Appointment cancelled successfully'
     });
   } catch (err) {
-    logger.error(`Lỗi hủy appointment: ${err.message}`);
+    logger.error(`Error cancelling appointment: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Xác nhận lịch hẹn (chỉ doctor/admin)
+ * Confirm appointment (doctor/admin only)
  */
 const confirmAppointment = async (req, res) => {
   try {
@@ -279,40 +279,40 @@ const confirmAppointment = async (req, res) => {
     if (!appointment) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy lịch hẹn'
+        error: 'Appointment not found'
       });
     }
 
-    // Kiểm tra trạng thái hiện tại
+    // Check current status
     if (appointment.status === 'confirmed') {
       return res.status(400).json({
         success: false,
-        error: 'Lịch hẹn đã được xác nhận trước đó'
+        error: 'Appointment already confirmed'
       });
     }
 
     if (appointment.status === 'cancelled') {
       return res.status(400).json({
         success: false,
-        error: 'Lịch hẹn đã bị hủy, không thể xác nhận'
+        error: 'Appointment already cancelled, cannot confirm'
       });
     }
 
-    // Cập nhật trạng thái
+    // Update status
     const success = await updateAppointmentStatus(appointmentId, 'confirmed');
     if (!success) {
       return res.status(500).json({
         success: false,
-        error: 'Không thể xác nhận lịch hẹn'
+        error: 'Cannot confirm appointment'
       });
     }
 
-    // Lấy thông tin patient và doctor để gửi email
+    // Get patient and doctor information to send email
     const patient = await getPatientByUserId(appointment.patient_user_id);
     const doctor = await getDoctorById(appointment.doctor_id);
 
-    // Gửi email thông báo cho bệnh nhân rằng lịch hẹn đã được duyệt
-    // SỬ DỤNG patient_email từ bảng appointments (email mà bệnh nhân đã nhập)
+    // Send email notification to patient that appointment has been approved
+    // USE patient_email from appointments table (email patient entered)
     if (patient && doctor && appointment.patient_email) {
       try {
         const appointmentDateTime = new Date(appointment.date_time);
@@ -320,8 +320,8 @@ const confirmAppointment = async (req, res) => {
           patientName: patient.name,
           doctorName: doctor.name,
           specialization: doctor.specialization,
-          doctorContact: doctor.contact || 'Liên hệ phòng khám',
-          doctorAddress: doctor.address || 'Vui lòng liên hệ bác sĩ để biết địa chỉ',
+          doctorContact: doctor.contact || 'Contact clinic',
+          doctorAddress: doctor.address || 'Please contact doctor for address',
           dateTime: appointmentDateTime.toLocaleString('vi-VN', {
             weekday: 'long',
             year: 'numeric',
@@ -332,19 +332,19 @@ const confirmAppointment = async (req, res) => {
           }),
           patientPhone: appointment.patient_phone
         });
-        logger.info(`✅ Email thông báo duyệt lịch đã gửi đến bệnh nhân ${appointment.patient_email} (Phone: ${appointment.patient_phone})`);
+        logger.info(`Appointment approval email sent to patient ${appointment.patient_email} (Phone: ${appointment.patient_phone})`);
       } catch (emailError) {
-        logger.warn(`⚠️ Không thể gửi email thông báo duyệt lịch: ${emailError.message}`);
+        logger.warn(`Cannot send appointment approval email: ${emailError.message}`);
       }
     } else if (!appointment.patient_email) {
-      logger.warn(`⚠️ Appointment ${appointmentId} không có email bệnh nhân, không thể gửi thông báo`);
+      logger.warn(`Appointment ${appointmentId} has no patient email, cannot send notification`);
     }
 
-    logger.info(`Appointment ${appointmentId} đã được xác nhận bởi ${req.user.role} ${req.user.id}`);
+    logger.info(`Appointment ${appointmentId} confirmed by ${req.user.role} ${req.user.id}`);
 
     res.json({
       success: true,
-      message: 'Xác nhận lịch hẹn thành công! Bệnh nhân đã nhận được email thông báo.',
+      message: 'Appointment confirmed successfully! Patient has received email notification.',
       data: {
         appointmentId,
         status: 'confirmed',
@@ -352,18 +352,18 @@ const confirmAppointment = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi xác nhận appointment: ${err.message}`);
+    logger.error(`Error confirming appointment: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Xóa lịch hẹn vĩnh viễn
- * - Bệnh nhân: Chỉ có thể xóa lịch hẹn đã HỦY của mình
- * - Bác sĩ/Admin: Có thể xóa bất kỳ lịch hẹn nào
+ * Delete appointment permanently
+ * - Patient: Can only delete their own CANCELLED appointments
+ * - Doctor/Admin: Can delete any appointment
  */
 const deleteAppointmentController = async (req, res) => {
   try {
@@ -373,57 +373,57 @@ const deleteAppointmentController = async (req, res) => {
     if (!appointment) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy lịch hẹn'
+        error: 'Appointment not found'
       });
     }
 
-    // Kiểm tra quyền xóa
+    // Check delete permission
     if (req.user.role === 'patient') {
-      // Bệnh nhân chỉ có thể xóa lịch hẹn ĐÃ HỦY của chính mình
+      // Patient can only delete their own CANCELLED appointments
       const patient = await getPatientByUserId(req.user.id);
       
       if (!patient || appointment.patient_id !== patient.patient_id) {
         return res.status(403).json({
           success: false,
-          error: 'Không có quyền xóa lịch hẹn này'
+          error: 'No permission to delete this appointment'
         });
       }
 
       if (appointment.status !== 'cancelled') {
         return res.status(400).json({
           success: false,
-          error: 'Chỉ có thể xóa lịch hẹn đã hủy. Vui lòng hủy lịch trước khi xóa.'
+          error: 'Can only delete cancelled appointments. Please cancel appointment before deleting.'
         });
       }
     }
-    // Bác sĩ/Admin có thể xóa bất kỳ lịch hẹn nào (không cần kiểm tra thêm)
+    // Doctor/Admin can delete any appointment (no additional check needed)
 
-    // Xóa lịch hẹn
+    // Delete appointment
     const success = await deleteAppointment(appointmentId);
     if (!success) {
       return res.status(500).json({
         success: false,
-        error: 'Không thể xóa lịch hẹn'
+        error: 'Cannot delete appointment'
       });
     }
 
-    logger.info(`Appointment ${appointmentId} đã được xóa bởi ${req.user.role} ${req.user.id}`);
+    logger.info(`Appointment ${appointmentId} deleted by ${req.user.role} ${req.user.id}`);
 
     res.json({
       success: true,
-      message: 'Xóa lịch hẹn thành công'
+      message: 'Appointment deleted successfully'
     });
   } catch (err) {
-    logger.error(`Lỗi xóa appointment: ${err.message}`);
+    logger.error(`Error deleting appointment: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy URL để authorize Google Calendar
+ * Get URL to authorize Google Calendar
  */
 const getGoogleAuthUrl = async (req, res) => {
   try {
@@ -435,7 +435,7 @@ const getGoogleAuthUrl = async (req, res) => {
     const authUrl = oauth2Client.generateAuthUrl({
       access_type: 'offline',
       scope: scopes,
-      state: req.user.id // Lưu user ID để xử lý sau khi callback
+      state: req.user.id // Save user ID to process after callback
     });
 
     res.json({
@@ -445,16 +445,16 @@ const getGoogleAuthUrl = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi tạo Google auth URL: ${err.message}`);
+    logger.error(`Error creating Google auth URL: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Xử lý callback từ Google OAuth
+ * Handle callback from Google OAuth
  */
 const handleGoogleCallback = async (req, res) => {
   try {
@@ -463,30 +463,30 @@ const handleGoogleCallback = async (req, res) => {
     if (!code) {
       return res.status(400).json({
         success: false,
-        error: 'Authorization code không được cung cấp'
+        error: 'Authorization code not provided'
       });
     }
 
-    // Đổi code lấy tokens
+    // Exchange code for tokens
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
-    // Lưu tokens vào database (trong thực tế)
-    // Ở đây chỉ log để demo
-    logger.info(`User ${state} đã authorize Google Calendar thành công`);
+    // Save tokens to database (in real implementation)
+    // Here just log for demo
+    logger.info(`User ${state} successfully authorized Google Calendar`);
 
     res.json({
       success: true,
-      message: 'Kết nối Google Calendar thành công! Bây giờ bạn có thể đồng bộ lịch hẹn.',
+      message: 'Google Calendar connected successfully! You can now sync appointments.',
       data: {
         hasAccess: true
       }
     });
   } catch (err) {
-    logger.error(`Lỗi xử lý Google callback: ${err.message}`);
+    logger.error(`Error handling Google callback: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi kết nối Google Calendar'
+      error: 'Google Calendar connection error'
     });
   }
 };

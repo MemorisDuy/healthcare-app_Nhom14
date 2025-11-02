@@ -1,569 +1,287 @@
-// Community Page JavaScript
-let currentUser = null;
+// Community Page - User Profile Feature
 let currentPage = 1;
 let currentFilter = 'recent';
 let isLoading = false;
+// eslint-disable-next-line no-unused-vars
+let currentTab = 'all-posts';
 
-// Initialize when page loads
 document.addEventListener('DOMContentLoaded', async () => {
+    console.log('Community page loading');
+    
     try {
-        // Check authentication
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('authToken');
         if (!token) {
             window.location.href = '/';
             return;
         }
 
-        // Get user info
-        currentUser = await getUserInfo();
-        updateUserDisplay();
-
-        // Load initial posts
-        await loadPosts();
-
-        // Setup event listeners
+        if (!window.currentUser) {
+            const userData = localStorage.getItem('userData');
+            if (userData) {
+                window.currentUser = JSON.parse(userData);
+            } else {
+                window.currentUser = { name: 'Anonymous' };
+            }
+        }
+        
         setupEventListeners();
-
-        // Load stats
-        loadCommunityStats();
-
-        // Setup infinite scroll
-        setupInfiniteScroll();
-
+        await loadPosts();
     } catch (error) {
-        console.error('Initialization error:', error);
-        showNotification('Có lỗi xảy ra khi tải trang', 'error');
+        console.error('Error:', error);
     }
 });
 
-// Get user info
-async function getUserInfo() {
-    const token = localStorage.getItem('token');
-    const response = await fetch('/api/user/me', {
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    });
-    
-    if (!response.ok) {
-        throw new Error('Failed to get user info');
-    }
-    
-    return await response.json();
+// eslint-disable-next-line no-unused-vars
+async function switchToAllPosts(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    currentTab = 'all-posts';
+    document.getElementById('postsFeed').style.display = 'block';
+    document.getElementById('myPostsFeed').style.display = 'none';
+    currentPage = 1;
+    await loadPosts(true);
 }
 
-// Update user display in navbar
-function updateUserDisplay() {
-    const userDisplayName = document.getElementById('userDisplayName');
-    if (userDisplayName && currentUser) {
-        userDisplayName.textContent = currentUser.name;
-    }
-
-    // Show/hide admin link
-    if (currentUser && currentUser.role === 'admin') {
-        const adminNavItem = document.getElementById('adminNavItem');
-        if (adminNavItem) {
-            adminNavItem.classList.remove('d-none');
-        }
-    }
-
-    // Show community nav item
-    const communityNavItem = document.getElementById('communityNavItem');
-    if (communityNavItem) {
-        communityNavItem.classList.remove('d-none');
-    }
+// eslint-disable-next-line no-unused-vars
+async function switchToMyPosts(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    currentTab = 'my-posts';
+    document.getElementById('postsFeed').style.display = 'none';
+    document.getElementById('myPostsFeed').style.display = 'block';
+    currentPage = 1;
+    await loadMyPosts(true);
 }
 
-// Setup event listeners
-function setupEventListeners() {
-    // Kiểm tra xem có nội dung bài viết từ trang prediction không
-    const communityPostData = localStorage.getItem('communityPost');
-    if (communityPostData) {
-        try {
-            const postData = JSON.parse(communityPostData);
-            console.log('📝 Tìm thấy nội dung bài viết từ trang prediction:', postData);
-            
-            // Điền vào form
-            const titleInput = document.getElementById('postTitle');
-            const contentInput = document.getElementById('postContent');
-            
-            if (titleInput && postData.title) {
-                titleInput.value = postData.title;
-            }
-            
-            if (contentInput && postData.content) {
-                contentInput.value = `🏥 Tôi có triệu chứng: ${postData.content}\n\nMọi người có thể tư vấn và chia sẻ kinh nghiệm giúp tôi được không? Cảm ơn nhiều!`;
-            }
-            
-            // Mở modal tạo bài viết nếu có
-            const createPostModal = document.getElementById('createPostModal');
-            if (createPostModal) {
-                const modal = new bootstrap.Modal(createPostModal);
-                modal.show();
-            }
-            
-            // Xóa localStorage sau khi đã sử dụng
-            localStorage.removeItem('communityPost');
-        } catch (error) {
-            console.error('Lỗi khi parse dữ liệu bài viết:', error);
-        }
-    }
-    
-    // Logout button
-    const logoutLink = document.getElementById('logoutLink');
-    if (logoutLink) {
-        logoutLink.addEventListener('click', handleLogout);
-    }
-
-    // Filter dropdown
-    const filterPosts = document.getElementById('filterPosts');
-    if (filterPosts) {
-        filterPosts.addEventListener('change', (e) => {
-            currentFilter = e.target.value;
-            currentPage = 1;
-            loadPosts(true);
-        });
-    }
-
-    // Create post form
-    const createPostForm = document.getElementById('createPostForm');
-    if (createPostForm) {
-        createPostForm.addEventListener('submit', handleCreatePost);
-    }
-
-    // Search
-    const searchPosts = document.getElementById('searchPosts');
-    if (searchPosts) {
-        let searchTimeout;
-        searchPosts.addEventListener('input', (e) => {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                searchPostsFeed(e.target.value);
-            }, 500);
-        });
-    }
-
-    // Image preview
-    const postImage = document.getElementById('postImage');
-    if (postImage) {
-        postImage.addEventListener('change', handleImagePreview);
-    }
-
-    // Preview button
-    const previewBtn = document.getElementById('previewBtn');
-    if (previewBtn) {
-        previewBtn.addEventListener('click', showPreview);
-    }
-}
-
-// Load posts
 async function loadPosts(reset = false) {
     if (isLoading) return;
-    
     isLoading = true;
-    const token = localStorage.getItem('token');
-    const postsFeed = document.getElementById('postsFeed');
-    
+
+    const token = localStorage.getItem('authToken');
+    const feed = document.getElementById('postsFeed');
+
+    if (!feed) {
+        isLoading = false;
+        return;
+    }
+
     if (reset) {
-        postsFeed.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+        feed.innerHTML = '<div class="text-center"><div class="spinner-border"></div></div>';
     }
 
     try {
         let url = `/api/community/posts?page=${currentPage}&limit=10`;
-        
-        if (currentFilter === 'recent') {
-            url += '&filter=recent';
-        } else if (currentFilter === 'popular') {
-            url += '&filter=popular';
-        } else if (currentFilter === 'my' && currentUser) {
-            url = `/api/community/posts?user_id=${currentUser.user_id}&page=${currentPage}&limit=10`;
+        if (currentFilter && currentFilter !== 'recent') {
+            url += `&filter=${currentFilter}`;
         }
 
+        console.log(' Loading posts from:', url);
         const response = await fetch(url, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to load posts');
-        }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
 
-        const result = await response.json();
-        
-        if (reset) {
-            postsFeed.innerHTML = '';
-        }
+        const data = await response.json();
+        console.log(' API Response:', data);
+        if (reset) feed.innerHTML = '';
 
-        if (result.data && result.data.length > 0) {
-            result.data.forEach(post => {
-                postsFeed.appendChild(createPostCard(post));
+        if (data.data && data.data.length > 0) {
+            console.log(' Found', data.data.length, 'posts');
+            data.data.forEach((post, idx) => {
+                console.log(` Post ${idx + 1}:`, post);
+                console.log(' user_role:', post.user_role);
+                feed.appendChild(createPostCard(post));
             });
         } else if (reset) {
-            postsFeed.innerHTML = '<div class="alert alert-info">Chưa có bài viết nào</div>';
+            feed.innerHTML = '<div class="alert alert-info">No posts available</div>';
         }
-
     } catch (error) {
-        console.error('Error loading posts:', error);
-        showNotification('Không thể tải bài viết', 'error');
+        console.error('Error:', error);
+        if (reset) feed.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
     } finally {
         isLoading = false;
     }
 }
 
-// Create post card element
 function createPostCard(post) {
     const card = document.createElement('div');
-    card.className = 'post-card';
+    card.className = 'card border-0 shadow-sm mb-3';
+
     card.innerHTML = `
-        <div class="post-header">
-            <div class="d-flex align-items-center">
-                <div class="user-avatar bg-primary text-white">
-                    ${post.user_name.charAt(0).toUpperCase()}
+        <div class="card-body">
+            <div class="d-flex mb-3 align-items-start">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px; font-weight: bold; cursor: pointer;" onclick="viewProfile(${post.user_id}, '${post.user_name}')">
+                    ${post.user_name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
-                <div>
-                    <div class="user-name">${escapeHtml(post.user_name)}</div>
-                    <div class="post-time">${formatDate(post.created_at)}</div>
+                <div style="flex: 1;">
+                    <strong style="cursor: pointer;" onclick="viewProfile(${post.user_id}, '${post.user_name}')">${post.user_name || 'Anonymous'}</strong>
+                    ${post.user_role === 'doctor' ? '<span class="badge bg-info ms-1">‍ Bác sĩ</span>' : post.user_role === 'patient' ? '<span class="badge bg-success ms-1"> Bệnh nhân</span>' : '<span class="badge bg-secondary ms-1"> Người dùng</span>'}
+                    <div><small class="text-muted">${new Date(post.created_at).toLocaleString()}</small></div>
                 </div>
             </div>
-            ${currentUser && (currentUser.user_id === post.user_id || currentUser.role === 'admin') ? `
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
-                        <i class="fas fa-ellipsis-v"></i>
-                    </button>
-                    <ul class="dropdown-menu">
-                        ${currentUser.user_id === post.user_id ? `
-                            <li><a class="dropdown-item" href="#" onclick="editPost(${post.post_id})">
-                                <i class="fas fa-edit me-2"></i>Sửa
-                            </a></li>
-                        ` : ''}
-                        <li><a class="dropdown-item text-danger" href="#" onclick="deletePost(${post.post_id})">
-                            <i class="fas fa-trash me-2"></i>Xóa
-                        </a></li>
-                    </ul>
-                </div>
-            ` : ''}
-        </div>
-        <div class="post-body">
-            <h5 class="post-title">${escapeHtml(post.title)}</h5>
-            <p class="post-content">${escapeHtml(post.content)}</p>
-            ${post.image_url ? `<img src="${post.image_url}" class="post-image img-fluid rounded" alt="Post image">` : ''}
-        </div>
-        <div class="post-footer">
-            <button class="btn btn-sm ${post.is_liked ? 'btn-primary' : 'btn-outline-primary'}" onclick="toggleLike(${post.post_id}, this)">
-                <i class="fas fa-heart me-1"></i>
-                <span class="likes-count">${post.likes_count || 0}</span>
-            </button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="showComments(${post.post_id})">
-                <i class="fas fa-comment me-1"></i>
-                ${post.comments_count || 0}
-            </button>
-            ${post.user_id !== currentUser.user_id ? `
-                <button class="btn btn-sm btn-outline-info" onclick="sendMessage(${post.user_id})">
-                    <i class="fas fa-envelope me-1"></i>Nhắn tin
+
+            <h6 class="fw-bold">${post.title}</h6>
+            <p>${post.content}</p>
+            ${post.image_url ? `<img src="${post.image_url}" class="img-fluid rounded" style="max-height: 300px;">` : ''}
+
+            <div class="d-flex gap-2 border-top pt-2 mt-2">
+                <button class="btn btn-sm btn-link text-dark" onclick="likePost(${post.post_id})">
+                    <i class="fas fa-thumbs-up"></i> <span class="likes-count">${post.likes_count || 0}</span>
                 </button>
-            ` : ''}
-            <button class="btn btn-sm btn-outline-secondary" onclick="sharePost(${post.post_id})">
-                <i class="fas fa-share me-1"></i>Chia sẻ
-            </button>
+                <button class="btn btn-sm btn-link text-dark" onclick="toggleComments(${post.post_id})">
+                    <i class="fas fa-comment"></i> <span class="comments-count">${post.comments_count || 0}</span>
+                </button>
+            </div>
+
+            <!-- Comments Section -->
+            <div id="comments-${post.post_id}" style="display: none;">
+                <div id="comments-list-${post.post_id}" class="mt-2"></div>
+                <div class="mt-2 border-top pt-2">
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="comment-input-${post.post_id}" class="form-control" placeholder="Nhập bình luận...">
+                        <button class="btn btn-primary btn-sm" onclick="submitComment(${post.post_id})">Gửi</button>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="comments-section" id="comments-${post.post_id}" style="display: none;"></div>
     `;
     return card;
 }
 
-// Show create post modal
-function showCreatePostModal() {
-    const modal = new bootstrap.Modal(document.getElementById('createPostModal'));
-    document.getElementById('createPostForm').reset();
-    document.getElementById('imagePreview').innerHTML = '';
-    modal.show();
-}
+async function loadMyPosts(reset = false) {
+    if (isLoading) return;
+    isLoading = true;
 
-// Handle create post
-async function handleCreatePost(e) {
-    e.preventDefault();
-    
-    const token = localStorage.getItem('token');
-    const formData = new FormData();
-    
-    const title = document.getElementById('postTitle').value.trim();
-    const content = document.getElementById('postContent').value.trim();
-    const imageFile = document.getElementById('postImage').files[0];
-    
-    if (!title || !content) {
-        showNotification('Vui lòng điền đầy đủ thông tin', 'error');
+    const token = localStorage.getItem('authToken');
+    const feed = document.getElementById('myPostsFeed');
+
+    if (!feed) {
+        isLoading = false;
         return;
     }
 
-    formData.append('title', title);
-    formData.append('content', content);
-    if (imageFile) {
-        formData.append('image', imageFile);
+    if (reset) {
+        feed.innerHTML = '<div class="text-center"><div class="spinner-border"></div></div>';
     }
-    
-    const submitBtn = e.target.querySelector('button[type="submit"]');
-    const originalHtml = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang đăng...';
 
     try {
-        const response = await fetch('/api/community/posts', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            },
-            body: formData
+        const url = `/api/community/posts/user/my-posts?page=${currentPage}&limit=10`;
+        
+        const response = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to create post');
-        }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
 
-        showNotification('Đăng bài thành công!', 'success');
-        
-        // Reset form
-        e.target.reset();
-        document.getElementById('imagePreview').innerHTML = '';
-        
-        // Reload posts
-        currentPage = 1;
-        await loadPosts(true);
+        const data = await response.json();
+        if (reset) feed.innerHTML = '';
 
-    } catch (error) {
-        console.error('Error creating post:', error);
-        showNotification('Không thể đăng bài', 'error');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalHtml;
-    }
-}
-
-// Handle image preview
-function handleImagePreview(e) {
-    const file = e.target.files[0];
-    const form = e.target.closest('form');
-    let preview = form.querySelector('#imagePreview');
-    
-    if (!preview) {
-        preview = document.createElement('div');
-        preview.id = 'imagePreview';
-        preview.className = 'mt-2';
-        e.target.parentElement.appendChild(preview);
-    }
-    
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            preview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded mt-2" style="max-height: 200px;">`;
-        };
-        reader.readAsDataURL(file);
-    } else {
-        preview.innerHTML = '';
-    }
-}
-
-// Show preview
-function showPreview() {
-    const title = document.getElementById('postTitle').value.trim();
-    const content = document.getElementById('postContent').value.trim();
-    
-    if (!title || !content) {
-        showNotification('Vui lòng điền đầy đủ thông tin', 'error');
-        return;
-    }
-
-    const previewContent = document.getElementById('postPreviewContent');
-    if (!previewContent) return;
-
-    previewContent.innerHTML = `
-        <div class="post-card">
-            <div class="post-header">
-                <div class="d-flex align-items-center">
-                    <div class="user-avatar bg-primary text-white">
-                        ${currentUser.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                        <div class="user-name">${escapeHtml(currentUser.name)}</div>
-                        <div class="post-time">Vừa xong</div>
-                    </div>
-                </div>
-            </div>
-            <div class="post-body">
-                <h5 class="post-title">${escapeHtml(title)}</h5>
-                <p class="post-content">${escapeHtml(content)}</p>
-            </div>
-        </div>
-    `;
-
-    const modal = new bootstrap.Modal(document.getElementById('postPreviewModal'));
-    modal.show();
-}
-
-// Search posts in feed
-async function searchPostsFeed(query) {
-    if (!query) {
-        currentPage = 1;
-        await loadPosts(true);
-        return;
-    }
-
-    const token = localStorage.getItem('token');
-    const postsFeed = document.getElementById('postsFeed');
-    
-    postsFeed.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
-
-    try {
-        const response = await fetch(`/api/community/posts?search=${encodeURIComponent(query)}`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to search posts');
-        }
-
-        const result = await response.json();
-        postsFeed.innerHTML = '';
-
-        if (result.data && result.data.length > 0) {
-            result.data.forEach(post => {
-                postsFeed.appendChild(createPostCard(post));
+        if (data.data && data.data.length > 0) {
+            data.data.forEach(post => {
+                feed.appendChild(createPostCard(post));
             });
-        } else {
-            postsFeed.innerHTML = '<div class="alert alert-info">Không tìm thấy bài viết nào</div>';
+        } else if (reset) {
+            feed.innerHTML = '<div class="alert alert-info">You have no posts</div>';
         }
-
     } catch (error) {
-        console.error('Error searching posts:', error);
-        showNotification('Không thể tìm kiếm', 'error');
+        console.error('Error:', error);
+        if (reset) feed.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+    } finally {
+        isLoading = false;
     }
 }
 
-// Toggle like
-async function toggleLike(postId, button) {
-    const token = localStorage.getItem('token');
-    
+// eslint-disable-next-line no-unused-vars
+async function toggleComments(postId) {
+    const section = document.getElementById(`comments-${postId}`);
+    if (section) {
+        if (section.style.display === 'none') {
+            section.style.display = 'block';
+            await loadComments(postId);
+        } else {
+            section.style.display = 'none';
+        }
+    }
+}
+
+// eslint-disable-next-line no-unused-vars
+async function likePost(postId) {
     try {
+        const token = localStorage.getItem('authToken');
         const response = await fetch(`/api/community/posts/${postId}/like`, {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
         if (!response.ok) {
-            throw new Error('Failed to toggle like');
+            throw new Error('Cannot like post');
         }
 
         const result = await response.json();
+        console.log('Like result:', result);
         
         // Update UI
-        const likesCount = button.querySelector('.likes-count');
-        likesCount.textContent = result.likes_count;
-        
-        if (result.is_liked) {
-            button.classList.remove('btn-outline-primary');
-            button.classList.add('btn-primary');
-        } else {
-            button.classList.remove('btn-primary');
-            button.classList.add('btn-outline-primary');
+        const likeBtn = document.querySelector(`[onclick="likePost(${postId})"]`);
+        if (likeBtn && result.data) {
+            likeBtn.classList.toggle('text-danger');
+            likeBtn.innerHTML = `<i class="fas fa-thumbs-up"></i> ${result.data.likes_count || 0}`;
         }
-
     } catch (error) {
-        console.error('Error toggling like:', error);
-        showNotification('Không thể like bài viết', 'error');
+        console.error('Error liking post:', error);
     }
 }
 
-// Show comments
-async function showComments(postId) {
-    const commentsSection = document.getElementById(`comments-${postId}`);
-    
-    if (commentsSection.style.display === 'none') {
-        commentsSection.style.display = 'block';
-        await loadComments(postId);
-    } else {
-        commentsSection.style.display = 'none';
-    }
-}
-
-// Load comments
 async function loadComments(postId) {
-    const token = localStorage.getItem('token');
-    const commentsSection = document.getElementById(`comments-${postId}`);
-    
-    commentsSection.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div></div>';
-
     try {
+        const token = localStorage.getItem('authToken');
         const response = await fetch(`/api/community/posts/${postId}/comments`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to load comments');
-        }
+        if (!response.ok) throw new Error('Cannot load comments');
 
-        const comments = await response.json();
+        const result = await response.json();
+        const commentsList = document.getElementById(`comments-list-${postId}`);
         
-        let html = `
-            <div class="comment-form">
-                <form onsubmit="handleAddComment(event, ${postId})">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Viết bình luận..." required>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        `;
+        if (!commentsList) return;
 
-        if (comments.data && comments.data.length > 0) {
-            comments.data.forEach(comment => {
-                html += `
-                    <div class="comment-item">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div class="flex-grow-1">
-                                <strong>${escapeHtml(comment.user_name)}</strong>
-                                <p class="mb-1">${escapeHtml(comment.content)}</p>
-                                <small class="text-muted">${formatDate(comment.created_at)}</small>
-                            </div>
-                            ${currentUser && (currentUser.user_id === comment.user_id || currentUser.role === 'admin') ? `
-                                <button class="btn btn-sm btn-link text-danger" onclick="deleteComment(${comment.comment_id}, ${postId})">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            });
+        if (result.data && result.data.length > 0) {
+            commentsList.innerHTML = result.data.map(c => `
+                <div class="card-body border-top py-2">
+                    <small><strong>${c.user_name}</strong>: ${c.content}</small>
+                    <div><small class="text-muted">${new Date(c.created_at).toLocaleString()}</small></div>
+                </div>
+            `).join('');
         } else {
-            html += '<p class="text-muted text-center py-2">Chưa có bình luận nào</p>';
+            commentsList.innerHTML = '<div class="text-center text-muted p-2">No comments yet</div>';
         }
-
-        commentsSection.innerHTML = html;
-
     } catch (error) {
         console.error('Error loading comments:', error);
-        commentsSection.innerHTML = '<p class="text-danger">Không thể tải bình luận</p>';
     }
 }
 
-// Handle add comment
-async function handleAddComment(e, postId) {
-    e.preventDefault();
-    
-    const token = localStorage.getItem('token');
-    const input = e.target.querySelector('input');
-    const content = input.value.trim();
-    
-    if (!content) return;
-
+// eslint-disable-next-line no-unused-vars
+async function submitComment(postId) {
     try {
+        const textarea = document.getElementById(`comment-input-${postId}`);
+        const content = textarea?.value?.trim();
+
+        if (!content) {
+            alert('Vui lòng nhập nội dung bình luận');
+            return;
+        }
+
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            alert('Vui lòng đăng nhập để bình luận');
+            return;
+        }
+
+        console.log(' Submitting comment for post:', postId);
+        console.log('   Content:', content);
+        console.log('   User:', window.currentUser);
+
         const response = await fetch(`/api/community/posts/${postId}/comments`, {
             method: 'POST',
             headers: {
@@ -573,297 +291,212 @@ async function handleAddComment(e, postId) {
             body: JSON.stringify({ content })
         });
 
+        const data = await response.json();
+        
         if (!response.ok) {
-            throw new Error('Failed to add comment');
+            console.error(' Comment submission failed:', response.status, data);
+            const errorMsg = data.message || data.error || 'Không thể gửi bình luận';
+            throw new Error(errorMsg);
         }
 
-        input.value = '';
+        console.log(' Comment submitted successfully:', data);
+        textarea.value = '';
         await loadComments(postId);
         
-        // Update comment count
-        const postCard = input.closest('.post-card');
-        const commentBtn = postCard.querySelector('button[onclick^="showComments"]');
-        const currentCount = parseInt(commentBtn.textContent.trim());
-        commentBtn.innerHTML = `<i class="fas fa-comment me-1"></i>${currentCount + 1}`;
-
-    } catch (error) {
-        console.error('Error adding comment:', error);
-        showNotification('Không thể thêm bình luận', 'error');
-    }
-}
-
-// Delete comment
-async function deleteComment(commentId, postId) {
-    if (!confirm('Bạn có chắc chắn muốn xóa bình luận này?')) {
-        return;
-    }
-
-    const token = localStorage.getItem('token');
-
-    try {
-        const response = await fetch(`/api/community/comments/${commentId}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to delete comment');
+        // Show success message
+        if (data.message) {
+            alert(data.message);
         }
-
-        showNotification('Đã xóa bình luận', 'success');
-        await loadComments(postId);
-
     } catch (error) {
-        console.error('Error deleting comment:', error);
-        showNotification('Không thể xóa bình luận', 'error');
+        console.error(' Error submitting comment:', error);
+        alert('Lỗi: ' + error.message);
     }
 }
 
-// Delete post
-async function deletePost(postId) {
-    if (!confirm('Bạn có chắc chắn muốn xóa bài viết này?')) {
-        return;
+function setupEventListeners() {
+    const form = document.getElementById('createPostForm');
+    if (form) {
+        form.addEventListener('submit', handleCreatePost);
     }
 
-    const token = localStorage.getItem('token');
-
-    try {
-        const response = await fetch(`/api/community/posts/${postId}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+    const filter = document.getElementById('filterPosts');
+    if (filter) {
+        filter.addEventListener('change', (e) => {
+            currentFilter = e.target.value;
+            currentPage = 1;
+            loadPosts(true);
         });
-
-        if (!response.ok) {
-            throw new Error('Failed to delete post');
-        }
-
-        showNotification('Đã xóa bài viết', 'success');
-        currentPage = 1;
-        await loadPosts(true);
-
-    } catch (error) {
-        console.error('Error deleting post:', error);
-        showNotification('Không thể xóa bài viết', 'error');
     }
 }
 
-// Send message
-async function sendMessage(userId) {
-    const content = prompt('Nhập tin nhắn của bạn:');
-    if (!content) return;
-
-    const token = localStorage.getItem('token');
-
+// eslint-disable-next-line no-unused-vars
+async function viewProfile(userId, userName) {
     try {
-        const response = await fetch('/api/community/messages', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                receiver_id: userId,
-                content: content
-            })
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`/api/user/${userId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
         if (!response.ok) {
-            throw new Error('Failed to send message');
-        }
-
-        showNotification('Đã gửi tin nhắn', 'success');
-
-    } catch (error) {
-        console.error('Error sending message:', error);
-        showNotification('Không thể gửi tin nhắn', 'error');
-    }
-}
-
-// Search posts
-async function searchPosts(query) {
-    if (!query) {
-        currentPage = 1;
-        await loadPosts(true);
-        return;
-    }
-
-    const token = localStorage.getItem('token');
-    const postsContainer = document.getElementById('postsContainer');
-    
-    postsContainer.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
-
-    try {
-        const response = await fetch(`/api/community/posts?search=${encodeURIComponent(query)}`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to search posts');
+            throw new Error('Cannot load profile');
         }
 
         const result = await response.json();
-        postsContainer.innerHTML = '';
-
-        if (result.data && result.data.length > 0) {
-            result.data.forEach(post => {
-                postsContainer.appendChild(createPostCard(post));
-            });
-        } else {
-            postsContainer.innerHTML = '<div class="alert alert-info">Không tìm thấy bài viết nào</div>';
+        if (!result.success) {
+            throw new Error(result.error || 'Error loading profile');
         }
 
+        const user = result.data;
+        const currentUserId = window.currentUser?.user_id;
+
+        let profileHTML = `
+            <div class="text-center mb-3">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 80px; height: 80px; font-weight: bold; font-size: 32px;">
+                    ${user.username?.charAt(0)?.toUpperCase() || 'U'}
+                </div>
+                ${user.is_verified ? '<span class="badge bg-success"> Xác minh</span>' : ''}
+                ${user.role === 'doctor' ? '<span class="badge bg-info ms-1">‍ Bác sĩ</span>' : user.role === 'patient' ? '<span class="badge bg-success ms-1"> Bệnh nhân</span>' : '<span class="badge bg-secondary ms-1"> Người dùng</span>'}
+            </div>
+            
+            <h5 class="text-center mb-1">${user.patient?.name || user.username}</h5>
+            <p class="text-center text-muted mb-3">@${user.username}</p>
+            
+            <div class="row text-center mb-3">
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded">
+                        <div class="fw-bold">${user.followers_count || 0}</div>
+                        <small class="text-muted">Followers</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 bg-light rounded">
+                        <div class="fw-bold">${user.following_count || 0}</div>
+                        <small class="text-muted">Following</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+        `;
+
+        if (currentUserId && parseInt(userId) !== currentUserId) {
+            const buttonText = user.is_following ? 'Following' : 'Follow';
+            const buttonClass = user.is_following ? 'btn-outline-primary' : 'btn-primary';
+            profileHTML += `
+                <button class="btn ${buttonClass}" onclick="toggleFollow(${userId}, this)">
+                    <i class="fas fa-user-plus me-1"></i>${buttonText}
+                </button>
+            `;
+
+            profileHTML += `
+                <button class="btn btn-info" onclick="openChat(${userId}, '${user.patient?.name || user.username}')">
+                    <i class="fas fa-paper-plane me-1"></i>Message
+                </button>
+            `;
+        }
+
+        profileHTML += `</div>`;
+
+        const modalContent = document.getElementById('userProfileContent');
+        if (modalContent) {
+            modalContent.innerHTML = profileHTML;
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('userProfileModal'));
+        modal.show();
+
     } catch (error) {
-        console.error('Error searching posts:', error);
-        showNotification('Không thể tìm kiếm', 'error');
+        console.error('Error loading profile:', error);
     }
 }
 
-// Load community stats
-async function loadCommunityStats() {
-    const token = localStorage.getItem('token');
-
+// eslint-disable-next-line no-unused-vars
+async function toggleFollow(userId, button) {
     try {
-        const response = await fetch('/api/community/stats', {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+        const token = localStorage.getItem('authToken');
+        const isFollowing = button.textContent.includes('Following');
+        
+        const endpoint = isFollowing ? `/api/community/unfollow/${userId}` : `/api/community/follow/${userId}`;
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
         if (!response.ok) {
-            throw new Error('Failed to load stats');
+            throw new Error('Cannot update follow status');
         }
 
-        const stats = await response.json();
-        
-        // Update stats display if elements exist
-        const totalPostsEl = document.getElementById('totalPosts');
-        const totalCommentsEl = document.getElementById('totalComments');
-        const onlineUsersEl = document.getElementById('onlineUsers');
-        
-        if (totalPostsEl) totalPostsEl.textContent = stats.total_posts || 0;
-        if (totalCommentsEl) totalCommentsEl.textContent = stats.total_comments || 0;
-        if (onlineUsersEl) onlineUsersEl.textContent = stats.online_users || 0;
+        button.classList.toggle('btn-primary');
+        button.classList.toggle('btn-outline-primary');
+        button.textContent = isFollowing ? 'Follow' : 'Following';
 
     } catch (error) {
-        console.error('Error loading stats:', error);
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
     }
 }
 
-// Setup infinite scroll
-function setupInfiniteScroll() {
-    window.addEventListener('scroll', () => {
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
-            if (!isLoading) {
-                currentPage++;
-                loadPosts(false);
-            }
+// eslint-disable-next-line no-unused-vars
+async function openChat(userId, userName) {
+    try {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('userProfileModal'));
+        if (modal) modal.hide();
+
+        localStorage.setItem('selectedChatUserId', userId);
+        localStorage.setItem('selectedChatUserName', userName);
+
+        if (window.location.pathname !== '/community.html') {
+            window.location.href = '/community.html#messages';
         }
-    });
-}
 
-// Share post
-function sharePost(postId) {
-    const url = `${window.location.origin}/community?post=${postId}`;
-    
-    if (navigator.share) {
-        navigator.share({
-            title: 'Chia sẻ bài viết',
-            url: url
-        }).catch(() => {
-            copyToClipboard(url);
-        });
-    } else {
-        copyToClipboard(url);
+        setTimeout(() => {
+            const messagesTab = document.getElementById('messages-tab');
+            if (messagesTab) {
+                messagesTab.click();
+            }
+            
+            setTimeout(() => {
+                const privateChatTab = document.getElementById('private-chat-tab');
+                if (privateChatTab) {
+                    privateChatTab.click();
+                }
+            }, 300);
+        }, 300);
+
+    } catch (error) {
+        console.error('Error:', error);
     }
 }
 
-function copyToClipboard(text) {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textarea);
-    showNotification('Đã sao chép link', 'success');
-}
-
-// Handle logout
-function handleLogout(e) {
+async function handleCreatePost(e) {
     e.preventDefault();
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = '/';
-}
+    const title = document.getElementById('postTitle')?.value?.trim();
+    const content = document.getElementById('postContent')?.value?.trim();
+    const token = localStorage.getItem('authToken');
 
-// Utility functions
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = now - date;
-    
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    
-    if (minutes < 1) return 'Vừa xong';
-    if (minutes < 60) return `${minutes} phút trước`;
-    if (hours < 24) return `${hours} giờ trước`;
-    if (days < 7) return `${days} ngày trước`;
-    
-    return date.toLocaleDateString('vi-VN');
-}
-
-function showNotification(message, type = 'info') {
-    // Create toast element
-    const toastHtml = `
-        <div class="toast align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'primary'} border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body">
-                    ${message}
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>
-    `;
-    
-    // Create container if not exists
-    let container = document.getElementById('toastContainer');
-    if (!container) {
-        container = document.createElement('div');
-        container.id = 'toastContainer';
-        container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-        document.body.appendChild(container);
+    if (!title || !content) {
+        alert('Please fill in title and content');
+        return;
     }
-    
-    // Add toast
-    container.insertAdjacentHTML('beforeend', toastHtml);
-    const toastElement = container.lastElementChild;
-    const toast = new bootstrap.Toast(toastElement);
-    toast.show();
-    
-    // Remove after hidden
-    toastElement.addEventListener('hidden.bs.toast', () => {
-        toastElement.remove();
-    });
-}
 
-// Make functions available globally for inline onclick handlers
-window.toggleLike = toggleLike;
-window.showComments = showComments;
-window.handleAddComment = handleAddComment;
-window.deleteComment = deleteComment;
-window.deletePost = deletePost;
-window.sendMessage = sendMessage;
-window.sharePost = sharePost;
+    const fd = new FormData();
+    fd.append('title', title);
+    fd.append('content', content);
+
+    try {
+        const response = await fetch('/api/community/posts', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: fd
+        });
+
+        if (!response.ok) throw new Error('Failed to create post');
+
+        alert('Post created successfully!');
+        e.target.reset();
+        currentPage = 1;
+        await loadPosts(true);
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}

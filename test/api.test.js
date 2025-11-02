@@ -225,5 +225,3 @@ describe('Healthcare App API Tests', () => {
     });
   });
 });
-
-

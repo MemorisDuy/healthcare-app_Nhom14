@@ -11,21 +11,21 @@ let isTyping = false;
 
 // Khởi tạo khi trang được tải
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🚀 Khởi tạo trang Chat...');
+    console.log(' Khởi tạo trang Chat...');
     
     // Kiểm tra authentication
     checkAuthentication();
     
+    // Setup event listeners TRƯỚC để thiết lập trạng thái ẩn/hiện ban đầu
+    setupEventListeners();
+    
     // Load dữ liệu ban đầu
     loadInitialData();
-    
-    // Setup event listeners
-    setupEventListeners();
     
     // Load chat history
     loadChatHistory();
     
-    console.log('✅ Chat page initialized successfully');
+    console.log(' Chat page initialized successfully');
 });
 
 /**
@@ -69,12 +69,12 @@ function checkAuthentication() {
  */
 async function loadInitialData() {
     try {
-        console.log('📊 Loading initial data...');
+        console.log(' Loading initial data...');
         
         // Kiểm tra xem có câu hỏi từ trang prediction không
         const aiQuestion = localStorage.getItem('aiQuestion');
         if (aiQuestion) {
-            console.log('📝 Tìm thấy câu hỏi từ trang prediction:', aiQuestion);
+            console.log(' Tìm thấy câu hỏi từ trang prediction:', aiQuestion);
             
             // Điền vào ô input
             const messageInput = document.getElementById('messageInput');
@@ -90,9 +90,9 @@ async function loadInitialData() {
         // Load chat stats
         await loadChatStats();
         
-        console.log('✅ Initial data loaded successfully');
+        console.log(' Initial data loaded successfully');
     } catch (error) {
-        console.error('❌ Error loading initial data:', error);
+        console.error(' Error loading initial data:', error);
         showAlert('Lỗi khi tải dữ liệu ban đầu', 'danger');
     }
 }
@@ -102,7 +102,7 @@ async function loadInitialData() {
  */
 async function loadChatStats() {
     try {
-        console.log('📈 Loading chat stats...');
+        console.log(' Loading chat stats...');
         
         // Tạm thời dùng mock data vì endpoint chưa có
         const mockStats = {
@@ -112,11 +112,11 @@ async function loadChatStats() {
         };
         
         updateChatStats(mockStats);
-        console.log('✅ Chat stats loaded (mock data)');
+        console.log(' Chat stats loaded (mock data)');
         
         // TODO: Implement /api/chat/stats endpoint hoặc dùng /api/chat/admin/statistics
     } catch (error) {
-        console.error('❌ Error loading chat stats:', error);
+        console.error(' Error loading chat stats:', error);
     }
 }
 
@@ -129,7 +129,7 @@ function updateChatStats(stats) {
         todayQuestionsElement.textContent = stats.todayQuestions || 0;
     }
     
-    console.log('✅ Chat stats updated');
+    console.log(' Chat stats updated');
 }
 
 /**
@@ -137,7 +137,7 @@ function updateChatStats(stats) {
  */
 async function loadChatHistory() {
     try {
-        console.log('💬 Loading chat history...');
+        console.log(' Loading chat history...');
         
         const response = await authenticatedFetch('/api/chat/history?limit=10');
         const data = await response.json();
@@ -145,13 +145,20 @@ async function loadChatHistory() {
         if (data.success) {
             chatHistory = data.data.chatLogs;
             displayChatHistory();
-            console.log(`✅ Loaded ${chatHistory.length} chat history items`);
+            console.log(` Loaded ${chatHistory.length} chat history items`);
         } else {
             throw new Error(data.error || 'Failed to load chat history');
         }
     } catch (error) {
-        console.error('❌ Error loading chat history:', error);
+        console.error(' Error loading chat history:', error);
         // Không hiển thị alert vì không quan trọng lắm
+    }
+    
+    // Đảm bảo phần chat history card vẫn ẩn sau khi load
+    const chatHistoryCard = document.getElementById('chatHistoryCard');
+    if (chatHistoryCard && !chatHistoryCard.classList.contains('hidden-chat-history')) {
+        chatHistoryCard.classList.add('hidden-chat-history');
+        console.log(' Chat history card re-hidden after loading');
     }
 }
 
@@ -212,14 +219,14 @@ function displayChatHistory() {
             ${historyHTML}
         </div>
     `;
-    console.log('✅ Chat history displayed');
+    console.log(' Chat history displayed');
 }
 
 /**
  * Test eye button with mock data
  */
 function testEyeButton() {
-    console.log('🧪 Testing eye button with mock data');
+    console.log(' Testing eye button with mock data');
     
     // Create mock chat data
     const mockChat = {
@@ -291,9 +298,9 @@ function testEyeButton() {
     try {
         const modal = new bootstrap.Modal(document.getElementById('testChatModal'));
         modal.show();
-        console.log('✅ Test modal shown successfully');
+        console.log(' Test modal shown successfully');
     } catch (error) {
-        console.error('❌ Error showing test modal:', error);
+        console.error(' Error showing test modal:', error);
         alert('Lỗi hiển thị modal: ' + error.message);
     }
 }
@@ -302,7 +309,7 @@ function testEyeButton() {
  * Setup event listeners
  */
 function setupEventListeners() {
-    console.log('🎧 Setting up event listeners...');
+    console.log(' Setting up event listeners...');
     
     // Chat form submission
     const chatForm = document.getElementById('chatForm');
@@ -326,8 +333,62 @@ function setupEventListeners() {
     if (sendBtn) {
         sendBtn.addEventListener('click', handleChatSubmit);
     }
+
+    // Chat History Toggle
+    const showChatHistoryBtn = document.getElementById('showChatHistoryBtn');
+    const closeChatHistoryBtn = document.getElementById('closeChatHistoryBtn');
+    const chatHistoryCard = document.getElementById('chatHistoryCard');
+
+    console.log('Chat History elements:', {
+        showBtn: showChatHistoryBtn,
+        closeBtn: closeChatHistoryBtn,
+        card: chatHistoryCard
+    });
+
+    if (showChatHistoryBtn) {
+        showChatHistoryBtn.addEventListener('click', function() {
+            console.log('Show chat history clicked');
+            if (chatHistoryCard) {
+                chatHistoryCard.classList.remove('hidden-chat-history');
+                chatHistoryCard.classList.add('visible');
+                chatHistoryCard.style.display = 'block'; // Override inline style
+                showChatHistoryBtn.style.display = 'none';
+                console.log('Chat history shown, classes:', chatHistoryCard.className);
+            }
+        });
+    }
+
+    if (closeChatHistoryBtn) {
+        closeChatHistoryBtn.addEventListener('click', function() {
+            console.log('Close chat history clicked');
+            if (chatHistoryCard) {
+                chatHistoryCard.classList.remove('visible');
+                chatHistoryCard.classList.add('hidden-chat-history');
+                chatHistoryCard.style.display = 'none'; // Override inline style
+                if (showChatHistoryBtn) {
+                    showChatHistoryBtn.style.display = 'block';
+                }
+                console.log('Chat history hidden, classes:', chatHistoryCard.className);
+            }
+        });
+    }
+
+    // Clear chat button
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    if (clearChatBtn) {
+        clearChatBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            clearChat();
+        });
+    }
+
+    // Initially hide chat history card
+    if (chatHistoryCard) {
+        chatHistoryCard.classList.add('hidden-chat-history');
+        console.log('Initial hidden class added, classes:', chatHistoryCard.className);
+    }
     
-    console.log('✅ Event listeners setup complete');
+    console.log(' Event listeners setup complete');
 }
 
 /**
@@ -337,7 +398,7 @@ async function handleChatSubmit(event) {
     event.preventDefault();
     
     if (isTyping) {
-        console.log('⚠️ Already processing a message, ignoring new submission');
+        console.log(' Already processing a message, ignoring new submission');
         return;
     }
     
@@ -346,11 +407,11 @@ async function handleChatSubmit(event) {
         const message = chatInput.value.trim();
         
         if (!message) {
-            console.log('⚠️ Empty message, ignoring');
+            console.log(' Empty message, ignoring');
             return;
         }
         
-        console.log('💬 Sending chat message:', message);
+        console.log(' Sending chat message:', message);
         
         // Clear input
         chatInput.value = '';
@@ -380,15 +441,15 @@ async function handleChatSubmit(event) {
             // Update chat history
             await loadChatHistory();
             
-            console.log('✅ Chat message sent successfully');
+            console.log(' Chat message sent successfully');
         } else {
             const errorMsg = data.error || data.message || 'Failed to get AI response';
-            console.error('❌ API Error:', errorMsg);
+            console.error(' API Error:', errorMsg);
             throw new Error(errorMsg);
         }
         
     } catch (error) {
-        console.error('❌ Error sending chat message:', error);
+        console.error(' Error sending chat message:', error);
         addMessageToChat('ai', 'Xin lỗi, tôi gặp lỗi khi xử lý câu hỏi của bạn. Vui lòng thử lại sau.');
         showAlert('Lỗi khi gửi tin nhắn', 'danger');
     } finally {
@@ -406,6 +467,12 @@ function addMessageToChat(sender, message) {
     const chatMessages = document.getElementById('chatMessages');
     if (!chatMessages) return;
     
+    // Remove welcome screen if it exists
+    const welcomeScreen = chatMessages.querySelector('.welcome-screen');
+    if (welcomeScreen) {
+        welcomeScreen.remove();
+    }
+    
     const messageId = 'msg-' + Date.now();
     const isUser = sender === 'user';
     const senderName = isUser ? 'Bạn' : 'Trợ lý AI';
@@ -419,7 +486,7 @@ function addMessageToChat(sender, message) {
             <div class="message-content">
                 <div class="message-header">
                     <strong>${senderName}</strong>
-                    <small>${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})}</small>
+                    <small>${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small>
                 </div>
                 <div class="message-text">
                     ${formatMessage(message)}
@@ -430,15 +497,24 @@ function addMessageToChat(sender, message) {
     
     chatMessages.insertAdjacentHTML('beforeend', messageHTML);
     
-    // Smooth scroll to bottom
+    // Tắt auto-scroll vì scroll ở body level
+    // Chỉ scroll window nếu đang ở gần bottom của trang
     setTimeout(() => {
-        chatMessages.scrollTo({
-            top: chatMessages.scrollHeight,
-            behavior: 'smooth'
-        });
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const isNearBottom = (documentHeight - scrollTop - windowHeight) < 200;
+        
+        if (isNearBottom) {
+            // Scroll window xuống bottom một chút để hiển thị tin nhắn mới
+            window.scrollBy({
+                top: 100,
+                behavior: 'smooth'
+            });
+        }
     }, 100);
     
-    console.log(`✅ Message added to chat: ${sender}`);
+    console.log(` Message added to chat: ${sender}`);
 }
 
 /**
@@ -503,12 +579,20 @@ function showTypingIndicator(show) {
         
         chatMessages.insertAdjacentHTML('beforeend', typingHTML);
         
-        // Smooth scroll to bottom
+        // Tắt auto-scroll trong container, scroll ở body level
+        // Chỉ scroll window nếu đang ở gần bottom
         setTimeout(() => {
-            chatMessages.scrollTo({
-                top: chatMessages.scrollHeight,
-                behavior: 'smooth'
-            });
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const isNearBottom = (documentHeight - scrollTop - windowHeight) < 200;
+            
+            if (isNearBottom) {
+                window.scrollBy({
+                    top: 50,
+                    behavior: 'smooth'
+                });
+            }
         }, 100);
     } else {
         // Xóa typing indicator
@@ -523,9 +607,9 @@ function showTypingIndicator(show) {
  * Hỏi câu hỏi từ quick questions
  */
 function askQuestion(question) {
-    console.log('❓ Asking quick question:', question);
+    console.log(' Asking quick question:', question);
     
-    const chatInput = document.getElementById('chatInput');
+    const chatInput = document.getElementById('messageInput');
     if (chatInput) {
         chatInput.value = question;
         chatInput.focus();
@@ -537,11 +621,31 @@ function askQuestion(question) {
 }
 
 /**
+ * Send quick question (wrapper function)
+ */
+function sendQuickQuestion(question) {
+    console.log(' Sending quick question:', question);
+    const chatInput = document.getElementById('messageInput');
+    if (chatInput) {
+        chatInput.value = question;
+        chatInput.focus();
+        
+        // Auto submit
+        setTimeout(() => {
+            const form = document.getElementById('chatForm');
+            if (form) {
+                form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+        }, 100);
+    }
+}
+
+/**
  * Clear chat
  */
 async function clearChat() {
     try {
-        console.log('🗑️ Clearing chat...');
+        console.log(' Clearing chat...');
         
         if (!confirm('Bạn có chắc chắn muốn xóa toàn bộ cuộc trò chuyện?')) {
             return;
@@ -549,19 +653,44 @@ async function clearChat() {
         
         const chatMessages = document.getElementById('chatMessages');
         if (chatMessages) {
-            // Keep only welcome message
-            const welcomeMessage = chatMessages.querySelector('.ai-message:first-child');
-            chatMessages.innerHTML = '';
-            if (welcomeMessage) {
-                chatMessages.appendChild(welcomeMessage);
-            }
+            // Restore welcome screen
+            const welcomeScreenHTML = `
+                <div class="welcome-screen">
+                    <div class="welcome-illustration">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h2 class="welcome-title">Xin chào! </h2>
+                    <p class="welcome-text">Tôi là trợ lý AI sức khỏe của bạn. Hãy đặt câu hỏi hoặc chọn một trong các gợi ý bên dưới.</p>
+                    <div class="quick-questions-modern">
+                        <p class="quick-questions-title">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Câu hỏi gợi ý</span>
+                        </p>
+                        <div class="quick-questions-grid">
+                            <button class="quick-question-btn" onclick="sendQuickQuestion('Làm thế nào để giảm đau đầu?')">
+                                <i class="fas fa-head-side-virus"></i>
+                                <span>Làm thế nào để giảm đau đầu?</span>
+                            </button>
+                            <button class="quick-question-btn" onclick="sendQuickQuestion('Triệu chứng cảm cúm là gì?')">
+                                <i class="fas fa-viruses"></i>
+                                <span>Triệu chứng cảm cúm là gì?</span>
+                            </button>
+                            <button class="quick-question-btn" onclick="sendQuickQuestion('Cách phòng ngừa bệnh tim mạch?')">
+                                <i class="fas fa-heartbeat"></i>
+                                <span>Cách phòng ngừa bệnh tim mạch?</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.innerHTML = welcomeScreenHTML;
         }
         
         showAlert('Đã xóa cuộc trò chuyện', 'success');
-        console.log('✅ Chat cleared');
+        console.log(' Chat cleared');
         
     } catch (error) {
-        console.error('❌ Error clearing chat:', error);
+        console.error(' Error clearing chat:', error);
         showAlert('Lỗi khi xóa chat', 'danger');
     }
 }
@@ -571,7 +700,7 @@ async function clearChat() {
  */
 async function exportChat() {
     try {
-        console.log('📤 Exporting chat...');
+        console.log(' Exporting chat...');
         
         const chatMessages = document.querySelectorAll('.message');
         if (chatMessages.length <= 1) { // Only welcome message
@@ -602,10 +731,10 @@ async function exportChat() {
         URL.revokeObjectURL(url);
         
         showAlert('Xuất chat thành công!', 'success');
-        console.log('✅ Chat exported');
+        console.log(' Chat exported');
         
     } catch (error) {
-        console.error('❌ Error exporting chat:', error);
+        console.error(' Error exporting chat:', error);
         showAlert('Lỗi khi xuất chat', 'danger');
     }
 }
@@ -615,7 +744,7 @@ async function exportChat() {
  */
 async function loadChatFromHistory(chatLogId) {
     try {
-        console.log('📜 Loading chat from history:', chatLogId);
+        console.log(' Loading chat from history:', chatLogId);
         
         const response = await authenticatedFetch(`/api/chat/history/${chatLogId}`);
         const data = await response.json();
@@ -634,13 +763,13 @@ async function loadChatFromHistory(chatLogId) {
             addMessageToChat('ai', chat.response);
             
             showAlert('Đã tải cuộc trò chuyện từ lịch sử', 'success');
-            console.log('✅ Chat loaded from history');
+            console.log(' Chat loaded from history');
         } else {
             throw new Error(data.error || 'Failed to load chat from history');
         }
         
     } catch (error) {
-        console.error('❌ Error loading chat from history:', error);
+        console.error(' Error loading chat from history:', error);
         showAlert('Lỗi khi tải chat từ lịch sử', 'danger');
     }
 }
@@ -650,7 +779,7 @@ async function loadChatFromHistory(chatLogId) {
  */
 async function continueChatFromHistory(chatLogId) {
     try {
-        console.log('🔄 Continuing chat from history:', chatLogId);
+        console.log(' Continuing chat from history:', chatLogId);
         
         const response = await authenticatedFetch(`/api/chat/history/${chatLogId}`);
         const data = await response.json();
@@ -678,13 +807,13 @@ async function continueChatFromHistory(chatLogId) {
             }
             
             showAlert('Đã tiếp tục cuộc trò chuyện từ lịch sử', 'success');
-            console.log('✅ Chat continued from history');
+            console.log(' Chat continued from history');
         } else {
             throw new Error(data.error || 'Failed to continue chat from history');
         }
         
     } catch (error) {
-        console.error('❌ Error continuing chat from history:', error);
+        console.error(' Error continuing chat from history:', error);
         showAlert('Lỗi khi tiếp tục chat từ lịch sử', 'danger');
     }
 }
@@ -694,7 +823,7 @@ async function continueChatFromHistory(chatLogId) {
  */
 async function viewChatHistory(chatLogId) {
     try {
-        console.log('👁️ Viewing chat history:', chatLogId);
+        console.log(' Viewing chat history:', chatLogId);
         
         // Show loading
         showAlert('Đang tải chi tiết chat...', 'info');
@@ -768,13 +897,13 @@ async function viewChatHistory(chatLogId) {
             modal.show();
             
             showAlert('Đã tải chi tiết chat', 'success');
-            console.log('✅ Chat history modal shown');
+            console.log(' Chat history modal shown');
         } else {
             throw new Error(data.error || 'Failed to load chat history details');
         }
         
     } catch (error) {
-        console.error('❌ Error viewing chat history:', error);
+        console.error(' Error viewing chat history:', error);
         showAlert('Lỗi khi xem chi tiết lịch sử chat: ' + error.message, 'danger');
     }
 }
@@ -783,20 +912,20 @@ async function viewChatHistory(chatLogId) {
  * Debug function to test eye button
  */
 function debugEyeButton() {
-    console.log('🔍 Debug: Testing eye button functionality');
+    console.log(' Debug: Testing eye button functionality');
     
     // Test if function exists
     if (typeof viewChatHistory === 'function') {
-        console.log('✅ viewChatHistory function exists');
+        console.log(' viewChatHistory function exists');
     } else {
-        console.error('❌ viewChatHistory function not found');
+        console.error(' viewChatHistory function not found');
     }
     
     // Test if Bootstrap is available
     if (typeof bootstrap !== 'undefined') {
-        console.log('✅ Bootstrap is available');
+        console.log(' Bootstrap is available');
     } else {
-        console.error('❌ Bootstrap not found');
+        console.error(' Bootstrap not found');
     }
     
     // Test modal creation
@@ -830,9 +959,9 @@ function debugEyeButton() {
             }, 2000);
         }
         
-        console.log('✅ Modal creation test passed');
+        console.log(' Modal creation test passed');
     } catch (error) {
-        console.error('❌ Modal creation test failed:', error);
+        console.error(' Modal creation test failed:', error);
     }
 }
 
@@ -881,6 +1010,7 @@ function showLoading(show) {
 
 // Export functions for global access
 window.askQuestion = askQuestion;
+window.sendQuickQuestion = sendQuickQuestion;
 window.clearChat = clearChat;
 window.exportChat = exportChat;
 window.loadChatFromHistory = loadChatFromHistory;
@@ -917,7 +1047,7 @@ async function authenticatedFetch(url, options = {}) {
     
     // Kiểm tra nếu token hết hạn (401 Unauthorized)
     if (response.status === 401) {
-        console.warn('⚠️ Token hết hạn, đăng xuất...');
+        console.warn(' Token hết hạn, đăng xuất...');
         localStorage.removeItem('authToken');
         localStorage.removeItem('userRole');
         showAlert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'warning');
@@ -935,7 +1065,7 @@ async function authenticatedFetch(url, options = {}) {
  * This function is called when chat page is loaded
  */
 function initializeChat() {
-    console.log('🤖 Initialize Chat from main.js');
+    console.log(' Initialize Chat from main.js');
     // Chat already initialized in DOMContentLoaded
     // This is just a placeholder to prevent errors
 }
@@ -986,11 +1116,11 @@ function updateChatStatus(status) {
             break;
     }
     
-    console.log(`📡 Chat status updated: ${status}`);
+    console.log(` Chat status updated: ${status}`);
 }
 
 // Export functions to window
 window.initializeChat = initializeChat;
 window.updateChatStatus = updateChatStatus;
 
-console.log('✅ Chat.js loaded successfully');
+console.log(' Chat.js loaded successfully');
