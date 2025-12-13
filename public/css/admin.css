@@ -1,0 +1,390 @@
+/* Admin Dashboard Styles */
+.admin-container {
+    padding-top: 80px;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+}
+
+/* Stats Cards */
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* User Avatar */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+/* Post Cards */
+.post-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: white;
+    transition: all 0.2s ease;
+}
+
+.post-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.post-header {
+    padding: 1rem 1rem 0.5rem 1rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.post-body {
+    padding: 1rem;
+}
+
+.post-footer {
+    padding: 0.5rem 1rem 1rem 1rem;
+    background-color: #fafafa;
+}
+
+.post-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.post-content {
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+.post-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+}
+
+.post-time {
+    font-size: 0.85em;
+    color: #999;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Status Badges */
+.badge {
+    font-size: 0.75em;
+    padding: 0.25em 0.5em;
+}
+
+/* Comments Section */
+.comments-section {
+    background-color: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    padding: 1rem;
+}
+
+.comment-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.comment-item:last-child {
+    border-bottom: none;
+}
+
+.comment-form {
+    margin-bottom: 1rem;
+}
+
+/* Chat Styles */
+.chat-container {
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.chat-input {
+    padding: 0.5rem;
+    background-color: white;
+    border-top: 1px solid #e0e0e0;
+}
+
+.chat-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+/* Message Styles */
+.message-item {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    background-color: white;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+}
+
+.message-sender {
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9em;
+}
+
+.message-content {
+    color: #666;
+    margin: 0.25rem 0;
+}
+
+.message-time {
+    font-size: 0.8em;
+    color: #999;
+}
+
+/* Online Users */
+.online-user {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.2s ease;
+}
+
+.online-user:hover {
+    background-color: #f0f0f0;
+}
+
+.online-indicator {
+    width: 8px;
+    height: 8px;
+    background-color: #28a745;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+/* Admin Specific Styles */
+.admin-card {
+    border-left: 4px solid #007bff;
+}
+
+.admin-card.warning {
+    border-left-color: #ffc107;
+}
+
+.admin-card.danger {
+    border-left-color: #dc3545;
+}
+
+.admin-card.success {
+    border-left-color: #28a745;
+}
+
+/* Loading States */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .admin-container {
+        padding-top: 70px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .post-header,
+    .post-body,
+    .post-footer {
+        padding: 0.75rem;
+    }
+    
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+        font-size: 1em;
+    }
+    
+    .chat-container {
+        height: 250px;
+    }
+}
+
+@media (max-width: 576px) {
+    .admin-container {
+        padding-top: 60px;
+    }
+    
+    .card-body {
+        padding: 0.75rem;
+    }
+    
+    .post-header,
+    .post-body,
+    .post-footer {
+        padding: 0.5rem;
+    }
+    
+    .user-avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9em;
+    }
+    
+    .chat-container {
+        height: 200px;
+    }
+    
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    .admin-container {
+        background-color: #1a1a1a;
+    }
+    
+    .card {
+        background-color: #2d2d2d;
+        border-color: #404040;
+        color: #e0e0e0;
+    }
+    
+    .post-card {
+        background-color: #2d2d2d;
+        border-color: #404040;
+    }
+    
+    .post-header {
+        border-bottom-color: #404040;
+    }
+    
+    .post-footer {
+        background-color: #1a1a1a;
+    }
+    
+    .comments-section {
+        background-color: #1a1a1a;
+        border-top-color: #404040;
+    }
+    
+    .chat-messages {
+        background-color: #1a1a1a;
+    }
+    
+    .chat-header {
+        background-color: #1a1a1a;
+        border-bottom-color: #404040;
+    }
+    
+    .message-item {
+        background-color: #2d2d2d;
+    }
+    
+    .online-user:hover {
+        background-color: #404040;
+    }
+}
+
+/* Animation Classes */
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* Custom Scrollbar */
+.chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Print Styles */
+@media print {
+    .admin-container {
+        padding-top: 0;
+    }
+    
+    .navbar,
+    .btn,
+    .dropdown,
+    .modal {
+        display: none !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}

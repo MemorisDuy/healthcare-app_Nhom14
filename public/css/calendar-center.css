@@ -1,0 +1,23 @@
+/* ===========================================
+   CALENDAR CENTER - Căn giữa giao diện
+   =========================================== */
+
+.calendar-container {
+  padding-top: 80px;
+}
+
+/* Căn giữa container trên desktop */
+@media (min-width: 992px) {
+  .calendar-container main {
+    margin: 0 auto;
+  }
+}
+
+/* Đảm bảo scroll hoạt động */
+.calendar-container,
+.calendar-container .row,
+.calendar-container main {
+  overflow: visible !important;
+  height: auto !important;
+}
+

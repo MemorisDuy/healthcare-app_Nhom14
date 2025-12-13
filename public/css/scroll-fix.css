@@ -1,0 +1,216 @@
+/* ===========================================
+   SCROLL FIX - Đảm bảo scroll hoạt động
+   =========================================== */
+
+/* Force enable scroll on html and body */
+html {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+  position: relative !important;
+}
+
+body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  max-height: none !important;
+  position: relative !important;
+  min-height: 100vh;
+}
+
+/* Đảm bảo main content có thể scroll */
+main.main-content {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: auto !important;
+}
+
+.container-fluid {
+  overflow: visible !important;
+}
+
+/* Chat page specific fixes - Override với high specificity */
+.chat-container,
+.chat-container.card,
+.chat-container.shadow,
+.chat-container.card.shadow,
+.card.chat-container,
+.shadow.chat-container,
+.card.shadow.chat-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: calc(100vh - 120px) !important;
+  max-height: none !important;
+  position: relative !important;
+}
+
+.chat-messages {
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  max-height: none !important;
+  min-height: 300px;
+  height: auto !important;
+  position: relative !important;
+  /* Tắt scrollbar vì scroll ở body level */
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+.chat-messages::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Đảm bảo chat container card không chặn scroll - Override tất cả */
+.chat-container.card,
+.chat-container.card.shadow,
+.card.chat-container,
+.shadow.chat-container {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: calc(100vh - 120px) !important;
+}
+
+/* Override .card overflow: hidden cho chat-container */
+.chat-container {
+  overflow: visible !important;
+}
+
+/* Đảm bảo tất cả children của chat-container cũng không bị chặn */
+.chat-container * {
+  /* Không override mọi thứ, chỉ đảm bảo không có overflow hidden không cần thiết */
+}
+
+.chat-container .chat-messages {
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+}
+
+/* Đảm bảo main content trên chat page */
+main.main-content {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: auto !important;
+}
+
+/* Fix cho container-fluid trên chat page */
+body main .container-fluid {
+  overflow: visible !important;
+}
+
+/* Community page fixes */
+.community-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+
+#postsFeed {
+  overflow: visible !important;
+}
+
+/* Drugs page fixes */
+.drugs-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+
+/* Calendar page fixes */
+.calendar-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+  padding-top: 80px;
+}
+
+/* Appointment list container */
+#appointmentsList,
+.appointments-list {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Card body should not block scroll */
+.card-body {
+  overflow: visible !important;
+}
+
+/* Row and column containers */
+.row,
+.col-12,
+.col-lg-8,
+.col-lg-9,
+main.col-12,
+.mx-auto {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Specific fix for chat page columns */
+.col-lg-8.mx-auto {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Dashboard container fixes */
+.dashboard-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+
+/* Predict page fixes */
+.predict-container {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+  padding-top: 90px;
+  position: relative;
+}
+
+.predict-container .container {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+.predict-container .row {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+.predict-container .card {
+  overflow: visible !important;
+}
+
+.predict-container .card-body {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+#predictionResults,
+#predictionHistory,
+#resultsSection,
+#historySection {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* Ensure no fixed height containers block scroll */
+* {
+  /* Reset any problematic overflow */
+}
+
+/* Override any position: fixed that might block scroll */
+@media (max-width: 768px) {
+  html, body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+

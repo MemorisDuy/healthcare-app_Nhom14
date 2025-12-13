@@ -1,0 +1,858 @@
+/* ===================================
+   NAVBAR MODERN - CLEAN & RESPONSIVE
+   Phù hợp cho cả mobile và desktop
+   =================================== */
+
+/* === RESET & BASE === */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Body padding for fixed navbar */
+body {
+  padding-top: 70px !important;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-top: 60px !important;
+  }
+}
+
+/* === DESKTOP STYLES (Default) === */
+
+/* Navbar container - Support both modern and Bootstrap */
+.modern-navbar,
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px !important;
+  min-height: 70px !important;
+  max-height: 70px !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  overflow: visible !important;
+}
+
+.navbar-container,
+.container-fluid {
+  width: 100%;
+  max-width: 100%;
+  height: 70px !important;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Brand section */
+.navbar-brand-section,
+.navbar-brand {
+  flex-shrink: 0;
+  flex-grow: 0;
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+}
+
+.navbar-brand-modern,
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ffffff !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+  white-space: nowrap;
+}
+
+.navbar-brand-modern:hover,
+.navbar-brand:hover {
+  opacity: 0.9;
+}
+
+.navbar-brand-modern i {
+  font-size: 1.5rem;
+}
+
+.brand-text {
+  white-space: nowrap;
+}
+
+/* Menu section */
+.navbar-menu-section,
+.navbar-collapse {
+  flex: 1;
+  display: flex;
+  justify-content: center !important;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+}
+
+.navbar-menu-section::-webkit-scrollbar,
+.navbar-collapse::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.navbar-menu,
+.navbar-nav.me-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center !important;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 auto !important;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+
+.menu-item,
+.nav-item {
+  flex-shrink: 0;
+  flex-grow: 0;
+  width: 140px !important;
+  min-width: 140px !important;
+  max-width: 140px !important;
+}
+
+.menu-link,
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  width: 100% !important;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.menu-link i,
+.nav-link i {
+  font-size: 1rem;
+  flex-shrink: 0;
+  color: #ffffff !important;
+}
+
+.menu-link span,
+.nav-link span {
+  color: #ffffff !important;
+}
+
+.menu-link:hover,
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+.menu-link:hover i,
+.menu-link:hover span,
+.nav-link:hover i,
+.nav-link:hover span {
+  color: #ffffff !important;
+}
+
+.menu-link.active,
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff !important;
+  font-weight: 600;
+  transform: none !important;
+}
+
+.menu-link.active i,
+.menu-link.active span,
+.nav-link.active i,
+.nav-link.active span {
+  color: #ffffff !important;
+}
+
+/* Bootstrap navbar toggler */
+.navbar-toggler {
+  border: none;
+  padding: 0.25rem 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0.375rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+}
+
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* User section */
+.navbar-user-section,
+.navbar-nav:not(.me-auto) {
+  flex-shrink: 0;
+  flex-grow: 0;
+  position: relative;
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+}
+
+.user-profile,
+.nav-item.dropdown {
+  cursor: pointer;
+  position: relative;
+  width: 100%;
+}
+
+.user-info,
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2rem;
+  transition: background 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.user-info:hover,
+.dropdown-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.user-icon {
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+.user-name {
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.user-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.user-badge.bg-danger {
+  background: #dc3545 !important;
+  color: #ffffff;
+}
+
+.user-badge.bg-primary {
+  background: #0d6efd !important;
+  color: #ffffff;
+}
+
+.user-badge.bg-success {
+  background: #198754 !important;
+  color: #ffffff;
+}
+
+/* User dropdown menu */
+.user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 200px;
+  background: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1040;
+}
+
+.user-profile.active .user-dropdown-menu,
+.user-dropdown-menu.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.user-dropdown-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #333;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.user-dropdown-menu .dropdown-item i {
+  width: 20px;
+  text-align: center;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.user-dropdown-menu .dropdown-item span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #333 !important;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.user-dropdown-menu .dropdown-divider {
+  height: 1px;
+  background: #e9ecef;
+  margin: 0.5rem 0;
+}
+
+/* Body padding for fixed navbar */
+body {
+  padding-top: 70px;
+}
+
+/* === TABLET STYLES === */
+@media (max-width: 1199.98px) {
+  .navbar-container {
+    gap: 0.5rem;
+  }
+  
+  .menu-link,
+  .nav-link {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  
+  .menu-link i,
+  .nav-link i {
+    font-size: 0.95rem;
+  }
+  
+  .menu-item,
+  .nav-item {
+    width: 130px !important;
+    min-width: 130px !important;
+    max-width: 130px !important;
+  }
+  
+  .brand-text {
+    display: none;
+  }
+}
+
+/* === MOBILE STYLES === */
+@media (max-width: 991.98px) {
+  .modern-navbar,
+  .navbar {
+    height: auto !important;
+    min-height: 60px !important;
+    max-height: none !important;
+  }
+  
+  .navbar-container,
+  .container-fluid {
+    height: auto !important;
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    gap: 0;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  
+  /* Brand - always visible */
+  .navbar-brand-section,
+  .navbar-brand {
+    display: flex !important;
+    justify-content: flex-start;
+    align-items: center;
+    width: calc(100% - 50px) !important;
+    min-width: calc(100% - 50px) !important;
+    max-width: calc(100% - 50px) !important;
+    position: relative;
+    order: 1 !important;
+  }
+  
+  .navbar-brand-modern,
+  .navbar-brand {
+    font-size: 1.1rem;
+    width: auto !important;
+  }
+  
+  .navbar-brand-modern i {
+    font-size: 1.3rem;
+  }
+  
+  /* Menu section - COMPLETELY HIDDEN by default on mobile */
+  .navbar-menu-section {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    order: 3 !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    z-index: 1020 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: max-height 0.4s ease, opacity 0.3s ease, visibility 0.3s ease !important;
+    padding: 0 !important;
+  }
+  
+  /* When menu is active - REMOVE ALL GAPS */
+  .navbar-menu-section.active {
+    order: 3 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    top: 100% !important;
+  }
+  
+  /* Ensure first menu item is at the very top with NO gap */
+  .navbar-menu-section.active .navbar-menu {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  
+  .navbar-menu-section.active .navbar-menu > .menu-item:first-child,
+  .navbar-menu-section.active .navbar-menu > .nav-item:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  
+  .navbar-menu-section.active .navbar-menu > .menu-item:first-child .menu-link,
+  .navbar-menu-section.active .navbar-menu > .nav-item:first-child .nav-link {
+    margin-top: 0 !important;
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+  
+  /* Menu - hidden inside hidden menu section by default */
+  .navbar-menu,
+  .navbar-nav.me-auto {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    padding: 0;
+  }
+  
+  /* User section - hidden by default, shown when menu is active */
+  .navbar-user-section,
+  .navbar-nav:not(.me-auto) {
+    position: absolute !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    order: 10 !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    padding: 0 !important;
+    border-top: none;
+    margin-top: 0 !important;
+    z-index: 1019 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: max-height 0.4s ease, opacity 0.3s ease, visibility 0.3s ease !important;
+  }
+  
+  /* Show user section when menu is active - positioned AFTER menu at bottom */
+  .navbar-menu-section.active ~ .navbar-user-section {
+    position: relative !important;
+    top: auto !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+    margin-top: 0.1rem !important;
+    margin-bottom: 0 !important;
+  }
+  
+  /* Reduce spacing in user info */
+  .navbar-menu-section.active ~ .navbar-user-section .user-info {
+    padding: 0.2rem 1rem !important;
+    margin: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+  }
+  
+  /* Remove any extra spacing between menu section and user section */
+  .navbar-menu-section.active + .navbar-user-section {
+    margin-top: 0.1rem !important;
+    padding-top: 0.15rem !important;
+  }
+  
+  /* Ensure menu section doesn't have bottom padding that creates gap */
+  .navbar-menu-section.active .navbar-menu {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  
+  /* Ensure last menu item has no bottom margin */
+  .navbar-menu-section.active .navbar-menu > .menu-item:last-child .menu-link,
+  .navbar-menu-section.active .navbar-menu > .nav-item:last-child .nav-link {
+    margin-bottom: 0 !important;
+  }
+  
+  /* Reduce padding around navbar container when menu is open */
+  .navbar-container {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  
+  /* Make sure menu starts right after navbar brand (no gap) */
+  .navbar-brand-section {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  
+  /* Remove gap between navbar and menu section */
+  .modern-navbar,
+  .navbar {
+    margin-bottom: 0 !important;
+  }
+  
+  .user-profile,
+  .nav-item.dropdown {
+    width: 100%;
+  }
+  
+  .user-info,
+  .dropdown-toggle {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+  }
+  
+  .user-name {
+    font-size: 0.9rem;
+  }
+  
+  .user-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+  }
+  
+  .user-dropdown-menu,
+  .dropdown-menu {
+    position: static;
+    width: 100%;
+    margin-top: 0.5rem;
+    transform: none;
+    background: rgba(255, 255, 255, 0.95);
+  }
+  
+  .user-dropdown-menu.show,
+  .dropdown-menu.show {
+    transform: none;
+  }
+  
+  body {
+    padding-top: 60px !important;
+  }
+  
+  /* Adjust padding when menu is open */
+  .navbar-menu-section.active ~ .navbar-user-section {
+    padding-top: 0 !important;
+    padding-bottom: 0.75rem !important;
+  }
+}
+
+/* === SMALL MOBILE === */
+@media (max-width: 575.98px) {
+  .modern-navbar,
+  .navbar {
+    min-height: 56px !important;
+  }
+  
+  .navbar-container,
+  .container-fluid {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+  
+  .navbar-brand-modern,
+  .navbar-brand {
+    font-size: 1rem;
+  }
+  
+  .navbar-brand-modern i,
+  .navbar-brand i {
+    font-size: 1.2rem;
+  }
+  
+  .menu-item,
+  .nav-item {
+    min-width: 65px !important;
+    max-width: none !important;
+  }
+  
+  .menu-link,
+  .nav-link {
+    padding: 0.55rem 0.4rem !important;
+    font-size: 0.7rem;
+    min-height: 55px;
+    gap: 0.3rem !important;
+  }
+  
+  .menu-link span,
+  .nav-link span {
+    font-size: 0.65rem !important;
+    max-width: 60px;
+  }
+  
+  .menu-link i,
+  .nav-link i {
+    font-size: 1.15rem !important;
+  }
+  
+  .user-icon {
+    font-size: 1.2rem;
+  }
+  
+  .user-name {
+    font-size: 0.85rem;
+  }
+  
+  .user-badge {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.35rem;
+  }
+  
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+  
+  body {
+    padding-top: 200px !important;
+  }
+}
+
+/* === MOBILE TOGGLE BUTTON === */
+.mobile-toggle {
+  display: none !important;
+  flex-direction: column !important;
+  justify-content: space-around !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  z-index: 1040 !important;
+  position: absolute !important;
+  right: 1rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+.mobile-toggle span {
+  width: 100% !important;
+  height: 3px !important;
+  background: #ffffff !important;
+  border-radius: 3px !important;
+  transition: all 0.3s ease !important;
+  display: block !important;
+}
+
+.mobile-toggle.active span:nth-child(1) {
+  transform: rotate(45deg) translate(9px, 9px) !important;
+}
+
+.mobile-toggle.active span:nth-child(2) {
+  opacity: 0 !important;
+}
+
+.mobile-toggle.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(8px, -8px) !important;
+}
+
+/* Mobile toggle functionality - override default mobile styles when active */
+@media (max-width: 991.98px) {
+  .mobile-toggle {
+    display: flex !important;
+    order: 2 !important;
+    position: absolute !important;
+    right: 1rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 1040 !important;
+  }
+  
+  /* Navbar container becomes column when menu is open */
+  .navbar-container {
+    flex-wrap: wrap !important;
+  }
+  
+  /* Show menu section when active - MENU ITEMS APPEAR IMMEDIATELY AFTER NAVBAR - ZERO GAP */
+  .navbar-menu-section.active {
+    max-height: 600px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    padding: 0 0.75rem 0 0.75rem !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    top: 100% !important;
+    order: 3 !important;
+  }
+  
+  /* Show user section when menu is active - move to BOTTOM after ALL menu items */
+  .navbar-menu-section.active ~ .navbar-user-section {
+    max-height: 120px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+    padding: 0.15rem 0.75rem !important;
+    margin-top: 0.05rem !important;
+    order: 10 !important;
+    position: relative !important;
+    top: auto !important;
+  }
+  
+  /* Ensure menu items display properly when active */
+  .navbar-menu-section.active .navbar-menu,
+  .navbar-menu-section.active .navbar-nav.me-auto {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.25rem !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-top: 0 !important;
+  }
+  
+  .navbar-menu-section.active .menu-item,
+  .navbar-menu-section.active .nav-item {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    display: block !important;
+  }
+  
+  .navbar-menu-section.active .menu-link,
+  .navbar-menu-section.active .nav-link {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding: 0.5rem 1rem !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    text-align: left !important;
+    gap: 0.75rem !important;
+    font-size: 0.9rem !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 0.5rem !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-decoration: none !important;
+    margin: 0 !important;
+    margin-bottom: 0.2rem !important;
+  }
+  
+  .navbar-menu-section.active .menu-link:hover,
+  .navbar-menu-section.active .nav-link:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+  }
+  
+  .navbar-menu-section.active .menu-link.active,
+  .navbar-menu-section.active .nav-link.active {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+  
+  .navbar-menu-section.active .menu-link i,
+  .navbar-menu-section.active .nav-link i {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    font-size: 1.2rem !important;
+    display: inline-block !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+  }
+  
+  .navbar-menu-section.active .menu-link span,
+  .navbar-menu-section.active .nav-link span {
+    display: inline-block !important;
+    font-size: 0.9rem !important;
+    max-width: none !important;
+    white-space: normal !important;
+    flex: 1 !important;
+  }
+}
+
+/* === UTILITIES === */
+
+/* Smooth scrolling for horizontal menu */
+.navbar-menu-section {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep functionality */
+.navbar-menu-section {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Ensure all text is readable */
+.modern-navbar,
+.modern-navbar * {
+  color: #ffffff;
+}
+
+/* Transition for smooth interactions */
+.menu-link,
+.user-info,
+.dropdown-item {
+  transition: all 0.3s ease;
+}
+
+/* Focus states for accessibility */
+.menu-link:focus,
+.user-info:focus,
+.dropdown-item:focus {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}

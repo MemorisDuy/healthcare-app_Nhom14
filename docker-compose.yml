@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: healthcare-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 240704
+      MYSQL_DATABASE: healthcare_db
+      MYSQL_USER: healthcare_user
+      MYSQL_PASSWORD: healthcare_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/healthcare-app.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - healthcare-network
+
+  # Healthcare App
+  app:
+    build: .
+    container_name: healthcare-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=mysql
+      - DB_USER=healthcare_user
+      - DB_PASS=healthcare_pass
+      - DB_NAME=healthcare_db
+      - JWT_SECRET=healthcare_app_super_secret_key_2024
+      - EMAIL_USER=nguyenngocduy0358591058@gmail.com
+      - EMAIL_PASS=gzci bnym hoji ixkb
+      - GEMINI_API_KEY=AIzaSyCe-hID7G0JiK4zgpzFRFuDU1LWUP8Ai0g
+      - GOOGLE_CLIENT_ID=714224722257-i9u78ufvka1cbnlb06qfncbpoqmeiriq.apps.googleusercontent.com
+      - GOOGLE_CLIENT_SECRET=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
+      - OPENFDA_API_KEY=CNqQzLh62aiKqcSSDYybaxFXw8PyCCieHshKX8GT
+    depends_on:
+      - mysql
+    volumes:
+      - ./logs:/app/logs
+      - ./exports:/app/exports
+    networks:
+      - healthcare-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: healthcare-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - app
+    networks:
+      - healthcare-network
+
+volumes:
+  mysql_data:
+
+networks:
+  healthcare-network:
+    driver: bridge
+
+
+

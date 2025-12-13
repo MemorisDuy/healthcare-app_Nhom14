@@ -1,0 +1,510 @@
+/* ===================================
+   NAVBAR - CLEAN & UNIFORM
+   Menu đồng đều 100% - Không lỗi
+   =================================== */
+
+/* Body padding for fixed navbar */
+body {
+  padding-top: 70px !important;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-top: 60px !important;
+  }
+}
+
+/* Hide old Bootstrap navbar */
+.navbar:not(.modern-navbar),
+.navbar.navbar-expand-lg:not(.modern-navbar) {
+  display: none !important;
+}
+
+/* ===================================
+   NAVBAR CONTAINER
+   =================================== */
+.modern-navbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 70px !important;
+  min-height: 70px !important;
+  max-height: 70px !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+  z-index: 1030 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.navbar-container {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 1.5rem !important;
+  position: relative !important;
+}
+
+/* ===================================
+   BRAND SECTION (Left)
+   =================================== */
+.navbar-brand-section {
+  position: absolute !important;
+  left: 1.5rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.navbar-brand-modern {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 1.2rem !important;
+  font-weight: 700 !important;
+  padding: 0.5rem 1rem !important;
+  border-radius: 8px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.navbar-brand-modern:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.navbar-brand-modern i {
+  font-size: 1.3rem !important;
+  color: #ffffff !important;
+}
+
+/* Community page - hide brand */
+.community-page .navbar-brand-section {
+  display: none !important;
+}
+
+/* ===================================
+   MENU SECTION (Center) - CĂN GIỮA
+   =================================== */
+.navbar-menu-section {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 9 !important;
+}
+
+.navbar-menu {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ===================================
+   MENU ITEMS - ĐỒNG ĐỀU 100%
+   =================================== */
+.menu-item {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  flex: 0 0 150px !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+.menu-link {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  flex: 0 0 150px !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+  padding: 0 0.75rem !important;
+  margin: 0 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  border-radius: 10px !important;
+  transition: background-color 0.3s ease !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  line-height: 1.5 !important;
+}
+
+/* FORCE: Tất cả states phải có cùng kích thước - KHÔNG CÓ NGOẠI LỆ */
+.menu-link,
+.menu-link:link,
+.menu-link:visited,
+.menu-link:hover,
+.menu-link:active,
+.menu-link:focus,
+.menu-link.active,
+.menu-item:hover .menu-link,
+.menu-item.active .menu-link {
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  flex: 0 0 150px !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+.menu-link:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+.menu-link.active {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.menu-link i {
+  font-size: 1.1rem !important;
+  width: 20px !important;
+  height: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.menu-link span {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 0.9rem !important;
+}
+
+/* ===================================
+   USER SECTION (Right)
+   =================================== */
+.navbar-user-section {
+  position: absolute !important;
+  right: 1.5rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.user-profile {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  padding: 0.5rem 1rem !important;
+  border-radius: 8px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.user-profile:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.user-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+.user-icon {
+  font-size: 1.5rem !important;
+  color: #ffffff !important;
+}
+
+.user-name {
+  color: #ffffff !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+.user-badge {
+  font-size: 0.6rem !important;
+  font-weight: 600 !important;
+  padding: 0.2rem 0.5rem !important;
+  border-radius: 12px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.user-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 0.5rem) !important;
+  right: 0 !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+  min-width: 200px !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(-10px) !important;
+  transition: all 0.3s ease !important;
+  z-index: 1050 !important;
+  padding: 0.5rem 0 !important;
+}
+
+.user-profile.active .user-dropdown-menu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+}
+
+.dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  padding: 0.75rem 1.25rem !important;
+  color: #333333 !important;
+  text-decoration: none !important;
+  font-size: 0.9rem !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.dropdown-item:hover {
+  background: rgba(102, 126, 234, 0.1) !important;
+  color: #667eea !important;
+}
+
+.dropdown-item i {
+  width: 18px !important;
+  color: #667eea !important;
+}
+
+.dropdown-divider {
+  height: 1px !important;
+  background: #e5e7eb !important;
+  margin: 0.5rem 0 !important;
+}
+
+.logout-item {
+  color: #dc2626 !important;
+}
+
+.logout-item:hover {
+  background: rgba(220, 38, 38, 0.1) !important;
+  color: #dc2626 !important;
+}
+
+.logout-item i {
+  color: #dc2626 !important;
+}
+
+/* ===================================
+   MOBILE TOGGLE
+   =================================== */
+.mobile-toggle {
+  display: none !important;
+  flex-direction: column !important;
+  justify-content: space-around !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  z-index: 1040 !important;
+  position: absolute !important;
+  right: 1.5rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+.mobile-toggle span {
+  width: 100% !important;
+  height: 3px !important;
+  background: #ffffff !important;
+  border-radius: 3px !important;
+  transition: all 0.3s ease !important;
+}
+
+.mobile-toggle.active span:nth-child(1) {
+  transform: rotate(45deg) translate(9px, 9px) !important;
+}
+
+.mobile-toggle.active span:nth-child(2) {
+  opacity: 0 !important;
+}
+
+.mobile-toggle.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(8px, -8px) !important;
+}
+
+/* ===================================
+   RESPONSIVE - TABLET (768px - 991px)
+   =================================== */
+@media (max-width: 991px) and (min-width: 769px) {
+  .modern-navbar {
+    height: 65px !important;
+    min-height: 65px !important;
+    max-height: 65px !important;
+  }
+
+  body {
+    padding-top: 65px !important;
+  }
+
+  .menu-item,
+  .menu-link {
+    width: 135px !important;
+    min-width: 135px !important;
+    max-width: 135px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    flex: 0 0 135px !important;
+  }
+
+  .menu-link {
+    font-size: 0.85rem !important;
+    padding: 0 0.65rem !important;
+  }
+}
+
+/* ===================================
+   RESPONSIVE - MOBILE (< 768px)
+   =================================== */
+@media (max-width: 768px) {
+  .modern-navbar {
+    height: auto !important;
+    min-height: 60px !important;
+    padding: 0.5rem 0 !important;
+  }
+
+  body {
+    padding-top: 60px !important;
+  }
+
+  .navbar-container {
+    flex-wrap: wrap !important;
+    padding: 0 0.75rem !important;
+    min-height: 60px !important;
+  }
+
+  .navbar-brand-section {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: calc(100% - 50px) !important;
+    height: 50px !important;
+  }
+
+  .mobile-toggle {
+    display: flex !important;
+  }
+
+  .navbar-menu-section {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    order: 3 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    transition: max-height 0.4s ease !important;
+    margin-top: 0.5rem !important;
+  }
+
+  .navbar-menu-section.active {
+    max-height: 450px !important;
+    padding: 0.75rem 0 !important;
+  }
+
+  .navbar-menu {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+  }
+
+  .menu-item {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 52px !important;
+    flex: 1 1 auto !important;
+  }
+
+  .menu-link {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 52px !important;
+    justify-content: flex-start !important;
+    padding: 0 1.25rem !important;
+    font-size: 0.95rem !important;
+  }
+
+  .navbar-user-section {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    order: 4 !important;
+    margin-top: 0.5rem !important;
+    padding-top: 0.75rem !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+    display: none !important;
+  }
+
+  .navbar-menu-section.active ~ .navbar-user-section {
+    display: flex !important;
+  }
+
+  .user-dropdown-menu {
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    margin-top: 0.75rem !important;
+    display: none !important;
+    width: 100% !important;
+  }
+
+  .user-profile.active .user-dropdown-menu {
+    display: block !important;
+  }
+}
+

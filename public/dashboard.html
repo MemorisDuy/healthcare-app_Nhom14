@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trang chủ - Hệ thống Quản lý Y tế Thông minh">
+  <title>Trang chủ - Healthcare App</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- AOS Animation -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/navbar-modern.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/dropdown-fix.css">
+  <link rel="stylesheet" href="css/dashboard-main.css">
+  <link rel="stylesheet" href="css/dashboard-responsive.css">
+  <link rel="stylesheet" href="css/chatbox-widget.css">
+</head>
+<body>
+  <!-- Modern Navigation Bar -->
+  <nav class="modern-navbar navbar-expand-lg">
+    <div class="navbar-container">
+      <!-- Left: Brand Logo -->
+      <div class="navbar-brand-section">
+        <a href="dashboard.html" class="navbar-brand-modern">
+          <i class="fas fa-hospital-alt"></i>
+          <span class="brand-text">Healthcare App</span>
+        </a>
+      </div>
+
+      <!-- Center: Main Navigation -->
+      <div class="navbar-menu-section">
+        <ul class="navbar-menu">
+          <li class="menu-item">
+            <a href="dashboard.html" class="menu-link active" data-page="dashboard">
+              <i class="fas fa-home"></i>
+              <span>Trang chủ</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="predict.html" class="menu-link" data-page="predict">
+              <i class="fas fa-brain"></i>
+              <span>Dự đoán bệnh</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="calendar.html" class="menu-link" data-page="calendar">
+              <i class="fas fa-calendar-check"></i>
+              <span>Lịch hẹn</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="drugs.html" class="menu-link" data-page="drugs">
+              <i class="fas fa-pills"></i>
+              <span>Tra cứu thuốc</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="chat.html" class="menu-link" data-page="chat">
+              <i class="fas fa-robot"></i>
+              <span>Chatbot</span>
+            </a>
+          </li>
+          <li class="menu-item">
+            <a href="community.html" class="menu-link" data-page="community">
+              <i class="fas fa-users"></i>
+              <span>Cộng Đồng</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right: User Section -->
+      <div class="navbar-user-section">
+        <div class="user-profile" id="userProfileDropdown">
+          <div class="user-info">
+            <i class="fas fa-user-circle user-icon"></i>
+            <span class="user-name" id="userDisplayName">User</span>
+            <span class="user-badge" id="userRoleBadge"></span>
+          </div>
+          <div class="user-dropdown-menu" id="userDropdownMenu">
+            <a href="#" class="dropdown-item" id="profileLink">
+              <i class="fas fa-user"></i>
+              <span>Hồ sơ cá nhân</span>
+            </a>
+            <a href="#" class="dropdown-item" id="settingsLink">
+              <i class="fas fa-cog"></i>
+              <span>Cài đặt</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item logout-item" id="logoutLink">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Toggle Button -->
+      <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <img src="/anh/anhtrangchu.png" alt="Healthcare Banner">
+    <div class="hero-content" data-aos="fade-up">
+      <div>
+        <a href="predict.html" class="btn btn-warning btn-lg hero-btn">
+          <i class="fas fa-brain me-2"></i>Dự đoán bệnh ngay
+        </a>
+        <a href="dashboard.html#guide" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg hero-btn" onclick="window.open('dashboard.html#guide', '_blank'); return false;">
+          <i class="fas fa-book me-2"></i>Hướng dẫn sử dụng
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="features-section">
+    <div class="container">
+      <div class="section-title" data-aos="fade-up">
+        <h2>Tính năng nổi bật</h2>
+        <p>Hệ thống y tế thông minh với đầy đủ công cụ hỗ trợ sức khỏe</p>
+      </div>
+      
+      <div class="row g-4">
+        <!-- Feature 1 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-1">
+              <i class="fas fa-brain text-white"></i>
+            </div>
+            <h3>Dự đoán bệnh</h3>
+            <p>Nhập triệu chứng để nhận dự đoán bệnh chính xác từ hệ thống AI thông minh.</p>
+            <a href="predict.html" class="btn btn-primary feature-btn">
+              Sử dụng ngay <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Feature 2 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-2">
+              <i class="fas fa-calendar-check text-white"></i>
+            </div>
+            <h3>Đặt lịch khám</h3>
+            <p>Đặt lịch hẹn với bác sĩ dễ dàng, nhận thông báo qua email tự động.</p>
+            <a href="calendar.html" class="btn btn-primary feature-btn">
+              Đặt lịch ngay <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Feature 3 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-3">
+              <i class="fas fa-pills text-white"></i>
+            </div>
+            <h3>Tra cứu thuốc</h3>
+            <p>Tìm kiếm thông tin chi tiết về hàng nghìn loại thuốc từ cơ sở dữ liệu FDA.</p>
+            <a href="drugs.html" class="btn btn-primary feature-btn">
+              Tra cứu ngay <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Feature 4 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-4">
+              <i class="fas fa-robot text-white"></i>
+            </div>
+            <h3>Chatbot AI</h3>
+            <p>Tư vấn sức khỏe 24/7 với trợ lý AI thông minh, trả lời nhanh mọi thắc mắc.</p>
+            <a href="chat.html" class="btn btn-primary feature-btn">
+              Chat ngay <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Feature 5 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-5">
+              <i class="fas fa-users text-white"></i>
+            </div>
+            <h3>Cộng đồng</h3>
+            <p>Chia sẻ kinh nghiệm, đặt câu hỏi và nhận lời khuyên từ cộng đồng.</p>
+            <a href="community.html" class="btn btn-primary feature-btn">
+              Tham gia ngay <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Feature 6 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+          <div class="feature-card">
+            <div class="feature-icon bg-gradient-6">
+              <i class="fas fa-chart-line text-white"></i>
+            </div>
+            <h3>Theo dõi sức khỏe</h3>
+            <p>Quản lý lịch sử khám bệnh, dự đoán và theo dõi sức khỏe liên tục.</p>
+            <a href="dashboard.html" class="btn btn-primary feature-btn">
+              Xem báo cáo <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Section -->
+  <div class="guide-section" id="guide">
+    <div class="container">
+      <div class="section-title" data-aos="fade-up">
+        <h2>Hướng dẫn sử dụng</h2>
+        <p>Làm theo 5 bước đơn giản để sử dụng hệ thống hiệu quả</p>
+      </div>
+      
+      <div class="row">
+        <div class="col-lg-12">
+          <!-- Step 1 -->
+          <div class="guide-step" data-aos="fade-right">
+            <div class="step-number">1</div>
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h4><i class="fas fa-sign-in-alt me-2"></i>Đăng nhập vào hệ thống</h4>
+                <p>Sử dụng tài khoản đã đăng ký để đăng nhập. Nếu chưa có tài khoản, hãy đăng ký miễn phí.</p>
+                <ul>
+                  <li><i class="fas fa-check-circle"></i> Nhập tên đăng nhập và mật khẩu</li>
+                  <li><i class="fas fa-check-circle"></i> Hệ thống tự động lưu phiên đăng nhập</li>
+                  <li><i class="fas fa-check-circle"></i> An toàn với mã hóa JWT</li>
+                </ul>
+              </div>
+              <div class="col-md-4">
+                <img src="https://img.icons8.com/clouds/400/login-rounded-right.png" class="guide-image" alt="Login">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 2 -->
+          <div class="guide-step" data-aos="fade-right" data-aos-delay="100">
+            <div class="step-number">2</div>
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h4><i class="fas fa-brain me-2"></i>Dự đoán bệnh từ triệu chứng</h4>
+                <p>Vào mục "Dự đoán bệnh" và nhập các triệu chứng bạn đang gặp phải.</p>
+                <ul>
+                  <li><i class="fas fa-check-circle"></i> Mô tả triệu chứng chi tiết (VD: "đau đầu", "sốt", "ho")</li>
+                  <li><i class="fas fa-check-circle"></i> Hệ thống AI sẽ phân tích và đưa ra 3-5 kết quả có thể</li>
+                  <li><i class="fas fa-check-circle"></i> Nhận gợi ý thuốc tham khảo cho từng bệnh</li>
+                  <li><i class="fas fa-check-circle"></i> Click vào tên thuốc để xem chi tiết tại tab "Tra cứu thuốc"</li>
+                  <li><i class="fas fa-check-circle"></i>  Chỉ mang tính tham khảo, cần hỏi bác sĩ</li>
+                </ul>
+              </div>
+              <div class="col-md-4 text-center">
+                <div class="guide-icon-wrapper">
+                  <i class="fas fa-brain"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 3 -->
+          <div class="guide-step" data-aos="fade-right" data-aos-delay="200">
+            <div class="step-number">3</div>
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h4><i class="fas fa-pills me-2"></i>Tra cứu thông tin thuốc</h4>
+                <p>Tìm kiếm thông tin chi tiết về thuốc, liều dùng và tác dụng phụ.</p>
+                <ul>
+                  <li><i class="fas fa-check-circle"></i> Nhập tên thuốc vào ô tìm kiếm</li>
+                  <li><i class="fas fa-check-circle"></i> Xem thông tin từ cơ sở dữ liệu FDA (Mỹ)</li>
+                  <li><i class="fas fa-check-circle"></i> Lịch sử tìm kiếm được lưu tự động</li>
+                  <li><i class="fas fa-check-circle"></i>  Chỉ mang tính tham khảo, cần hỏi bác sĩ</li>
+                </ul>
+              </div>
+              <div class="col-md-4">
+                <img src="https://img.icons8.com/clouds/400/pill.png" class="guide-image" alt="Drugs">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 4 -->
+          <div class="guide-step" data-aos="fade-right" data-aos-delay="300">
+            <div class="step-number">4</div>
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h4><i class="fas fa-calendar-check me-2"></i>Đặt lịch hẹn với bác sĩ</h4>
+                <p>Chọn bác sĩ phù hợp và đặt lịch khám trực tuyến.</p>
+                <ul>
+                  <li><i class="fas fa-check-circle"></i> Xem danh sách bác sĩ có sẵn</li>
+                  <li><i class="fas fa-check-circle"></i> Chọn ngày giờ phù hợp</li>
+                  <li><i class="fas fa-check-circle"></i> Nhập email & số điện thoại để nhận thông báo</li>
+                  <li><i class="fas fa-check-circle"></i> Nhận email xác nhận khi bác sĩ duyệt lịch</li>
+                </ul>
+              </div>
+              <div class="col-md-4">
+                <img src="https://img.icons8.com/clouds/400/calendar.png" class="guide-image" alt="Calendar">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Step 5 -->
+          <div class="guide-step" data-aos="fade-right" data-aos-delay="400">
+            <div class="step-number">5</div>
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h4><i class="fas fa-robot me-2"></i>Tư vấn với Chatbot AI</h4>
+                <p>Sử dụng chatbot thông minh để nhận tư vấn sức khỏe 24/7.</p>
+                <ul>
+                  <li><i class="fas fa-check-circle"></i> Hỏi bất kỳ câu hỏi nào về sức khỏe (tiếng Việt hoặc tiếng Anh)</li>
+                  <li><i class="fas fa-check-circle"></i> AI sẽ tư vấn về triệu chứng, bệnh lý, cách phòng ngừa</li>
+                  <li><i class="fas fa-check-circle"></i> Gợi ý thuốc, liều dùng, tác dụng phụ cần lưu ý</li>
+                  <li><i class="fas fa-check-circle"></i> Hỗ trợ tức thời, phản hồi nhanh 24/7</li>
+                  <li><i class="fas fa-check-circle"></i>  AI là công cụ hỗ trợ, không thay thế bác sĩ</li>
+                </ul>
+              </div>
+              <div class="col-md-4 text-center">
+                <div class="guide-icon-wrapper">
+                  <i class="fas fa-robot"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- CTA Section -->
+  <div class="cta-section">
+    <div class="container" data-aos="fade-up">
+      <h2>Sẵn sàng bắt đầu?</h2>
+      <p>Hãy trải nghiệm hệ thống quản lý sức khỏe thông minh ngay hôm nay!</p>
+      <a href="predict.html" class="btn cta-btn">
+        <i class="fas fa-rocket me-2"></i>Bắt đầu ngay
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-4">
+    <div class="container">
+      <p class="mb-0">&copy; 2025 Healthcare App. Được phát triển với  bởi Nguyễn Ngọc Duy</p>
+      <p class="mb-0 mt-2">
+        <a href="#" class="text-white me-3" title="Follow us on Facebook"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="text-white me-3" title="Follow us on Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="text-white" title="Follow us on Instagram"><i class="fab fa-instagram"></i></a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="js/navbar-modern.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/chatbox-widget.js"></script>
+  
+  <script>
+    // Đóng tất cả Bootstrap modals khi trang load
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.modal.show').forEach(modal => {
+        const bsModal = bootstrap.Modal.getInstance(modal);
+        if (bsModal) {
+          bsModal.hide();
+        }
+      });
+    });
+    
+    // Initialize AOS Animation
+    AOS.init({
+      duration: 1000,
+      once: true
+    });
+    
+    // Check authentication
+    if (typeof checkAuth === 'function') {
+      checkAuth();
+    }
+    
+    // Setup dropdown menu functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log(' Initializing dashboard dropdown...');
+      
+      // Handle dropdown toggle
+      const userDropdown = document.getElementById('userDropdown');
+      
+      if (userDropdown) {
+        userDropdown.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const dropdownMenu = this.nextElementSibling;
+          if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+            // Close all other dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+              if (menu !== dropdownMenu) {
+                menu.classList.remove('show');
+              }
+            });
+            
+            // Toggle current dropdown
+            dropdownMenu.classList.toggle('show');
+            console.log('Dropdown toggled:', dropdownMenu.classList.contains('show'));
+          }
+        });
+      }
+      
+      // Setup profile link
+      setTimeout(function() {
+        const profileLink = document.getElementById('profileLink');
+        if (profileLink && typeof showProfile === 'function') {
+          profileLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showProfile(e);
+            // Close dropdown after clicking
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+              menu.classList.remove('show');
+            });
+          });
+          console.log(' Profile link initialized');
+        }
+        
+        const logoutLink = document.getElementById('logoutLink');
+        if (logoutLink && typeof handleLogout === 'function') {
+          logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleLogout(e);
+          });
+          console.log(' Logout link initialized');
+        }
+      }, 500);
+      
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+          document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+            menu.classList.remove('show');
+          });
+        }
+      });
+      
+      console.log(' Dropdown functionality initialized');
+    });
+  </script>
+</body>
+</html>
+

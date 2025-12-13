@@ -1,0 +1,397 @@
+/* ============================================
+   DRUGS PAGE - MOBILE OPTIMIZED CSS
+   Healthcare App - Drug Search Form
+   ============================================ */
+
+/* ============================================
+   SEARCH FORM STYLING
+   ============================================ */
+
+.drug-search-form {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.drug-search-header {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    color: white;
+    padding: 16px;
+    border-radius: 12px 12px 0 0;
+    font-weight: 700;
+}
+
+.drug-search-input {
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 1em;
+    border: 1px solid #e0e0e0;
+}
+
+.drug-search-input:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+.drug-search-label {
+    color: #333;
+    font-size: 1em;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* ============================================
+   RESULT CARDS - MOBILE RESPONSIVE
+   ============================================ */
+
+.drug-result-card {
+    border-radius: 12px;
+    overflow: hidden;
+    border: none;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drug-result-card:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.drug-result-card .card-header {
+    background-color: #f5f5f5;
+    border: none;
+    padding: 12px;
+}
+
+.drug-result-card .card-body {
+    padding: 12px;
+}
+
+/* ============================================
+   INFORMATION SECTIONS - COLOR CODED
+   ============================================ */
+
+.drug-info-section {
+    margin-bottom: 12px;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.info-title {
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95em;
+}
+
+/* Thông tin cơ bản - Blue */
+.info-basic {
+    background-color: #e3f2fd;
+    border-left: 4px solid #1976d2;
+}
+
+.info-basic .info-title {
+    color: #0d47a1;
+}
+
+.info-basic p {
+    color: #1565c0;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+/* Công dụng - Green */
+.info-indications {
+    background-color: #e8f5e9;
+    border-left: 4px solid #4caf50;
+}
+
+.info-indications .info-title {
+    color: #1b5e20;
+}
+
+.info-indications p {
+    color: #2e7d32;
+    font-size: 0.9em;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Chống chỉ định - Red */
+.info-contraindications {
+    background-color: #ffebee;
+    border-left: 4px solid #f44336;
+}
+
+.info-contraindications .info-title {
+    color: #b71c1c;
+}
+
+.info-contraindications p {
+    color: #c62828;
+    font-size: 0.9em;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Tác dụng phụ - Orange */
+.info-side-effects {
+    background-color: #ffe0b2;
+    border-left: 4px solid #ff9800;
+}
+
+.info-side-effects .info-title {
+    color: #e65100;
+}
+
+.info-side-effects p {
+    color: #e65100;
+    font-size: 0.9em;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Liều lượng - Yellow */
+.info-dosage {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    font-weight: 600;
+}
+
+.info-dosage .info-title {
+    color: #856404;
+}
+
+.info-dosage p {
+    color: #856404;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+/* Tương tác - Purple */
+.info-interactions {
+    background-color: #f3e5f5;
+    border-left: 4px solid #9c27b0;
+}
+
+.info-interactions .info-title {
+    color: #4a148c;
+}
+
+.info-interactions p {
+    color: #6a1b9a;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+/* Bảo quản - Cyan */
+.info-storage {
+    background-color: #e0f2f1;
+    border-left: 4px solid #00bcd4;
+}
+
+.info-storage .info-title {
+    color: #004d40;
+}
+
+.info-storage p {
+    color: #00897b;
+    font-size: 0.9em;
+    margin: 0;
+}
+
+/* ============================================
+   WARNING ALERTS
+   ============================================ */
+
+.warning-alert {
+    background-color: #ffcdd2;
+    border-left: 4px solid #d32f2f;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    color: #b71c1c;
+}
+
+.warning-alert strong {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* ============================================
+   BUTTONS - MOBILE OPTIMIZED
+   ============================================ */
+
+.drug-action-btn {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 500;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.drug-action-btn:last-child {
+    margin-bottom: 0;
+}
+
+.drug-action-btn:active {
+    transform: scale(0.98);
+}
+
+/* ============================================
+   BADGES & TAGS
+   ============================================ */
+
+.drug-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+
+.badge-category {
+    background-color: #2196f3;
+    color: white;
+}
+
+.badge-generic {
+    background-color: #757575;
+    color: white;
+}
+
+/* ============================================
+   MODAL STYLING
+   ============================================ */
+
+.drug-detail-modal {
+    border-radius: 12px;
+}
+
+.drug-detail-modal .modal-header {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    color: white;
+    border: none;
+}
+
+.drug-detail-modal .modal-body {
+    padding: 16px;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* Tablets (768px and up) */
+@media (min-width: 768px) {
+    .drug-result-card {
+        margin-bottom: 20px;
+    }
+    
+    .drug-action-btn {
+        margin-bottom: 10px;
+    }
+}
+
+/* Small phones (320px to 480px) */
+@media (max-width: 480px) {
+    .drug-search-label {
+        font-size: 0.95em;
+    }
+    
+    .drug-search-input {
+        font-size: 16px; /* Prevents zoom on iOS */
+        padding: 14px;
+    }
+    
+    .info-title {
+        font-size: 0.9em;
+    }
+    
+    .drug-action-btn {
+        font-size: 0.85em;
+        padding: 12px 10px;
+    }
+    
+    .drug-result-card .card-body {
+        padding: 10px;
+    }
+}
+
+/* Large phones (480px to 768px) */
+@media (min-width: 480px) and (max-width: 768px) {
+    .info-title {
+        font-size: 0.93em;
+    }
+    
+    .drug-action-btn {
+        font-size: 0.88em;
+    }
+}
+
+/* Large screens (1024px and up) */
+@media (min-width: 1024px) {
+    .drug-search-form {
+        max-width: 100%;
+    }
+    
+    .drug-result-card {
+        max-width: 100%;
+    }
+}
+
+/* ============================================
+   LOADING & EMPTY STATES
+   ============================================ */
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 3em;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+.empty-state h5 {
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #999;
+    font-size: 0.9em;
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .drug-result-card,
+    .drug-action-btn {
+        transition: none;
+    }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: more) {
+    .drug-result-card {
+        border: 1px solid #666;
+    }
+    
+    .drug-action-btn {
+        border: 2px solid;
+    }
+}
