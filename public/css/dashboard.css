@@ -1,0 +1,726 @@
+/* ================================
+   ULTRA MODERN DASHBOARD DESIGN
+   Created for Healthcare App
+   ================================ */
+
+/* Main Container with Gradient Background */
+.dashboard-container {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+  min-height: 100vh;
+  padding: 0;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.dashboard-container::before {
+  content: none;
+}
+
+.dashboard-container > .container {
+  position: relative;
+  z-index: 1;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+/* ================================
+   WELCOME SECTION - GLASSMORPHISM
+   ================================ */
+.welcome-section {
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-radius: 30px;
+  padding: 3rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1),
+              inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  margin-bottom: 2rem;
+}
+
+.welcome-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(102, 126, 234, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: floatBubble 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes floatBubble {
+  0%, 100% { 
+    transform: translate(0, 0) scale(1); 
+    opacity: 0.3;
+  }
+  50% { 
+    transform: translate(-30px, -30px) scale(1.1); 
+    opacity: 0.5;
+  }
+}
+
+.welcome-section h1 {
+  font-size: 2.75rem;
+  font-weight: 900;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 100;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  color: #1e293b !important;
+  opacity: 1 !important;
+  text-shadow: none;
+}
+
+.welcome-section h1 i {
+  color: #667eea !important;
+  opacity: 1 !important;
+  filter: none;
+  margin-right: 0.5rem;
+}
+
+.welcome-section p {
+  font-size: 1.25rem;
+  margin: 0;
+  position: relative;
+  z-index: 100;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  color: #475569 !important;
+  opacity: 1 !important;
+  text-shadow: none;
+}
+
+/* ================================
+   HEALTH STATUS CARD - ANIMATED
+   ================================ */
+.health-status-card {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  border-radius: 28px;
+  padding: 2rem;
+  color: white;
+  box-shadow: 0 20px 50px rgba(74, 222, 128, 0.35);
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 140px;
+}
+
+.health-status-card::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  right: -40%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { 
+    transform: scale(1) rotate(0deg); 
+    opacity: 0.3; 
+  }
+  50% { 
+    transform: scale(1.3) rotate(10deg); 
+    opacity: 0.6; 
+  }
+}
+
+.health-status-card:hover {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 0 35px 90px rgba(74, 222, 128, 0.6);
+}
+
+.health-icon {
+  width: 90px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.health-status-card:hover .health-icon {
+  transform: scale(1.1);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.health-icon i {
+  animation: heartbeat 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.25));
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.2); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.2); }
+  40% { transform: scale(1); }
+}
+
+.health-status-card h3 {
+  font-size: 1.75rem;
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.5px;
+  text-align: left;
+}
+
+.health-status-card p {
+  font-size: 1rem;
+  opacity: 0.95;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  font-weight: 500;
+  text-align: left;
+}
+
+.health-status-card > div:last-child {
+  flex: 1;
+  text-align: left;
+}
+
+/* ================================
+   STAT CARDS - MODERN & SLEEK
+   ================================ */
+.stat-card {
+  background: white;
+  border-radius: 24px;
+  padding: 2rem 1.75rem;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.08);
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 100%;
+  background: currentColor;
+  transition: width 0.4s ease;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(102, 126, 234, 0.04) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card:hover::before {
+  width: 10px;
+}
+
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+/* Color Variants */
+.stat-card.primary::before {
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card.success::before {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+}
+
+.stat-card.info::before {
+  background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%);
+}
+
+.stat-card.warning::before {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.stat-card.secondary::before {
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+}
+
+.stat-card.dark::before {
+  background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+}
+
+.stat-card.danger::before {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+}
+
+/* Stat Icons */
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.15) rotate(8deg);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.stat-card.primary .stat-icon {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.stat-card.success .stat-icon {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: white;
+}
+
+.stat-card.info .stat-icon {
+  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+  color: white;
+}
+
+.stat-card.warning .stat-icon {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: white;
+}
+
+.stat-card.secondary .stat-icon {
+  background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+  color: white;
+}
+
+.stat-card.dark .stat-icon {
+  background: linear-gradient(135deg, #475569 0%, #1e293b 100%);
+  color: white;
+}
+
+.stat-card.danger .stat-icon {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  color: white;
+}
+
+/* Stat Values & Labels */
+.stat-value {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: #1e293b;
+  margin: 0;
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -1px;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0;
+  line-height: 1.3;
+  position: relative;
+  z-index: 2;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+   ================================ */
+
+/* Large Desktop */
+@media (max-width: 1400px) {
+  .welcome-section h1 {
+    font-size: 2.5rem;
+  }
+  
+  .stat-value {
+    font-size: 2.5rem;
+  }
+}
+
+/* Desktop */
+@media (max-width: 1200px) {
+  .welcome-section {
+    padding: 2.5rem 2rem;
+  }
+  
+  .welcome-section h1 {
+    font-size: 2.25rem;
+  }
+  
+  .health-icon {
+    width: 100px;
+    height: 100px;
+    font-size: 3rem;
+  }
+  
+  .stat-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 2rem;
+  }
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .dashboard-container > .container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  
+  .welcome-section {
+    padding: 2rem 1.75rem;
+    border-radius: 24px;
+  }
+  
+  .welcome-section h1 {
+    font-size: 2rem;
+  }
+  
+  .welcome-section p {
+    font-size: 1.1rem;
+  }
+  
+  .health-status-card {
+    padding: 2rem 1.5rem;
+    border-radius: 24px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .health-icon {
+    width: 90px;
+    height: 90px;
+    font-size: 2.75rem;
+  }
+  
+  .health-status-card h3 {
+    font-size: 1.75rem;
+  }
+  
+  .stat-card {
+    padding: 1.75rem 1.5rem;
+    border-radius: 20px;
+  }
+  
+  .stat-value {
+    font-size: 2.25rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .dashboard-container::before {
+    height: 350px;
+  }
+  
+  .dashboard-container > .container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  
+  .welcome-section {
+    padding: 1.75rem 1.5rem;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .welcome-section h1 {
+    font-size: 1.75rem;
+  }
+  
+  .welcome-section p {
+    font-size: 1rem;
+  }
+  
+  .health-status-card {
+    padding: 1.75rem 1.25rem;
+    border-radius: 20px;
+  }
+  
+  .health-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+  
+  .health-status-card h3 {
+    font-size: 1.5rem;
+  }
+  
+  .health-status-card p {
+    font-size: 1rem;
+  }
+  
+  .stat-card {
+    padding: 1.5rem 1.25rem;
+    border-radius: 18px;
+    margin-bottom: 1.25rem;
+  }
+  
+  .stat-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 1.75rem;
+    border-radius: 16px;
+  }
+  
+  .stat-value {
+    font-size: 2rem;
+  }
+  
+  .stat-label {
+    font-size: 0.825rem;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 576px) {
+  .dashboard-container::before {
+    height: 300px;
+  }
+  
+  .welcome-section {
+    padding: 1.5rem 1.25rem;
+    border-radius: 18px;
+  }
+  
+  .welcome-section h1 {
+    font-size: 1.5rem;
+  }
+  
+  .welcome-section p {
+    font-size: 0.95rem;
+  }
+  
+  .health-status-card {
+    padding: 1.5rem 1rem;
+  }
+  
+  .health-icon {
+    width: 70px;
+    height: 70px;
+    font-size: 2.25rem;
+  }
+  
+  .health-status-card h3 {
+    font-size: 1.35rem;
+  }
+  
+  .stat-card {
+    padding: 1.25rem 1rem;
+    border-radius: 16px;
+  }
+  
+  .stat-value {
+    font-size: 1.85rem;
+  }
+}
+
+/* Landscape Orientation */
+@media (max-height: 600px) and (orientation: landscape) {
+  .dashboard-container > .container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  
+  .welcome-section {
+    padding: 1.5rem 2rem;
+  }
+  
+  .health-status-card,
+  .stat-card {
+    padding: 1.5rem;
+  }
+  
+  .health-icon {
+    width: 70px;
+    height: 70px;
+    font-size: 2.25rem;
+    margin-bottom: 1rem;
+  }
+}
+
+/* ================================
+   ANIMATIONS & UTILITIES
+   ================================ */
+
+/* Chart and Cards */
+.card {
+  border-radius: 20px !important;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  padding: 1.25rem 1.5rem !important;
+  background: white !important;
+}
+
+.card-header h6 {
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-body {
+  padding: 1.5rem !important;
+}
+
+/* Quick Action Buttons */
+.btn {
+  border-radius: 12px !important;
+  padding: 0.75rem 1rem !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+  border: none !important;
+  text-transform: none !important;
+  font-size: 0.875rem !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 80px !important;
+}
+
+.btn i {
+  font-size: 1.5rem !important;
+}
+
+.btn small {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+.btn:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25) !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%) !important;
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%) !important;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+  color: white !important;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%) !important;
+}
+
+/* Smooth fade in on load */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome-section,
+.health-status-card,
+.stat-card {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.health-status-card {
+  animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.stat-card:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Print styles */
+@media print {
+  .dashboard-container {
+    background: white;
+  }
+  
+  .dashboard-container::before {
+    display: none;
+  }
+  
+  .stat-card,
+  .health-status-card,
+  .welcome-section {
+    box-shadow: none;
+    page-break-inside: avoid;
+  }
+}

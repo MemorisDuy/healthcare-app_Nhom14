@@ -1,0 +1,494 @@
+/* css/drugs.css - Các style CSS riêng cho trang tra cứu thuốc */
+
+/* ===========================================
+   DRUGS PAGE STYLES
+   =========================================== */
+
+/* Main container */
+.drugs-container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  /* Đảm bảo có thể scroll */
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding-top: 90px;
+}
+
+/* Search section */
+.search-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+}
+
+.search-section .card {
+  background-color: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: none;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.search-section .form-control,
+.search-section .form-select {
+  border: 2px solid #e3e6f0;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.search-section .form-control:focus,
+.search-section .form-select:focus {
+  border-color: #4e73df;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* Drug result cards */
+.drug-result-card {
+  background-color: white;
+  border: 1px solid #e3e6f0;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.drug-result-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  border-color: #4e73df;
+}
+
+.drug-result-card .drug-name {
+  color: #4e73df;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.drug-result-card .drug-name i {
+  margin-right: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.drug-result-card .drug-details {
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.drug-result-card .drug-details strong {
+  color: #5a5c69;
+  font-weight: 600;
+}
+
+/* Popular drugs grid */
+.popular-drugs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.popular-drugs-grid .card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.popular-drugs-grid .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.popular-drugs-grid .card-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.popular-drugs-grid .card-title {
+  color: #4e73df;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.popular-drugs-grid .card-title i {
+  margin-right: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.popular-drugs-grid .card-text {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  flex-grow: 1;
+}
+
+/* Category cards */
+.category-card {
+  background-color: white;
+  border: 2px solid #e3e6f0;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  height: 100%;
+}
+
+.category-card:hover {
+  border-color: #4e73df;
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.category-card i {
+  margin-bottom: 1rem;
+}
+
+.category-card h6 {
+  color: #5a5c69;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.category-card p {
+  color: #6c757d;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.category-card .btn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.15s ease-in-out;
+}
+
+/* Search history */
+.search-history-item {
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.search-history-item:hover {
+  background-color: #f8f9fc;
+  transform: translateX(4px);
+}
+
+.search-history-item .fw-semibold {
+  color: #5a5c69;
+  font-weight: 600;
+}
+
+.search-history-item small {
+  color: #6c757d;
+}
+
+/* Interaction checker */
+.interaction-checker {
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.interaction-checker .card {
+  background-color: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: none;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+/* Alert styling */
+.alert {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+  margin-bottom: 1.5rem;
+}
+
+.alert h6 {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.alert h6 i {
+  margin-right: 0.5rem;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  border-left: 4px solid #dc3545;
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border-left: 4px solid #ffc107;
+}
+
+.alert-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+  border-left: 4px solid #17a2b8;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border-left: 4px solid #28a745;
+}
+
+/* Button styling */
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.15s ease-in-out;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #224abe 0%, #1e3a8a 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 0.25rem 0.5rem rgba(78, 115, 223, 0.3);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%);
+  color: white;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #17a673 0%, #13855c 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 0.25rem 0.5rem rgba(28, 200, 138, 0.3);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #f6c23e 0%, #f4b619 100%);
+  color: #212529;
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #f4b619 0%, #f2b007 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 0.25rem 0.5rem rgba(246, 194, 62, 0.3);
+}
+
+.btn-outline-primary {
+  border: 2px solid #4e73df;
+  color: #4e73df;
+  background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+  background-color: #4e73df;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  color: white;
+}
+
+.loading-overlay .spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Modal styling */
+.modal-content {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+}
+
+.modal-header {
+  background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+  color: white;
+  border-radius: 0.75rem 0.75rem 0 0;
+  border-bottom: none;
+}
+
+.modal-header .btn-close {
+  filter: invert(1);
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #e3e6f0;
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6c757d;
+}
+
+.empty-state i {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+  color: #4e73df;
+}
+
+.empty-state h5 {
+  color: #5a5c69;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.empty-state p {
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .search-section {
+    padding: 1.5rem 0;
+  }
+  
+  .popular-drugs-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .drug-result-card .row {
+    flex-direction: column;
+  }
+  
+  .drug-result-card .col-md-4 {
+    margin-top: 1rem;
+    text-align: left !important;
+  }
+  
+  .btn-group-vertical {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .btn-group-vertical .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 576px) {
+  .search-section .form-control,
+  .search-section .form-select {
+    font-size: 0.9rem;
+    padding: 0.6rem 0.8rem;
+  }
+  
+  .modal-body {
+    padding: 1.5rem;
+  }
+  
+  .category-card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Animation for search results */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drug-result-card {
+  animation: slideInUp 0.5s ease-out;
+}
+
+.drug-result-card:nth-child(1) { animation-delay: 0.1s; }
+.drug-result-card:nth-child(2) { animation-delay: 0.2s; }
+.drug-result-card:nth-child(3) { animation-delay: 0.3s; }
+.drug-result-card:nth-child(4) { animation-delay: 0.4s; }
+.drug-result-card:nth-child(5) { animation-delay: 0.5s; }
+
+/* Print styles */
+@media print {
+  .btn,
+  .navbar,
+  .search-section,
+  .interaction-checker {
+    display: none !important;
+  }
+  
+  .drug-result-card {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+  
+  .card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .drugs-container {
+    background-color: #1a202c;
+  }
+  
+  .drug-result-card,
+  .card {
+    background-color: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+  }
+  
+  .drug-result-card .drug-name {
+    color: #63b3ed;
+  }
+  
+  .drug-result-card .drug-details {
+    color: #a0aec0;
+  }
+  
+  .drug-result-card .drug-details strong {
+    color: #e2e8f0;
+  }
+}
