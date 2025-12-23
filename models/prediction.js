@@ -148,8 +148,11 @@ const deletePrediction = async (predictionId) => {
  */
 const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
   try {
-    const offset = (page - 1) * limit;
-
+    // Validate và sanitize parameters
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
+    
     // Lấy tổng số records
     const [countResult] = await db.execute(
       'SELECT COUNT(*) as total FROM predictions WHERE patient_id = ?',
@@ -165,23 +168,23 @@ const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
        LEFT JOIN diseases d ON p.predicted_disease_id = d.disease_id
        WHERE p.patient_id = ?
        ORDER BY p.date DESC
-       LIMIT ? OFFSET ?`,
-      [patientId, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      [patientId]
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy predictions của patient thành công: ${rows.length} predictions (trang ${page}/${totalPages})`);
+    logger.info(`Lấy predictions của patient thành công: ${rows.length} predictions (trang ${safePage}/${totalPages})`);
 
     return {
       predictions: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
@@ -199,7 +202,10 @@ const getPredictionsByPatient = async (patientId, page = 1, limit = 10) => {
  */
 const getAllPredictions = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor(Math.floor((safePage - 1) * safeLimit));
+    
     let whereClause = '';
     let queryParams = [];
 
@@ -227,23 +233,23 @@ const getAllPredictions = async (page = 1, limit = 10, search = null) => {
        LEFT JOIN diseases d ON p.predicted_disease_id = d.disease_id
        ${whereClause}
        ORDER BY p.date DESC
-       LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      queryParams
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy danh sách predictions thành công: ${rows.length} predictions (trang ${page}/${totalPages})`);
+    logger.info(`Lấy danh sách predictions thành công: ${rows.length} predictions (trang ${safePage}/${totalPages})`);
 
     return {
       predictions: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {

@@ -1,7 +1,6 @@
 /**
  * MAIN CSS - HEALTHCARE APP
  * File CSS chính cho Healthcare App với thiết kế hiện đại và responsive
- * Tác giả: Nguyễn Ngọc Duy
  * Phiên bản: 2.0 - Modern UI/UX Design
  */
 
@@ -155,6 +154,9 @@ html {
   -webkit-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-y: auto !important; /* Đảm bảo html có thể scroll */
+  overflow-x: hidden;
+  height: auto !important;
 }
 
 body {
@@ -170,6 +172,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  overflow-y: auto !important; /* Đảm bảo body có thể scroll */
+  position: relative !important;
+  height: auto !important;
 }
 
 /* ===========================================
@@ -319,42 +324,35 @@ a:hover::after {
 }
 
 .navbar-nav .nav-link {
+  /* Base styles được override bởi navbar-custom.css */
   font-weight: 600;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius-lg);
-  transition: all var(--transition-normal);
+  border-radius: 8px !important;
   color: rgba(255, 255, 255, 0.9) !important;
   position: relative;
-  overflow: hidden;
-}
-
-.navbar-nav .nav-link::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left var(--transition-normal);
-}
-
-.navbar-nav .nav-link:hover::before {
-  left: 100%;
+  transition: background-color 0.3s ease, color 0.3s ease !important;
+  background-color: transparent !important;
 }
 
 .navbar-nav .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
+  background-color: rgba(255, 255, 255, 0.15) !important;
   color: var(--white) !important;
-  box-shadow: var(--shadow-md);
+  border-radius: 8px !important;
 }
 
 .navbar-nav .nav-link.active {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25) !important;
   font-weight: 700;
   color: var(--white) !important;
-  box-shadow: var(--shadow-sm);
+  border-radius: 8px !important;
+  /* Đảm bảo active không làm thay đổi kích thước */
+  width: 135px !important;
+  min-width: 135px !important;
+  max-width: 135px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+  transform: none !important;
+  transition: background-color 0.3s ease, color 0.3s ease !important;
 }
 
 .navbar-toggler {
@@ -370,6 +368,57 @@ a:hover::after {
 
 .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* User dropdown role badges */
+#userDisplayName .badge {
+  font-size: 0.65rem;
+  padding: 0.25rem 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+
+/* Admin badge - Red with pulse */
+#userDisplayName .badge.bg-danger {
+  animation: badgePulseRed 2s infinite;
+}
+
+@keyframes badgePulseRed {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0);
+  }
+}
+
+/* Doctor badge - Blue with pulse */
+#userDisplayName .badge.bg-primary {
+  animation: badgePulseBlue 2s infinite;
+}
+
+@keyframes badgePulseBlue {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0);
+  }
+}
+
+/* Patient badge - Green with pulse */
+#userDisplayName .badge.bg-success {
+  animation: badgePulseGreen 2s infinite;
+}
+
+@keyframes badgePulseGreen {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
+  }
 }
 
 /* ===========================================
@@ -1343,6 +1392,40 @@ img {
 .stats-icon {
   width: 60px;
   height: 60px;
+}
+
+/* ===========================================
+   ROLE-BASED PERMISSIONS STYLES
+   =========================================== */
+
+/* Hide elements by default for role-based access */
+.patient-only,
+.doctor-only,
+.admin-only {
+  display: none !important;
+}
+
+/* Role badges in navbar */
+.badge.bg-info {
+  background-color: var(--info-color) !important;
+}
+
+.badge.bg-success {
+  background-color: var(--success-color) !important;
+}
+
+.badge.bg-danger {
+  background-color: var(--danger-color) !important;
+}
+
+/* Smooth transitions for showing/hiding elements */
+.nav-item {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.nav-item.d-none {
+  opacity: 0;
+  transform: translateX(-10px);
 }
 
 /* ===========================================

@@ -2,7 +2,7 @@ const db = require('../config/database');
 const bcrypt = require('bcrypt');
 const winston = require('winston');
 
-// Tạo logger cho user model
+// Create logger for user model
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -21,12 +21,12 @@ const logger = winston.createLogger({
 });
 
 /**
- * Tạo user mới
- * @param {string} username - Tên đăng nhập
+ * Create new user
+ * @param {string} username - Username
  * @param {string} email - Email
- * @param {string} password - Mật khẩu (sẽ được hash)
- * @param {string} role - Vai trò (patient, doctor, admin)
- * @returns {Promise<number>} ID của user mới tạo
+ * @param {string} password - Password (will be hashed)
+ * @param {string} role - Role (patient, doctor, admin)
+ * @returns {Promise<number>} ID of newly created user
  */
 const createUser = async (username, email, password, role = 'patient') => {
   try {
@@ -39,18 +39,18 @@ const createUser = async (username, email, password, role = 'patient') => {
       [username, email, hashedPassword, role]
     );
 
-    logger.info(`Tạo user thành công: ${username} (ID: ${result.insertId})`);
+    logger.info(`User created successfully: ${username} (ID: ${result.insertId})`);
     return result.insertId;
   } catch (err) {
-    logger.error(`Lỗi tạo user ${username}: ${err.message}`);
+    logger.error(`Error creating user ${username}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy user theo ID
- * @param {number} userId - ID của user
- * @returns {Promise<Object|null>} Thông tin user hoặc null
+ * Get user by ID
+ * @param {number} userId - User ID
+ * @returns {Promise<Object|null>} User information or null
  */
 const getUserById = async (userId) => {
   try {
@@ -60,22 +60,22 @@ const getUserById = async (userId) => {
     );
 
     if (rows.length === 0) {
-      logger.warn(`Không tìm thấy user với ID: ${userId}`);
+      logger.warn(`User not found with ID: ${userId}`);
       return null;
     }
 
-    logger.info(`Lấy thông tin user thành công: ${rows[0].username}`);
+    logger.info(`User information retrieved successfully: ${rows[0].username}`);
     return rows[0];
   } catch (err) {
-    logger.error(`Lỗi lấy user theo ID ${userId}: ${err.message}`);
+    logger.error(`Error getting user by ID ${userId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy user theo username
- * @param {string} username - Tên đăng nhập
- * @returns {Promise<Object|null>} Thông tin user hoặc null
+ * Get user by username
+ * @param {string} username - Username
+ * @returns {Promise<Object|null>} User information or null
  */
 const getUserByUsername = async (username) => {
   try {
@@ -85,22 +85,22 @@ const getUserByUsername = async (username) => {
     );
 
     if (rows.length === 0) {
-      logger.warn(`Không tìm thấy user với username: ${username}`);
+      logger.warn(`User not found with username: ${username}`);
       return null;
     }
 
-    logger.info(`Lấy thông tin user thành công: ${username}`);
+    logger.info(`User information retrieved successfully: ${username}`);
     return rows[0];
   } catch (err) {
-    logger.error(`Lỗi lấy user theo username ${username}: ${err.message}`);
+    logger.error(`Error getting user by username ${username}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy user theo email
+ * Get user by email
  * @param {string} email - Email
- * @returns {Promise<Object|null>} Thông tin user hoặc null
+ * @returns {Promise<Object|null>} User information or null
  */
 const getUserByEmail = async (email) => {
   try {
@@ -110,7 +110,7 @@ const getUserByEmail = async (email) => {
     );
 
     if (rows.length === 0) {
-      logger.warn(`Không tìm thấy user với email: ${email}`);
+      logger.warn(`User not found with email: ${email}`);
       return null;
     }
 
@@ -123,40 +123,40 @@ const getUserByEmail = async (email) => {
 };
 
 /**
- * Xác thực user (kiểm tra username và password)
- * @param {string} username - Tên đăng nhập
- * @param {string} password - Mật khẩu
- * @returns {Promise<Object|null>} Thông tin user hoặc null
+ * Authenticate user (check username and password)
+ * @param {string} username - Username
+ * @param {string} password - Password
+ * @returns {Promise<Object|null>} User information or null
  */
 const authenticateUser = async (username, password) => {
   try {
     const user = await getUserByUsername(username);
     if (!user) {
-      logger.warn(`Đăng nhập thất bại - không tìm thấy user: ${username}`);
+      logger.warn(`Login failed - user not found: ${username}`);
       return null;
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      logger.warn(`Đăng nhập thất bại - mật khẩu sai cho user: ${username}`);
+      logger.warn(`Login failed - incorrect password for user: ${username}`);
       return null;
     }
 
-    // Trả về user không bao gồm password
+    // Return user without password
     const { password: _, ...userWithoutPassword } = user;
-    logger.info(`Đăng nhập thành công: ${username}`);
+    logger.info(`Login successful: ${username}`);
     return userWithoutPassword;
   } catch (err) {
-    logger.error(`Lỗi xác thực user ${username}: ${err.message}`);
+    logger.error(`Error authenticating user ${username}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Cập nhật thông tin user
- * @param {number} userId - ID của user
- * @param {Object} updateData - Dữ liệu cần cập nhật
- * @returns {Promise<boolean>} Kết quả cập nhật
+ * Update user information
+ * @param {number} userId - User ID
+ * @param {Object} updateData - Data to update
+ * @returns {Promise<boolean>} Update result
  */
 const updateUser = async (userId, updateData) => {
   try {
@@ -164,7 +164,7 @@ const updateUser = async (userId, updateData) => {
     const fields = [];
     const values = [];
 
-    // Chỉ cho phép cập nhật các field được phép
+    // Only allow updating permitted fields
     for (const [key, value] of Object.entries(updateData)) {
       if (allowedFields.includes(key) && value !== undefined) {
         fields.push(`${key} = ?`);
@@ -173,7 +173,7 @@ const updateUser = async (userId, updateData) => {
     }
 
     if (fields.length === 0) {
-      logger.warn(`Không có field nào được cập nhật cho user ${userId}`);
+      logger.warn(`No fields to update for user ${userId}`);
       return false;
     }
 
@@ -184,23 +184,23 @@ const updateUser = async (userId, updateData) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy user để cập nhật: ${userId}`);
+      logger.warn(`User not found for update: ${userId}`);
       return false;
     }
 
-    logger.info(`Cập nhật user thành công: ${userId}`);
+    logger.info(`User updated successfully: ${userId}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi cập nhật user ${userId}: ${err.message}`);
+    logger.error(`Error updating user ${userId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Cập nhật mật khẩu user
- * @param {number} userId - ID của user
- * @param {string} newPassword - Mật khẩu mới
- * @returns {Promise<boolean>} Kết quả cập nhật
+ * Update user password
+ * @param {number} userId - User ID
+ * @param {string} newPassword - New password
+ * @returns {Promise<boolean>} Update result
  */
 const updateUserPassword = async (userId, newPassword) => {
   try {
@@ -213,22 +213,22 @@ const updateUserPassword = async (userId, newPassword) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy user để cập nhật mật khẩu: ${userId}`);
+      logger.warn(`User not found to update password: ${userId}`);
       return false;
     }
 
-    logger.info(`Cập nhật mật khẩu user thành công: ${userId}`);
+    logger.info(`User password updated successfully: ${userId}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi cập nhật mật khẩu user ${userId}: ${err.message}`);
+    logger.error(`Error updating user password ${userId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Xóa user
- * @param {number} userId - ID của user
- * @returns {Promise<boolean>} Kết quả xóa
+ * Delete user
+ * @param {number} userId - User ID
+ * @returns {Promise<boolean>} Delete result
  */
 const deleteUser = async (userId) => {
   try {
@@ -238,60 +238,52 @@ const deleteUser = async (userId) => {
     );
 
     if (result.affectedRows === 0) {
-      logger.warn(`Không tìm thấy user để xóa: ${userId}`);
+      logger.warn(`User not found to delete: ${userId}`);
       return false;
     }
 
-    logger.info(`Xóa user thành công: ${userId}`);
+    logger.info(`User deleted successfully: ${userId}`);
     return true;
   } catch (err) {
-    logger.error(`Lỗi xóa user ${userId}: ${err.message}`);
+    logger.error(`Error deleting user ${userId}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Lấy tất cả users với phân trang
- * @param {number} page - Trang hiện tại
- * @param {number} limit - Số lượng per page
- * @param {string} role - Lọc theo role (optional)
- * @param {string} search - Tìm kiếm theo username/email (optional)
- * @returns {Promise<Object>} Danh sách users và thông tin phân trang
+ * Get all users with pagination
+ * @param {number} page - Current page
+ * @param {number} limit - Items per page
+ * @param {string} role - Filter by role (optional)
+ * @returns {Promise<Object>} Users list and pagination info
  */
-const getAllUsers = async (page = 1, limit = 10, role = null, search = null) => {
+const getAllUsers = async (page = 1, limit = 10, role = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const offset = Math.floor(Math.floor((page - 1) * limit));
+    let whereClause = '';
     let queryParams = [];
-    const conditions = [];
 
     if (role) {
-      conditions.push('role = ?');
+      whereClause = 'WHERE role = ?';
       queryParams.push(role);
     }
 
-    if (search) {
-      conditions.push('(username LIKE ? OR email LIKE ?)');
-      queryParams.push(`%${search}%`, `%${search}%`);
-    }
-
-    const whereClause = conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : '';
-
-    // Lấy tổng số records
+    // Get total records count
     const [countResult] = await db.execute(
       `SELECT COUNT(*) as total FROM users ${whereClause}`,
       queryParams
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách users
+    // Get users list
     const [rows] = await db.execute(
-      `SELECT user_id, username, email, role, created_at FROM users ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+      `SELECT user_id, username, email, role, created_at FROM users ${whereClause} ORDER BY created_at DESC LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      queryParams
     );
 
     const totalPages = Math.ceil(total / limit);
 
-    logger.info(`Lấy danh sách users thành công: ${rows.length} users (trang ${page}/${totalPages})`);
+    logger.info(`Users list retrieved successfully: ${rows.length} users (page ${page}/${totalPages})`);
 
     return {
       users: rows,
@@ -305,15 +297,15 @@ const getAllUsers = async (page = 1, limit = 10, role = null, search = null) => 
       }
     };
   } catch (err) {
-    logger.error(`Lỗi lấy danh sách users: ${err.message}`);
+    logger.error(`Error getting users list: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Kiểm tra username đã tồn tại chưa
- * @param {string} username - Tên đăng nhập
- * @returns {Promise<boolean>} True nếu đã tồn tại
+ * Check if username already exists
+ * @param {string} username - Username
+ * @returns {Promise<boolean>} True if exists
  */
 const isUsernameExists = async (username) => {
   try {
@@ -323,15 +315,15 @@ const isUsernameExists = async (username) => {
     );
     return rows.length > 0;
   } catch (err) {
-    logger.error(`Lỗi kiểm tra username ${username}: ${err.message}`);
+    logger.error(`Error checking username ${username}: ${err.message}`);
     throw err;
   }
 };
 
 /**
- * Kiểm tra email đã tồn tại chưa
+ * Check if email already exists
  * @param {string} email - Email
- * @returns {Promise<boolean>} True nếu đã tồn tại
+ * @returns {Promise<boolean>} True if exists
  */
 const isEmailExists = async (email) => {
   try {
@@ -341,34 +333,7 @@ const isEmailExists = async (email) => {
     );
     return rows.length > 0;
   } catch (err) {
-    logger.error(`Lỗi kiểm tra email ${email}: ${err.message}`);
-    throw err;
-  }
-};
-
-/**
- * Lấy thống kê users
- * @returns {Promise<Object>} Thống kê users
- */
-const getUserStats = async () => {
-  try {
-    // Lấy tổng số users
-    const [totalResult] = await db.execute('SELECT COUNT(*) as total FROM users');
-    const total = totalResult[0].total;
-
-    // Thống kê theo vai trò
-    const [roleResult] = await db.execute(
-      'SELECT role, COUNT(*) as count FROM users GROUP BY role'
-    );
-
-    logger.info('Lấy thống kê users thành công');
-
-    return {
-      total,
-      byRole: roleResult
-    };
-  } catch (err) {
-    logger.error(`Lỗi lấy thống kê users: ${err.message}`);
+    logger.error(`Error checking email ${email}: ${err.message}`);
     throw err;
   }
 };
@@ -384,6 +349,5 @@ module.exports = {
   deleteUser,
   getAllUsers,
   isUsernameExists,
-  isEmailExists,
-  getUserStats
+  isEmailExists
 };

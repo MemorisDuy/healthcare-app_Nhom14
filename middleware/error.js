@@ -81,7 +81,4 @@ const errorHandler = (err, req, res, next) => {
   });
 };
 
-module.exports = {
-  errorHandler,
-  logger 
-};
+module.exports = errorHandler;

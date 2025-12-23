@@ -26,6 +26,12 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     environment:
       - NODE_ENV=production
       - DB_HOST=mysql
@@ -69,3 +75,6 @@ volumes:
 networks:
   healthcare-network:
     driver: bridge
+
+
+

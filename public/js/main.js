@@ -14,7 +14,7 @@ let appConfig = {
 
 // Khởi tạo ứng dụng khi DOM được tải
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🚀 Khởi tạo Healthcare App v' + appConfig.version);
+    console.log(' Khởi tạo Healthcare App v' + appConfig.version);
     
     // Khởi tạo các module
     initializeApp();
@@ -28,14 +28,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Thiết lập theme
     initializeTheme();
     
-    console.log('✅ Healthcare App đã sẵn sàng!');
+    console.log(' Healthcare App đã sẵn sàng!');
 });
 
 /**
  * Khởi tạo ứng dụng
  */
 function initializeApp() {
-    console.log('🔧 Khởi tạo ứng dụng...');
+    console.log(' Khởi tạo ứng dụng...');
     
     // Kiểm tra authentication
     checkAuthentication();
@@ -54,32 +54,22 @@ function initializeApp() {
  * Kiểm tra authentication
  */
 function checkAuthentication() {
-    console.log('🔐 Kiểm tra authentication...');
-    
-    // Kiểm tra xem hàm isAuthenticated có tồn tại không
-    if (typeof isAuthenticated !== 'function') {
-        console.log('⚠️ Hàm isAuthenticated chưa sẵn sàng, bỏ qua kiểm tra');
-        return;
-    }
+    console.log(' Kiểm tra authentication...');
     
     // Nếu không phải trang login và chưa đăng nhập
     if (!window.location.pathname.includes('index.html') && 
         window.location.pathname !== '/' && 
         !isAuthenticated()) {
         
-        console.log('❌ Chưa đăng nhập, chuyển hướng về trang login');
+        console.log(' Chưa đăng nhập, chuyển hướng về trang login');
         window.location.href = 'index.html';
         return;
     }
     
     // Nếu đã đăng nhập, cập nhật UI
     if (isAuthenticated()) {
-        if (typeof updateUserInterface === 'function') {
-            updateUserInterface();
-        }
-        if (typeof showAdminFeatures === 'function') {
-            showAdminFeatures();
-        }
+        updateUserInterface();
+        showAdminFeatures();
     }
 }
 
@@ -87,7 +77,7 @@ function checkAuthentication() {
  * Thiết lập navigation
  */
 function setupNavigation() {
-    console.log('🧭 Thiết lập navigation...');
+    console.log(' Thiết lập navigation...');
     
     // Highlight active nav item
     highlightActiveNavItem();
@@ -182,7 +172,7 @@ function setupDropdownMenus() {
 function initializePageComponents() {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     
-    console.log('📄 Khởi tạo components cho trang:', currentPage);
+    console.log(' Khởi tạo components cho trang:', currentPage);
     
     switch (currentPage) {
         case 'dashboard.html':
@@ -195,7 +185,15 @@ function initializePageComponents() {
             initializeCalendar();
             break;
         case 'drugs.html':
-            initializeDrugs();
+            try {
+                if (typeof initializeDrugs === 'function') {
+                    initializeDrugs();
+                } else {
+                    console.log('ℹ initializeDrugs function not found, skipping');
+                }
+            } catch (error) {
+                console.error(' Error initializing drugs page:', error);
+            }
             break;
         case 'chat.html':
             initializeChat();
@@ -204,7 +202,7 @@ function initializePageComponents() {
             initializeAdmin();
             break;
         default:
-            console.log('ℹ️ Không có component đặc biệt cho trang này');
+            console.log('ℹ Không có component đặc biệt cho trang này');
     }
 }
 
@@ -212,7 +210,7 @@ function initializePageComponents() {
  * Thiết lập global event listeners
  */
 function setupGlobalEventListeners() {
-    console.log('🎯 Thiết lập global event listeners...');
+    console.log(' Thiết lập global event listeners...');
     
     // Window resize handler
     window.addEventListener('resize', debounce(handleWindowResize, 250));
@@ -232,7 +230,7 @@ function setupGlobalEventListeners() {
  * Khởi tạo Bootstrap components
  */
 function initializeBootstrapComponents() {
-    console.log('🎨 Khởi tạo Bootstrap components...');
+    console.log(' Khởi tạo Bootstrap components...');
     
     // Initialize tooltips
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -257,7 +255,7 @@ function initializeBootstrapComponents() {
  * Khởi tạo theme
  */
 function initializeTheme() {
-    console.log('🎨 Khởi tạo theme...');
+    console.log(' Khởi tạo theme...');
     
     // Lấy theme từ localStorage hoặc sử dụng default
     const savedTheme = localStorage.getItem('theme') || 'light';
@@ -300,17 +298,17 @@ function toggleTheme() {
  * Thiết lập error handling
  */
 function setupErrorHandling() {
-    console.log('🛡️ Thiết lập error handling...');
+    console.log(' Thiết lập error handling...');
     
     // Global error handler
     window.addEventListener('error', function(event) {
-        console.error('❌ Global error:', event.error);
+        console.error(' Global error:', event.error);
         showGlobalError('Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.');
     });
     
     // Unhandled promise rejection handler
     window.addEventListener('unhandledrejection', function(event) {
-        console.error('❌ Unhandled promise rejection:', event.reason);
+        console.error(' Unhandled promise rejection:', event.reason);
         showGlobalError('Lỗi kết nối. Vui lòng kiểm tra internet và thử lại.');
     });
 }
@@ -319,8 +317,6 @@ function setupErrorHandling() {
  * Cập nhật giao diện user
  */
 function updateUserInterface() {
-    if (typeof getCurrentUser !== 'function') return;
-    
     const user = getCurrentUser();
     if (!user) return;
     
@@ -338,19 +334,13 @@ function updateUserInterface() {
 }
 
 /**
- * Hiển thị các tính năng admin
+ * Hiển thị admin features
  */
 function showAdminFeatures() {
-    if (typeof getCurrentUser !== 'function') return;
-    
     const user = getCurrentUser();
     if (!user || user.role !== 'admin') return;
     
-    // Hiển thị admin nav item
-    const adminNavItem = document.getElementById('adminNavItem');
-    if (adminNavItem) {
-        adminNavItem.style.display = 'block';
-    }
+    // Admin nav item removed from navbar - admin panel now in chatbox widget only
     
     // Hiển thị admin buttons
     const adminButtons = document.querySelectorAll('.admin-only');
@@ -363,7 +353,7 @@ function showAdminFeatures() {
  * Xử lý window resize
  */
 function handleWindowResize() {
-    console.log('📱 Window resized:', window.innerWidth, 'x', window.innerHeight);
+    console.log(' Window resized:', window.innerWidth, 'x', window.innerHeight);
     
     // Update mobile menu
     if (window.innerWidth >= 992) {
@@ -381,7 +371,7 @@ function handleWindowResize() {
  * Xử lý online status
  */
 function handleOnlineStatus() {
-    console.log('🌐 Đã kết nối internet');
+    console.log(' Đã kết nối internet');
     showGlobalNotification('Đã kết nối internet', 'success');
 }
 
@@ -389,7 +379,7 @@ function handleOnlineStatus() {
  * Xử lý offline status
  */
 function handleOfflineStatus() {
-    console.log('📴 Mất kết nối internet');
+    console.log(' Mất kết nối internet');
     showGlobalNotification('Mất kết nối internet. Một số tính năng có thể không hoạt động.', 'warning');
 }
 
@@ -398,7 +388,7 @@ function handleOfflineStatus() {
  */
 function handleBeforeUnload(event) {
     // Có thể thêm logic lưu dữ liệu trước khi rời trang
-    console.log('🚪 Đang rời khỏi trang...');
+    console.log(' Đang rời khỏi trang...');
 }
 
 /**
@@ -553,7 +543,7 @@ async function copyToClipboard(text) {
         showGlobalNotification('Đã sao chép vào clipboard', 'success');
         return true;
     } catch (err) {
-        console.error('❌ Lỗi copy to clipboard:', err);
+        console.error(' Lỗi copy to clipboard:', err);
         showGlobalNotification('Không thể sao chép', 'danger');
         return false;
     }
@@ -641,7 +631,7 @@ async function apiRequest(url, options = {}) {
         
         return data;
     } catch (error) {
-        console.error('❌ API request error:', error);
+        console.error(' API request error:', error);
         throw error;
     }
 }
@@ -663,3 +653,50 @@ window.mainModule = {
     debounce,
     throttle
 };
+
+// ============================================================================
+// INITIALIZE FUNCTIONS - Stub functions for page-specific initialization
+// ============================================================================
+
+// These functions will be defined in their respective page JS files
+// If the specific JS file is not loaded, these stubs prevent errors
+
+function initializeDashboard() {
+    console.log('ℹ Dashboard initialization - using default stub');
+    // Actual implementation in dashboard.js
+}
+
+function initializePredict() {
+    console.log('ℹ Predict initialization - using default stub');
+    // Actual implementation in predict.js
+}
+
+function initializeCalendar() {
+    console.log('ℹ Calendar initialization - using default stub');
+    // Actual implementation in calendar.js
+}
+
+function initializeDrugs() {
+    console.log('ℹ Drugs initialization - using default stub');
+    // Actual implementation in drugs.js
+}
+
+function initializeChat() {
+    console.log('ℹ Chat initialization - using default stub');
+    // Actual implementation in chat.js
+}
+
+function initializeAdmin() {
+    console.log('ℹ Admin initialization - using default stub');
+    // Actual implementation in admin.js
+}
+
+// Make initialize functions available globally
+window.initializeDashboard = initializeDashboard;
+window.initializePredict = initializePredict;
+window.initializeCalendar = initializeCalendar;
+window.initializeDrugs = initializeDrugs;
+window.initializeChat = initializeChat;
+window.initializeAdmin = initializeAdmin;
+
+console.log(' Main.js fully loaded with initialize stubs');

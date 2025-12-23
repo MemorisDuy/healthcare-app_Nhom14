@@ -1,0 +1,62 @@
+/* ===========================================
+   CHAT SCROLL FORCE - Override tất cả
+   Load sau cùng để override mọi CSS khác
+   =========================================== */
+
+/* Override .card overflow: hidden cho chat container */
+.chat-container,
+.chat-container.card,
+.chat-container.shadow,
+.chat-container.card.shadow,
+.card.chat-container,
+.shadow.chat-container,
+.card.shadow.chat-container,
+div.chat-container.card.shadow {
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: calc(100vh - 120px) !important;
+  position: relative !important;
+}
+
+/* Force chat messages to be visible */
+.chat-messages,
+.chat-container .chat-messages,
+#chatMessages,
+.chat-container #chatMessages {
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  max-height: none !important;
+  height: auto !important;
+  min-height: 300px !important;
+  flex: 0 1 auto !important;
+}
+
+/* Ẩn scrollbar của chat-messages */
+.chat-messages::-webkit-scrollbar,
+#chatMessages::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Đảm bảo body và html scroll được */
+html, body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+}
+
+/* Đảm bảo container cha không chặn */
+main.main-content,
+.container-fluid,
+.row,
+.col-lg-8,
+.mx-auto {
+  overflow: visible !important;
+  height: auto !important;
+}
+

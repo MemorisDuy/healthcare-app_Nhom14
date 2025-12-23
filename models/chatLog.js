@@ -147,10 +147,10 @@ const deleteChatLog = async (logId) => {
  */
 const getChatLogsByUser = async (userId, page = 1, limit = 10) => {
   try {
-    // Đảm bảo page và limit là số nguyên
-    page = parseInt(page) || 1;
-    limit = parseInt(limit) || 10;
-    const offset = (page - 1) * limit;
+    // Validate và sanitize parameters
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor((safePage - 1) * safeLimit);
 
     // Lấy tổng số records
     const [countResult] = await db.execute(
@@ -159,30 +159,30 @@ const getChatLogsByUser = async (userId, page = 1, limit = 10) => {
     );
     const total = countResult[0].total;
 
-    // Lấy danh sách chat logs - dùng query thay vì execute để tránh lỗi LIMIT
-    const [rows] = await db.query(
+    // Lấy danh sách chat logs
+    const [rows] = await db.execute(
       `SELECT c.*, u.username, u.email
        FROM chat_logs c
        LEFT JOIN users u ON c.user_id = u.user_id
        WHERE c.user_id = ?
        ORDER BY c.date DESC
-       LIMIT ${limit} OFFSET ${offset}`,
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
       [userId]
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy chat logs của user thành công: ${rows.length} chat logs (trang ${page}/${totalPages})`);
+    logger.info(`Lấy chat logs của user thành công: ${rows.length} chat logs (trang ${safePage}/${totalPages})`);
 
     return {
       chatLogs: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
@@ -195,12 +195,14 @@ const getChatLogsByUser = async (userId, page = 1, limit = 10) => {
  * Lấy tất cả chat logs với phân trang
  * @param {number} page - Trang hiện tại
  * @param {number} limit - Số lượng per page
- * @param {string} search - Tìm kiếm theo query hoặc response 
+ * @param {string} search - Tìm kiếm theo query hoặc response (optional)
  * @returns {Promise<Object>} Danh sách chat logs và thông tin phân trang
  */
 const getAllChatLogs = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.floor((safePage - 1) * safeLimit);
     let whereClause = '';
     let queryParams = [];
 
@@ -226,23 +228,23 @@ const getAllChatLogs = async (page = 1, limit = 10, search = null) => {
        LEFT JOIN users u ON c.user_id = u.user_id
        ${whereClause}
        ORDER BY c.date DESC
-       LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+       LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+      queryParams
     );
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / safeLimit);
 
-    logger.info(`Lấy danh sách chat logs thành công: ${rows.length} chat logs (trang ${page}/${totalPages})`);
+    logger.info(`Lấy danh sách chat logs thành công: ${rows.length} chat logs (trang ${safePage}/${totalPages})`);
 
     return {
       chatLogs: rows,
       pagination: {
-        currentPage: page,
+        currentPage: safePage,
         totalPages,
         totalItems: total,
-        itemsPerPage: limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
+        itemsPerPage: safeLimit,
+        hasNextPage: safePage < totalPages,
+        hasPrevPage: safePage > 1
       }
     };
   } catch (err) {
@@ -255,7 +257,7 @@ const getAllChatLogs = async (page = 1, limit = 10, search = null) => {
  * Lấy chat logs theo khoảng thời gian
  * @param {Date} startDate - Ngày bắt đầu
  * @param {Date} endDate - Ngày kết thúc
- * @param {number} userId - ID của user 
+ * @param {number} userId - ID của user (optional)
  * @returns {Promise<Array>} Danh sách chat logs
  */
 const getChatLogsByDateRange = async (startDate, endDate, userId = null) => {
@@ -348,14 +350,15 @@ const getChatLogStats = async () => {
  */
 const searchChatLogs = async (searchTerm, limit = 20) => {
   try {
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 20));
     const [rows] = await db.execute(
       `SELECT c.*, u.username, u.email
        FROM chat_logs c
        LEFT JOIN users u ON c.user_id = u.user_id
        WHERE c.query LIKE ? OR c.response LIKE ? OR u.username LIKE ?
        ORDER BY c.date DESC
-       LIMIT ?`,
-      [`%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`, limit]
+       LIMIT ${safeLimit}`,
+      [`%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`]
     );
 
     logger.info(`Tìm kiếm chat logs thành công: ${rows.length} kết quả cho "${searchTerm}"`);
@@ -373,13 +376,14 @@ const searchChatLogs = async (searchTerm, limit = 20) => {
  */
 const getRecentChatLogs = async (limit = 10) => {
   try {
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
     const [rows] = await db.execute(
       `SELECT c.*, u.username, u.email
        FROM chat_logs c
        LEFT JOIN users u ON c.user_id = u.user_id
        ORDER BY c.date DESC
-       LIMIT ?`,
-      [limit]
+       LIMIT ${safeLimit}`,
+      []
     );
 
     logger.info(`Lấy chat logs gần đây thành công: ${rows.length} chat logs`);
@@ -391,7 +395,7 @@ const getRecentChatLogs = async (limit = 10) => {
 };
 
 /**
- * Xóa chat logs cũ 
+ * Xóa chat logs cũ (older than specified days)
  * @param {number} days - Số ngày
  * @returns {Promise<number>} Số lượng chat logs đã xóa
  */
@@ -410,26 +414,6 @@ const deleteOldChatLogs = async (days = 90) => {
   }
 };
 
-/**
- * Xóa tất cả chat logs của một user
- * @param {number} userId - ID của user
- * @returns {Promise<number>} Số lượng chat logs đã xóa
- */
-const deleteChatLogsByUserId = async (userId) => {
-  try {
-    const [result] = await db.execute(
-      'DELETE FROM chat_logs WHERE user_id = ?',
-      [userId]
-    );
-
-    logger.info(`Xóa lịch sử chat thành công cho user ${userId}: ${result.affectedRows} logs đã xóa`);
-    return result.affectedRows;
-  } catch (err) {
-    logger.error(`Lỗi xóa lịch sử chat cho user ${userId}: ${err.message}`);
-    throw err;
-  }
-};
-
 module.exports = {
   createChatLog,
   getChatLogById,
@@ -441,6 +425,5 @@ module.exports = {
   getChatLogStats,
   searchChatLogs,
   getRecentChatLogs,
-  deleteOldChatLogs,
-  deleteChatLogsByUserId
+  deleteOldChatLogs
 };

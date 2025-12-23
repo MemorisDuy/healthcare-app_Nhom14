@@ -1,0 +1,623 @@
+/* Dashboard Responsive Styles for Healthcare App */
+/* Optimized for all devices from mobile to 1920x1080 desktop */
+
+/* ===================================
+   MOBILE SMALL (320px - 575px)
+   =================================== */
+@media (max-width: 575px) {
+  /* Hero Banner */
+  .hero-banner {
+    height: 350px !important;
+    margin-top: 56px !important;
+  }
+  
+  .hero-content {
+    width: 95% !important;
+    padding: 10px !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+  
+  .hero-content > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    align-items: center;
+  }
+  
+  .hero-content h1 { 
+    font-size: 1.3rem !important;
+    margin-bottom: 0.5rem !important;
+    line-height: 1.2 !important;
+    padding: 0 10px;
+  }
+  
+  .hero-content p { 
+    font-size: 0.85rem !important;
+    margin-bottom: 1rem !important;
+    line-height: 1.3 !important;
+    padding: 0 10px;
+  }
+  
+  .hero-btn {
+    padding: 12px 20px !important;
+    font-size: 0.85rem !important;
+    margin: 3px auto !important;
+    display: block !important;
+    width: 85% !important;
+    max-width: 250px !important;
+    min-width: unset !important;
+  }
+  
+  /* Sections */
+  .features-section,
+  .guide-section,
+  .stats-section,
+  .cta-section {
+    padding: 40px 15px !important;
+  }
+  
+  .features-section .container,
+  .guide-section .container,
+  .cta-section .container {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+  }
+  
+  .section-title { 
+    margin-bottom: 40px !important;
+  }
+  
+  .section-title h2 { 
+    font-size: 1.5rem !important;
+    margin-bottom: 10px !important;
+    padding: 0 10px;
+  }
+  
+  .section-title p { 
+    font-size: 0.95rem !important;
+    padding: 0 10px;
+  }
+  
+  /* Feature Cards */
+  .features-section .row {
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+  }
+  
+  .features-section .col-md-4 {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    margin-bottom: 20px !important;
+  }
+  
+  .feature-card {
+    padding: 25px 18px !important;
+    margin-bottom: 0 !important;
+  }
+  
+  .feature-icon {
+    width: 65px !important;
+    height: 65px !important;
+    font-size: 2.2rem !important;
+    margin-bottom: 18px !important;
+  }
+  
+  .feature-card h3 { 
+    font-size: 1.15rem !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .feature-card p { 
+    font-size: 0.88rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: 18px !important;
+  }
+  
+  .feature-btn {
+    padding: 10px !important;
+    font-size: 0.9rem !important;
+  }
+  
+  /* Guide Steps */
+  .guide-step { 
+    padding: 25px 15px !important;
+    margin-bottom: 50px !important;
+  }
+  
+  .guide-step .row {
+    margin: 0 !important;
+  }
+  
+  .guide-step .col-md-8,
+  .guide-step .col-md-4 {
+    padding: 0 !important;
+    margin-bottom: 20px;
+  }
+  
+  .step-number { 
+    width: 45px !important;
+    height: 45px !important;
+    font-size: 1.3rem !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    top: -22px !important;
+  }
+  
+  .guide-step h4 { 
+    font-size: 1.1rem !important;
+    text-align: center;
+    margin-top: 30px !important;
+    margin-bottom: 15px !important;
+  }
+  
+  .guide-step p { 
+    font-size: 0.95rem !important;
+    text-align: center;
+    margin-bottom: 15px !important;
+  }
+  
+  .guide-step ul { 
+    text-align: left;
+    max-width: 90%;
+    margin: 0 auto;
+  }
+  
+  .guide-step ul li { 
+    font-size: 0.9rem !important;
+    padding: 6px 0 !important;
+    line-height: 1.5 !important;
+  }
+  
+  .guide-image,
+  .guide-icon-wrapper {
+    margin: 20px auto !important;
+    max-height: 180px !important;
+    width: 100% !important;
+    max-width: 200px !important;
+  }
+  
+  .guide-icon-wrapper {
+    width: 150px !important;
+    height: 150px !important;
+  }
+  
+  .guide-icon-wrapper i {
+    font-size: 70px !important;
+  }
+  
+  /* Stats */
+  .stats-number { 
+    font-size: 2rem !important;
+  }
+  
+  .stats-label { 
+    font-size: 1rem !important;
+  }
+  
+  .stats-card {
+    padding: 20px !important;
+  }
+  
+  /* CTA */
+  .cta-section {
+    text-align: center !important;
+  }
+  
+  .cta-section h2 { 
+    font-size: 1.6rem !important;
+    margin-bottom: 15px !important;
+    padding: 0 15px;
+  }
+  
+  .cta-section p { 
+    font-size: 0.95rem !important;
+    margin-bottom: 30px !important;
+    padding: 0 15px;
+  }
+  
+  .cta-btn { 
+    padding: 14px 35px !important;
+    font-size: 1rem !important;
+    width: auto !important;
+    max-width: 90% !important;
+  }
+  
+  /* Footer */
+  footer {
+    padding: 25px 15px !important;
+    font-size: 0.85rem !important;
+  }
+  
+  footer p {
+    margin-bottom: 8px !important;
+  }
+}
+
+/* ===================================
+   MOBILE MEDIUM (576px - 767px)
+   =================================== */
+@media (min-width: 576px) and (max-width: 767px) {
+  .hero-banner {
+    height: 400px !important;
+    margin-top: 56px !important;
+  }
+  
+  .hero-content {
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+  
+  .hero-content > div {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+  }
+  
+  .hero-content h1 { 
+    font-size: 1.6rem !important;
+    width: 100%;
+  }
+  
+  .hero-content p { 
+    font-size: 1rem !important;
+    width: 100%;
+  }
+  
+  .hero-btn {
+    padding: 12px 25px !important;
+    font-size: 0.95rem !important;
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 180px !important;
+    margin: 5px !important;
+  }
+  
+  .section-title h2 { 
+    font-size: 1.8rem !important;
+  }
+  
+  .features-section,
+  .guide-section,
+  .stats-section,
+  .cta-section {
+    padding: 50px 0 !important;
+  }
+  
+  .stats-number { 
+    font-size: 2.5rem !important;
+  }
+  
+  .guide-step { 
+    padding: 25px !important;
+    margin-bottom: 40px !important;
+  }
+  
+  .step-number { 
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 1.5rem !important;
+    left: 25px !important;
+    transform: none !important;
+  }
+  
+  .guide-step h4 {
+    text-align: left;
+  }
+}
+
+/* ===================================
+   TABLET (768px - 991px)
+   =================================== */
+@media (min-width: 768px) and (max-width: 991px) {
+  .hero-banner {
+    height: 450px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 2.5rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 1.2rem !important;
+  }
+  
+  .section-title h2 { 
+    font-size: 2rem !important;
+  }
+  
+  .features-section,
+  .guide-section,
+  .stats-section,
+  .cta-section {
+    padding: 60px 0 !important;
+  }
+  
+  .stats-number { 
+    font-size: 3rem !important;
+  }
+  
+  .feature-icon {
+    width: 80px !important;
+    height: 80px !important;
+    font-size: 2.8rem !important;
+  }
+  
+  .step-number {
+    left: 30px !important;
+  }
+}
+
+/* ===================================
+   DESKTOP SMALL (992px - 1199px)
+   =================================== */
+@media (min-width: 992px) and (max-width: 1199px) {
+  .hero-banner {
+    height: 550px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 3rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 1.3rem !important;
+  }
+  
+  .section-title h2 { 
+    font-size: 2.2rem !important;
+  }
+  
+  .step-number {
+    left: 40px !important;
+  }
+}
+
+/* ===================================
+   DESKTOP MEDIUM (1200px - 1399px)
+   =================================== */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .hero-banner {
+    height: 600px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 3.2rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 1.35rem !important;
+  }
+  
+  .container {
+    max-width: 1140px !important;
+  }
+}
+
+/* ===================================
+   DESKTOP LARGE (1400px - 1919px)
+   =================================== */
+@media (min-width: 1400px) and (max-width: 1919px) {
+  .hero-banner {
+    height: 650px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 3.5rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 1.4rem !important;
+  }
+  
+  .container {
+    max-width: 1320px !important;
+  }
+}
+
+/* ===================================
+   DESKTOP EXTRA LARGE (1920px+)
+   Optimized for 1920x1080
+   =================================== */
+@media (min-width: 1920px) {
+  .hero-banner {
+    height: 700px !important;
+  }
+  
+  .hero-banner img {
+    object-fit: contain !important;
+  }
+  
+  .hero-content { 
+    max-width: 1200px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 4rem !important;
+    margin-bottom: 2rem !important;
+    letter-spacing: -0.5px;
+  }
+  
+  .hero-content p { 
+    font-size: 1.6rem !important;
+    margin-bottom: 3rem !important;
+    line-height: 1.6;
+  }
+  
+  .hero-btn {
+    padding: 18px 50px !important;
+    font-size: 1.2rem !important;
+    margin: 0 15px !important;
+  }
+  
+  .container {
+    max-width: 1600px !important;
+  }
+  
+  .section-title h2 { 
+    font-size: 3rem !important;
+  }
+  
+  .section-title p { 
+    font-size: 1.4rem !important;
+  }
+  
+  .feature-card {
+    padding: 50px 40px !important;
+  }
+  
+  .feature-icon {
+    width: 100px !important;
+    height: 100px !important;
+    font-size: 3.5rem !important;
+    margin-bottom: 30px !important;
+  }
+  
+  .feature-card h3 { 
+    font-size: 1.7rem !important;
+  }
+  
+  .feature-card p { 
+    font-size: 1.1rem !important;
+    line-height: 1.7;
+  }
+  
+  .guide-step {
+    padding: 50px !important;
+  }
+  
+  .step-number {
+    width: 70px !important;
+    height: 70px !important;
+    font-size: 2rem !important;
+    left: 50px !important;
+  }
+  
+  .guide-step h4 { 
+    font-size: 1.6rem !important;
+  }
+  
+  .guide-step p { 
+    font-size: 1.15rem !important;
+    line-height: 1.8;
+  }
+  
+  .guide-step ul li { 
+    font-size: 1.1rem !important;
+    padding: 10px 0 !important;
+  }
+  
+  .stats-number { 
+    font-size: 4rem !important;
+  }
+  
+  .stats-label { 
+    font-size: 1.4rem !important;
+  }
+  
+  .stats-card {
+    padding: 40px !important;
+  }
+  
+  .cta-section h2 { 
+    font-size: 3rem !important;
+  }
+  
+  .cta-section p { 
+    font-size: 1.4rem !important;
+  }
+  
+  .cta-btn {
+    padding: 20px 60px !important;
+    font-size: 1.3rem !important;
+  }
+}
+
+/* ===================================
+   ULTRA WIDE (2560px+)
+   =================================== */
+@media (min-width: 2560px) {
+  .hero-banner {
+    height: 900px !important;
+  }
+  
+  .container {
+    max-width: 2000px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 5rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 2rem !important;
+  }
+}
+
+/* ===================================
+   VERY SMALL SCREENS (< 320px)
+   =================================== */
+@media (max-width: 320px) {
+  .hero-banner {
+    height: 300px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 1.2rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 0.8rem !important;
+  }
+  
+  .hero-btn {
+    padding: 8px 20px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* ===================================
+   LANDSCAPE MODE (Mobile)
+   =================================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-banner {
+    height: 400px !important;
+  }
+  
+  .hero-content h1 { 
+    font-size: 1.5rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .hero-content p { 
+    font-size: 0.9rem !important;
+    margin-bottom: 1rem !important;
+  }
+  
+  .hero-btn {
+    padding: 8px 25px !important;
+    font-size: 0.9rem !important;
+  }
+}
+
+/* ===================================
+   PRINT STYLES
+   =================================== */
+@media print {
+  .navbar,
+  .hero-btn,
+  .feature-btn,
+  .cta-btn,
+  footer {
+    display: none !important;
+  }
+  
+  .hero-banner {
+    height: auto !important;
+    page-break-after: always;
+  }
+}

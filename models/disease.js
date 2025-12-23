@@ -165,12 +165,12 @@ const deleteDisease = async (diseaseId) => {
  * Lấy tất cả diseases với phân trang
  * @param {number} page - Trang hiện tại
  * @param {number} limit - Số lượng per page
- * @param {string} search - Tìm kiếm theo tên hoặc ICD code 
+ * @param {string} search - Tìm kiếm theo tên hoặc ICD code (optional)
  * @returns {Promise<Object>} Danh sách diseases và thông tin phân trang
  */
 const getAllDiseases = async (page = 1, limit = 10, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    const offset = Math.floor(Math.floor((page - 1) * limit));
     let whereClause = '';
     let queryParams = [];
 
@@ -188,8 +188,8 @@ const getAllDiseases = async (page = 1, limit = 10, search = null) => {
 
     // Lấy danh sách diseases
     const [rows] = await db.execute(
-      `SELECT * FROM diseases ${whereClause} ORDER BY name ASC LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
+      `SELECT * FROM diseases ${whereClause} ORDER BY name ASC LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      queryParams
     );
 
     const totalPages = Math.ceil(total / limit);
@@ -238,7 +238,7 @@ const searchDiseases = async (searchTerm, limit = 20) => {
 };
 
 /**
- * Lấy danh sách tất cả diseases
+ * Lấy danh sách tất cả diseases (không phân trang)
  * @returns {Promise<Array>} Danh sách tất cả diseases
  */
 const getAllDiseasesList = async () => {
@@ -300,8 +300,11 @@ const getDiseaseStats = async () => {
  */
 const findDiseasesByName = async (name, limit = 10) => {
   try {
-    const [rows] = await db.execute(
-      `SELECT * FROM diseases 
+    // Đảm bảo limit là số nguyên an toàn
+    const safeLimit = Math.max(1, Math.min(parseInt(limit) || 10, 100));
+    
+    // Sử dụng template string thay vì placeholder cho LIMIT
+    const query = `SELECT * FROM diseases 
        WHERE name LIKE ? OR name LIKE ? OR name LIKE ?
        ORDER BY 
          CASE 
@@ -311,15 +314,17 @@ const findDiseasesByName = async (name, limit = 10) => {
            ELSE 4
          END,
          name ASC
-       LIMIT ?`,
+       LIMIT ${safeLimit}`;
+    
+    const [rows] = await db.execute(
+      query,
       [
         `%${name}%`,           // Chứa tên
         `${name}%`,            // Bắt đầu bằng tên
         `%${name}`,            // Kết thúc bằng tên
         name,                  // Chính xác
         `${name}%`,            // Bắt đầu bằng tên
-        `%${name}`,            // Kết thúc bằng tên
-        limit
+        `%${name}`             // Kết thúc bằng tên
       ]
     );
 
@@ -334,7 +339,7 @@ const findDiseasesByName = async (name, limit = 10) => {
 /**
  * Kiểm tra disease đã tồn tại chưa
  * @param {string} name - Tên bệnh
- * @param {string} icdCode - Mã ICD 
+ * @param {string} icdCode - Mã ICD (optional)
  * @returns {Promise<boolean>} True nếu đã tồn tại
  */
 const isDiseaseExists = async (name, icdCode = null) => {

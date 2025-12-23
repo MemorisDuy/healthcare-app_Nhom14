@@ -1,0 +1,91 @@
+<!-- ===================================
+     MODERN NAVBAR COMPONENT
+     Beautiful, responsive, uniform design
+     =================================== -->
+<nav class="modern-navbar navbar-expand-lg">
+  <div class="navbar-container">
+    <!-- Left: Brand Logo -->
+    <div class="navbar-brand-section">
+      <a href="dashboard.html" class="navbar-brand-modern">
+        <i class="fas fa-hospital-alt"></i>
+        <span class="brand-text">Healthcare App</span>
+      </a>
+    </div>
+
+    <!-- Center: Main Navigation -->
+    <div class="navbar-menu-section">
+      <ul class="navbar-menu">
+        <li class="menu-item">
+          <a href="dashboard.html" class="menu-link" data-page="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Trang chủ</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="predict.html" class="menu-link" data-page="predict">
+            <i class="fas fa-brain"></i>
+            <span>Dự đoán bệnh</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="calendar.html" class="menu-link" data-page="calendar">
+            <i class="fas fa-calendar-check"></i>
+            <span>Lịch hẹn</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="drugs.html" class="menu-link" data-page="drugs">
+            <i class="fas fa-pills"></i>
+            <span>Tra cứu thuốc</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="chat.html" class="menu-link" data-page="chat">
+            <i class="fas fa-robot"></i>
+            <span>Chatbot</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="community.html" class="menu-link" data-page="community">
+            <i class="fas fa-users"></i>
+            <span>Cộng Đồng</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right: User Section -->
+    <div class="navbar-user-section">
+      <div class="user-profile" id="userProfileDropdown">
+        <div class="user-info">
+          <i class="fas fa-user-circle user-icon"></i>
+          <span class="user-name" id="userDisplayName">User</span>
+          <span class="user-badge" id="userRoleBadge"></span>
+        </div>
+        <div class="user-dropdown-menu" id="userDropdownMenu">
+          <a href="#" class="dropdown-item" id="profileLink">
+            <i class="fas fa-user"></i>
+            <span>Hồ sơ cá nhân</span>
+          </a>
+          <a href="#" class="dropdown-item" id="settingsLink">
+            <i class="fas fa-cog"></i>
+            <span>Cài đặt</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item logout-item" id="logoutLink">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Đăng xuất</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+

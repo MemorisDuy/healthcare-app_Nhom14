@@ -6,10 +6,10 @@ dotenv.config();
 /**
  * Tạo JWT token cho user
  * @param {Object} payload - Thông tin user (id, username, role)
- * @param {string} expiresIn - Thời gian hết hạn (mặc định: 7d)
+ * @param {string} expiresIn - Thời gian hết hạn (mặc định: 30d)
  * @returns {string} JWT token
  */
-const generateToken = (payload, expiresIn = '7d') => {
+const generateToken = (payload, expiresIn = '30d') => {
   try {
     return jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: expiresIn,

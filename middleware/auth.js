@@ -1,7 +1,6 @@
 /**
  * AUTHENTICATION MIDDLEWARE
  * Middleware xử lý xác thực và phân quyền
- * Tác giả: Nguyễn Ngọc Duy
  */
 
 const jwt = require('jsonwebtoken');
@@ -55,7 +54,10 @@ const authMiddleware = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
     // Thêm thông tin user vào request object
-    req.user = decoded;
+    req.user = {
+        ...decoded,
+        user_id: decoded.id // Thêm user_id để tương thích với database
+    };
     
     logger.info(`User ${decoded.id} (${decoded.role}) đã xác thực thành công từ IP: ${req.ip}`);
     
@@ -67,10 +69,13 @@ const authMiddleware = async (req, res, next) => {
 
     // Xử lý các loại lỗi JWT khác nhau
     if (err.name === 'TokenExpiredError') {
+      logger.warn(`Token hết hạn từ IP ${req.ip}: ${err.message}`);
       return res.status(401).json({
         success: false,
         error: 'Token đã hết hạn',
-        message: 'Vui lòng đăng nhập lại'
+        message: 'Vui lòng đăng nhập lại',
+        code: 'TOKEN_EXPIRED',
+        redirect: '/login' // Thêm thông tin redirect
       });
     }
 
@@ -117,7 +122,7 @@ const adminMiddleware = async (req, res, next) => {
 
     // Kiểm tra role admin
     if (req.user.role !== 'admin') {
-      logger.warn(`User ${req.user.id} (${req.user.role}) cố gắng truy cập admin từ IP: ${req.ip}`);
+      logger.warn(`User ${req.user.user_id} (${req.user.role}) cố gắng truy cập admin từ IP: ${req.ip}`);
       return res.status(403).json({
         success: false,
         error: 'Không có quyền truy cập',
@@ -125,7 +130,7 @@ const adminMiddleware = async (req, res, next) => {
       });
     }
 
-    logger.info(`Admin ${req.user.id} truy cập thành công từ IP: ${req.ip}`);
+    logger.info(`Admin ${req.user.user_id} truy cập thành công từ IP: ${req.ip}`);
     next();
     
   } catch (err) {
@@ -156,7 +161,7 @@ const doctorMiddleware = async (req, res, next) => {
 
     // Kiểm tra role doctor hoặc admin
     if (!['admin', 'doctor'].includes(req.user.role)) {
-      logger.warn(`User ${req.user.id} (${req.user.role}) cố gắng truy cập chức năng bác sĩ từ IP: ${req.ip}`);
+      logger.warn(`User ${req.user.user_id} (${req.user.role}) cố gắng truy cập chức năng bác sĩ từ IP: ${req.ip}`);
       return res.status(403).json({
         success: false,
         error: 'Không có quyền truy cập',
@@ -164,7 +169,7 @@ const doctorMiddleware = async (req, res, next) => {
       });
     }
 
-    logger.info(`Doctor/Admin ${req.user.id} (${req.user.role}) truy cập thành công từ IP: ${req.ip}`);
+    logger.info(`Doctor/Admin ${req.user.user_id} (${req.user.role}) truy cập thành công từ IP: ${req.ip}`);
     next();
     
   } catch (err) {
@@ -195,7 +200,7 @@ const patientMiddleware = async (req, res, next) => {
 
     // Kiểm tra role patient hoặc admin
     if (!['admin', 'patient'].includes(req.user.role)) {
-      logger.warn(`User ${req.user.id} (${req.user.role}) cố gắng truy cập chức năng bệnh nhân từ IP: ${req.ip}`);
+      logger.warn(`User ${req.user.user_id} (${req.user.role}) cố gắng truy cập chức năng bệnh nhân từ IP: ${req.ip}`);
       return res.status(403).json({
         success: false,
         error: 'Không có quyền truy cập',
@@ -203,7 +208,7 @@ const patientMiddleware = async (req, res, next) => {
       });
     }
 
-    logger.info(`Patient/Admin ${req.user.id} (${req.user.role}) truy cập thành công từ IP: ${req.ip}`);
+    logger.info(`Patient/Admin ${req.user.user_id} (${req.user.role}) truy cập thành công từ IP: ${req.ip}`);
     next();
     
   } catch (err) {
@@ -230,7 +235,7 @@ const resourceAccessMiddleware = (resourceType) => {
         });
       }
 
-      const userId = req.user.id;
+      const userId = req.user.user_id;
       const userRole = req.user.role;
       const resourceId = req.params.id || req.params.userId || req.params.patientId;
 

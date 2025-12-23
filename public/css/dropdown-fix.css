@@ -1,0 +1,58 @@
+/* ===========================================
+   DROPDOWN FIX - Đảm bảo text hiển thị
+   =========================================== */
+
+/* Đảm bảo span trong dropdown-item luôn hiển thị */
+.user-dropdown-menu .dropdown-item span,
+.dropdown-item span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #333 !important;
+  font-size: 0.9rem !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* Hover state cho text */
+.user-dropdown-menu .dropdown-item:hover span,
+.dropdown-item:hover span {
+  color: #667eea !important;
+}
+
+/* Logout item text color */
+.user-dropdown-menu .dropdown-item.logout-item span,
+.dropdown-item.logout-item span {
+  color: #dc2626 !important;
+}
+
+.user-dropdown-menu .dropdown-item.logout-item:hover span,
+.dropdown-item.logout-item:hover span {
+  color: #dc2626 !important;
+}
+
+/* Đảm bảo dropdown-item có đủ width để hiển thị text */
+.user-dropdown-menu {
+  min-width: 220px !important;
+  width: auto !important;
+}
+
+.user-dropdown-menu .dropdown-item {
+  min-width: 200px !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+}
+
+/* Mobile fixes */
+@media (max-width: 991.98px) {
+  .user-dropdown-menu .dropdown-item span,
+  .dropdown-item span {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+

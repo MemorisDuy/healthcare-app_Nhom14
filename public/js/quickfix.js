@@ -34,6 +34,14 @@
         // Fix 5: Tự động xử lý token hết hạn
         setupTokenExpirationHandler();
         
+        // Fix 6: Force add badge với delay
+        setTimeout(forceAddBadge, 500);
+        setTimeout(forceAddBadge, 1000);
+        setTimeout(forceAddBadge, 2000);
+        
+        // Fix 7: Fix Bootstrap dropdown
+        setTimeout(fixBootstrapDropdown, 500);
+        
         console.log('Quick fixes applied');
     }
     
@@ -71,8 +79,9 @@
         localStorage.removeItem('refreshToken');
         sessionStorage.clear();
         
-        // Chuyển hướng về trang xóa token
-        window.location.href = 'clear-expired-token.html';
+        // Chuyển hướng về trang login với thông báo
+        alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+        window.location.href = 'index.html';
     }
     
     function setupLogoutButtons() {
@@ -103,7 +112,7 @@
     }
     
     function performLogout() {
-        console.log('🚪 Performing logout...');
+        console.log(' Performing logout...');
         
         try {
             // Clear all auth data
@@ -116,7 +125,7 @@
             localStorage.removeItem('refreshToken');
             sessionStorage.clear();
             
-            console.log('✅ Cleared all auth data');
+            console.log(' Cleared all auth data');
             
             // Show message
             if (hadToken) {
@@ -124,11 +133,11 @@
             }
             
             // Redirect
-            console.log('🔄 Redirecting to login page...');
+            console.log(' Redirecting to login page...');
             window.location.href = 'index.html';
             
         } catch (error) {
-            console.error('❌ Error during logout:', error);
+            console.error(' Error during logout:', error);
             alert('Lỗi khi đăng xuất: ' + error.message);
         }
     }
@@ -140,15 +149,17 @@
         try {
             const userData = localStorage.getItem('userData');
             if (userData) {
-                const user = JSON.parse(userData);
+                // eslint-disable-next-line no-unused-vars
+const user = JSON.parse(userData);
                 
-                // Update display name
+                // Update display name only (badge handled by auth.js)
                 const displayElements = document.querySelectorAll('#userDisplayName, .user-display-name');
                 displayElements.forEach(el => {
-                    el.textContent = user.name || user.username || 'User';
+                    const username = user.name || user.username || 'User';
+                    el.textContent = username;
                 });
                 
-                console.log('User display updated:', user.username);
+                console.log('User display updated:', user.username, 'Role:', user.role);
             }
         } catch (error) {
             console.error('Error updating user display:', error);
@@ -159,16 +170,17 @@
         try {
             const userData = localStorage.getItem('userData');
             if (userData) {
+                // eslint-disable-next-line no-unused-vars
                 const user = JSON.parse(userData);
                 
-                // Show admin menu if user is admin
-                if (user.role === 'admin') {
-                    const adminItems = document.querySelectorAll('#adminNavItem, .admin-only');
-                    adminItems.forEach(el => {
-                        el.classList.remove('d-none');
-                    });
-                    console.log('Admin menu visible');
-                }
+                // Show community menu for all users
+                const communityItems = document.querySelectorAll('#communityNavItem, .community-nav-item');
+                communityItems.forEach(el => {
+                    el.classList.remove('d-none');
+                });
+                console.log('Community menu visible for all users');
+                
+                // Admin menu removed from navbar - now available in chatbox widget only
             }
         } catch (error) {
             console.error('Error toggling admin menu:', error);
@@ -196,13 +208,87 @@
         }
     }
     
+    // Force add badge với nhiều lần thử
+    function forceAddBadge() {
+        try {
+            const userData = JSON.parse(localStorage.getItem('userData') || sessionStorage.getItem('userData'));
+            if (!userData || !userData.role) {
+                console.log(' Không có userData hoặc role');
+                return;
+            }
+            
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (!userDisplayName) {
+                console.log(' Chưa tìm thấy userDisplayName element');
+                return;
+            }
+            
+            // Xóa badge cũ nếu có
+            const existingBadge = userDisplayName.querySelector('.badge');
+            if (existingBadge) {
+                existingBadge.remove();
+            }
+            
+            // Cập nhật tên user (không thêm badge - badge được quản lý riêng từ auth.js)
+            const currentText = userDisplayName.textContent.trim();
+            userDisplayName.textContent = currentText;
+            console.log(' Cập nhật tên user thành công:', userData.role);
+        } catch (error) {
+            console.error(' Lỗi force add badge:', error);
+        }
+    }
+    
+    // Fix Bootstrap dropdown
+    function fixBootstrapDropdown() {
+        try {
+            const dropdownToggle = document.querySelector('.dropdown-toggle');
+            if (!dropdownToggle) {
+                console.log(' Không tìm thấy dropdown toggle');
+                return;
+            }
+            
+            // Đảm bảo có các attributes cần thiết
+            dropdownToggle.setAttribute('data-bs-toggle', 'dropdown');
+            dropdownToggle.setAttribute('aria-expanded', 'false');
+            
+            // Tìm dropdown menu
+            const dropdownMenu = dropdownToggle.nextElementSibling;
+            if (dropdownMenu && dropdownMenu.classList.contains('dropdown-menu')) {
+                dropdownMenu.setAttribute('aria-labelledby', 'navbarDropdown');
+            }
+            
+            // Re-initialize Bootstrap dropdown
+            if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
+                new bootstrap.Dropdown(dropdownToggle);
+                console.log(' Bootstrap dropdown re-initialized');
+            }
+            
+            // Thêm click listener thủ công
+            dropdownToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const menu = this.nextElementSibling;
+                if (menu) {
+                    menu.classList.toggle('show');
+                    this.setAttribute('aria-expanded', menu.classList.contains('show'));
+                    console.log(' Dropdown toggled manually');
+                }
+            });
+            
+            console.log(' Fix dropdown thành công');
+        } catch (error) {
+            console.error(' Lỗi fix dropdown:', error);
+        }
+    }
+    
     // Export để có thể gọi từ console
     window.quickFix = {
         setupLogoutButtons,
         updateUserDisplay,
         toggleAdminMenu,
         highlightActiveNav,
-        performLogout
+        performLogout,
+        forceAddBadge,
+        fixBootstrapDropdown
     };
     
 })();

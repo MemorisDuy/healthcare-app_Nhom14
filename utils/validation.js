@@ -155,6 +155,42 @@ const predictionSchema = Joi.object({
       'string.min': 'Triệu chứng phải có ít nhất 3 ký tự',
       'string.max': 'Triệu chứng không được quá 1000 ký tự',
       'any.required': 'Triệu chứng là bắt buộc'
+    }),
+  
+  age: Joi.string()
+    .allow('')
+    .optional()
+    .messages({
+      'string.base': 'Tuổi phải là chuỗi'
+    }),
+  
+  gender: Joi.string()
+    .allow('')
+    .optional()
+    .messages({
+      'string.base': 'Giới tính phải là chuỗi'
+    }),
+  
+  duration: Joi.string()
+    .allow('')
+    .optional()
+    .messages({
+      'string.base': 'Thời gian phải là chuỗi'
+    }),
+  
+  severity: Joi.string()
+    .allow('')
+    .optional()
+    .messages({
+      'string.base': 'Mức độ nghiêm trọng phải là chuỗi'
+    }),
+  
+  medicalHistory: Joi.array()
+    .items(Joi.string())
+    .optional()
+    .default([])
+    .messages({
+      'array.base': 'Tiền sử bệnh phải là mảng'
     })
 });
 
@@ -304,170 +340,6 @@ const drugSearchSchema = Joi.object({
     })
 });
 
-
-/**
- * Schema validation cho cập nhật profile
- */
-const updateProfileSchema = Joi.object({
-  name: Joi.string()
-    .min(2)
-    .max(100)
-    .required()
-    .messages({
-      'string.min': 'Tên phải có ít nhất 2 ký tự',
-      'string.max': 'Tên không được quá 100 ký tự',
-      'any.required': 'Tên là bắt buộc'
-    }),
-  
-  age: Joi.number()
-    .integer()
-    .min(0)
-    .max(150)
-    .required()
-    .messages({
-      'number.base': 'Tuổi phải là số',
-      'any.required': 'Tuổi là bắt buộc'
-    }),
-  
-  gender: Joi.string()
-    .valid('male', 'female', 'other')
-    .required()
-    .messages({
-      'any.only': 'Giới tính phải là male, female hoặc other',
-      'any.required': 'Giới tính là bắt buộc'
-    }),
-  
-  address: Joi.string()
-    .max(500)
-    .allow(''),
-  
-  email: Joi.string()
-    .email()
-    .messages({
-      'string.email': 'Email không hợp lệ'
-    })
-});
-
-/**
- * Schema validation cho đổi mật khẩu
- */
-const changePasswordSchema = Joi.object({
-  currentPassword: Joi.string()
-    .required()
-    .messages({
-      'any.required': 'Mật khẩu hiện tại là bắt buộc'
-    }),
-  
-  newPassword: Joi.string()
-    .min(6)
-    .max(128)
-    .pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)'))
-    .required()
-    .messages({
-      'string.min': 'Mật khẩu mới phải có ít nhất 6 ký tự',
-      'string.pattern.base': 'Mật khẩu mới phải chứa ít nhất 1 chữ thường, 1 chữ hoa và 1 số',
-      'any.required': 'Mật khẩu mới là bắt buộc'
-    })
-});
-
-/**
- * Schema validation cho tìm kiếm (query param)
- */
-const searchSchema = Joi.object({
-  q: Joi.string()
-    .min(2)
-    .required()
-    .messages({
-      'string.min': 'Từ khóa tìm kiếm phải có ít nhất 2 ký tự',
-      'any.required': 'Từ khóa tìm kiếm là bắt buộc'
-    }),
-  limit: Joi.number()
-    .integer()
-    .min(1)
-    .default(10)
-});
-
-/**
- * Schema validation cho TẠO lịch hẹn
- */
-const createAppointmentSchema = Joi.object({
-  doctorId: Joi.number()
-    .integer()
-    .positive()
-    .required()
-    .messages({
-      'number.base': 'ID bác sĩ phải là số',
-      'any.required': 'ID bác sĩ là bắt buộc'
-    }),
-  
-  dateTime: Joi.date()
-    .iso() // Phải là chuỗi ISO 8601 (vd: "2025-10-20T10:00:00Z")
-    .greater('now')
-    .required()
-    .messages({
-      'date.base': 'Ngày giờ không hợp lệ',
-      'date.format': 'Ngày giờ phải theo định dạng ISO (dateTime)',
-      'date.greater': 'Ngày giờ phải lớn hơn thời điểm hiện tại',
-      'any.required': 'Ngày giờ (dateTime) là bắt buộc'
-    }),
-    
-  notes: Joi.string().allow('').max(1000)
-});
-
-/**
- * Schema validation cho ĐỔI LỊCH hẹn
- */
-const rescheduleAppointmentSchema = Joi.object({
-  dateTime: Joi.date()
-    .iso()
-    .greater('now')
-    .required()
-    .messages({
-      'date.base': 'Ngày giờ không hợp lệ',
-      'date.format': 'Ngày giờ phải theo định dạng ISO (dateTime)',
-      'date.greater': 'Ngày giờ phải lớn hơn thời điểm hiện tại',
-      'any.required': 'Ngày giờ (dateTime) là bắt buộc'
-    }),
-  duration: Joi.number().integer().positive() // Optional
-});
-
-/**
- * Schema validation cho CẬP NHẬT TRẠNG THÁI hẹn
- */
-const updateStatusSchema = Joi.object({
-  status: Joi.string()
-    .valid('pending', 'confirmed', 'cancelled', 'completed') // (Thêm 'completed' nếu cần)
-    .required()
-    .messages({
-      'any.only': 'Trạng thái không hợp lệ',
-      'any.required': 'Trạng thái là bắt buộc'
-    }),
-  notes: Joi.string().allow('').max(1000)
-});
-
-/**
- * Schema validation cho TÌM GIỜ TRỐNG (Query Params)
- */
-const availableSlotsSchema = Joi.object({
-  doctorId: Joi.number()
-    .integer()
-    .positive()
-    .required()
-    .messages({
-      'number.base': 'ID bác sĩ phải là số',
-      'any.required': 'ID bác sĩ là bắt buộc'
-    }),
-  date: Joi.date()
-    .iso() // Yêu cầu dạng 'YYYY-MM-DD'
-    .required()
-    .messages({
-      'date.base': 'Ngày không hợp lệ',
-      'date.format': 'Ngày phải theo định dạng YYYY-MM-DD',
-      'any.required': 'Ngày là bắt buộc'
-    })
-});
-
-
 /**
  * Middleware validation
  * @param {Object} schema - Joi schema
@@ -475,20 +347,26 @@ const availableSlotsSchema = Joi.object({
  */
 const validate = (schema, property = 'body') => {
   return (req, res, next) => {
+    // Log để debug
+    console.log(`Validating ${property}:`, JSON.stringify(req[property]));
+    
     const { error, value } = schema.validate(req[property], {
       abortEarly: false,
-      stripUnknown: false  // Không loại bỏ các field không có trong schema
+      stripUnknown: true,  // Allow removing fields not in schema
+      allowUnknown: false  // Do not allow unknown fields
     });
 
     if (error) {
       const errorMessages = error.details.map(detail => detail.message);
+      console.log('Validation errors:', errorMessages);
       return res.status(400).json({
         success: false,
-        error: 'Dữ liệu không hợp lệ',
+        error: 'Invalid data',
         details: errorMessages
       });
     }
 
+    console.log('Validation passed, value:', JSON.stringify(value));
     req[property] = value;
     next();
   };
@@ -496,8 +374,8 @@ const validate = (schema, property = 'body') => {
 
 /**
  * Validate email format
- * @param {string} email - Email cần validate
- * @returns {boolean} Kết quả validate
+ * @param {string} email - Email to validate
+ * @returns {boolean} Validation result
  */
 const isValidEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -539,13 +417,6 @@ module.exports = {
   diseaseSchema,
   chatSchema,
   drugSearchSchema,
-  updateProfileSchema,
-  changePasswordSchema,
-  searchSchema,
-  createAppointmentSchema,
-  rescheduleAppointmentSchema,
-  updateStatusSchema,
-  availableSlotsSchema,
   validate,
   isValidEmail,
   isValidPhone,

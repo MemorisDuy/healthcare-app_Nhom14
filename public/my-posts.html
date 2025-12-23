@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài đăng của tôi - Healthcare App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/navbar-modern.css">
+    <link rel="stylesheet" href="css/dashboard-main.css">
+    <style>
+        .my-posts-container {
+            padding: 20px;
+        }
+        .post-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .post-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .post-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-pending {
+            background: #ffc107;
+            color: #000;
+        }
+        .status-approved {
+            background: #28a745;
+            color: #fff;
+        }
+        .status-rejected {
+            background: #dc3545;
+            color: #fff;
+        }
+        .post-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .post-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .post-stats {
+            display: flex;
+            gap: 20px;
+        }
+        .post-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-sm-custom {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        .spinner-border-sm {
+            width: 2rem;
+            height: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modern Navigation Bar -->
+    <nav class="modern-navbar navbar-expand-lg">
+        <div class="navbar-container">
+            <!-- Left: Brand Logo -->
+            <div class="navbar-brand-section">
+                <a href="dashboard.html" class="navbar-brand-modern">
+                    <i class="fas fa-hospital-alt"></i>
+                    <span class="brand-text">Healthcare App</span>
+                </a>
+            </div>
+
+            <!-- Center: Main Navigation -->
+            <div class="navbar-menu-section">
+                <ul class="navbar-menu">
+                    <li class="menu-item">
+                        <a href="dashboard.html" class="menu-link" data-page="dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="predict.html" class="menu-link" data-page="predict">
+                            <i class="fas fa-brain"></i>
+                            <span>Dự đoán bệnh</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="calendar.html" class="menu-link" data-page="calendar">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Lịch hẹn</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="drugs.html" class="menu-link" data-page="drugs">
+                            <i class="fas fa-pills"></i>
+                            <span>Tra cứu thuốc</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="chat.html" class="menu-link" data-page="chat">
+                            <i class="fas fa-robot"></i>
+                            <span>Chatbot</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="community.html" class="menu-link active" data-page="community">
+                            <i class="fas fa-users"></i>
+                            <span>Cộng Đồng</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Right: User Section -->
+            <div class="navbar-user-section">
+                <div class="user-profile" id="userProfileDropdown">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle user-icon"></i>
+                        <span class="user-name" id="userDisplayName">User</span>
+                        <span class="user-badge" id="userRoleBadge"></span>
+                    </div>
+                    <div class="user-dropdown-menu" id="userDropdownMenu">
+                        <a href="#" class="dropdown-item" id="profileLink">
+                            <i class="fas fa-user"></i>
+                            <span>Hồ sơ cá nhân</span>
+                        </a>
+                        <a href="#" class="dropdown-item" id="settingsLink">
+                            <i class="fas fa-cog"></i>
+                            <span>Cài đặt</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item logout-item" id="logoutLink">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Toggle Button -->
+            <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid my-posts-container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="mb-4">
+                    <i class="fas fa-newspaper"></i> Bài đăng của tôi
+                </h2>
+
+                <!-- Posts Container -->
+                <div id="postsContainer"></div>
+
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" id="paginationNav" style="display: none;">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item">
+                            <button class="page-link" onclick="previousPage()">Trước</button>
+                        </li>
+                        <li class="page-item active" id="pageInfo">
+                            <span class="page-link">Trang 1</span>
+                        </li>
+                        <li class="page-item">
+                            <button class="page-link" onclick="nextPage()">Sau</button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navbar-modern.js"></script>
+    <script>
+        let currentPage = 1;
+        const postsPerPage = 10;
+
+        // Check if user is logged in
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/';
+                return false;
+            }
+            return true;
+        }
+
+        // Load user's posts
+        async function loadUserPosts(page = 1) {
+            const token = localStorage.getItem('token');
+            const container = document.getElementById('postsContainer');
+
+            if (!token) {
+                container.innerHTML = '<div class="alert alert-danger">Vui lòng đăng nhập</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+            try {
+                const response = await fetch(`/api/community/posts/user/my-posts?page=${page}&limit=${postsPerPage}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    container.innerHTML = '<div class="empty-message"><i class="fas fa-inbox" style="font-size: 48px; color: #ddd; margin-bottom: 20px; display: block;"></i>Bạn chưa đăng bài nào</div>';
+                    return;
+                }
+
+                // Display posts
+                let html = '';
+                data.data.forEach(post => {
+                    const createdDate = new Date(post.created_at).toLocaleString('vi-VN');
+                    let statusClass = 'status-pending';
+                    let statusText = 'Chờ duyệt';
+
+                    if (post.status === 'approved') {
+                        statusClass = 'status-approved';
+                        statusText = 'Đã duyệt';
+                    } else if (post.status === 'rejected') {
+                        statusClass = 'status-rejected';
+                        statusText = 'Bị từ chối';
+                    }
+
+                    html += `
+                        <div class="post-card">
+                            <div class="post-header">
+                                <div>
+                                    <div class="post-title">${post.title}</div>
+                                </div>
+                                <span class="post-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="post-content">
+                                ${post.content}
+                            </div>
+                            ${post.image_url ? `<img src="${post.image_url}" class="post-image" alt="Post image">` : ''}
+                            <div class="post-meta">
+                                <span><i class="far fa-calendar"></i> ${createdDate}</span>
+                                <div class="post-stats">
+                                    <span><i class="far fa-heart"></i> ${post.likes_count || 0} lượt thích</span>
+                                    <span><i class="far fa-comment"></i> ${post.comments_count || 0} bình luận</span>
+                                </div>
+                                <div class="post-actions">
+                                    <button class="btn btn-sm btn-primary btn-sm-custom" onclick="editPost(${post.post_id})">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                    <button class="btn btn-sm btn-danger btn-sm-custom" onclick="deletePost(${post.post_id})">
+                                        <i class="fas fa-trash"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+                currentPage = page;
+
+                // Show pagination if needed
+                if (data.data.length >= postsPerPage) {
+                    document.getElementById('paginationNav').style.display = 'block';
+                    document.getElementById('pageInfo').innerHTML = `<span class="page-link">Trang ${page}</span>`;
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = `<div class="alert alert-danger">Lỗi tải bài: ${error.message}</div>`;
+            }
+        }
+
+        // Pagination functions
+        function previousPage() {
+            if (currentPage > 1) {
+                loadUserPosts(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            loadUserPosts(currentPage + 1);
+        }
+
+        // Edit post
+        function editPost(postId) {
+            alert('Tính năng sửa bài đang phát triển');
+        }
+
+        // Delete post
+        async function deletePost(postId) {
+            if (!confirm('Bạn chắc chắn muốn xóa bài này?')) {
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`/api/community/posts/${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Xóa bài thành công!');
+                    loadUserPosts(currentPage);
+                } else {
+                    alert('Lỗi xóa bài!');
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Initialize
+        if (checkAuth()) {
+            loadUserPosts(1);
+        }
+    </script>
+</body>
+</html>

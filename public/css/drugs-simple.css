@@ -1,0 +1,554 @@
+/* DRUGS SIMPLE CSS - Giao diện tối giản cho laptop và mobile */
+
+/* Reset và base styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  overflow-x: hidden;
+}
+
+/* Fix navbar scrolling issue */
+.navbar.fixed-top {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1030 !important;
+}
+
+/* Ensure content is not hidden behind navbar */
+.drugs-container {
+  padding-top: 80px !important;
+  margin-top: 0 !important;
+}
+
+/* Fix scrolling to top */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  scroll-behavior: smooth;
+  position: relative;
+}
+
+/* Ensure navbar doesn't block content */
+.navbar.fixed-top + .container,
+.navbar.fixed-top + .container-fluid {
+  margin-top: 0 !important;
+  padding-top: 80px !important;
+}
+
+/* Fix for mobile scrolling */
+@media (max-width: 768px) {
+  .drugs-container {
+    padding-top: 70px !important;
+  }
+  
+  .navbar.fixed-top + .container,
+  .navbar.fixed-top + .container-fluid {
+    padding-top: 70px !important;
+  }
+}
+
+/* Container đơn giản */
+.drugs-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header đơn giản */
+.drug-search-header {
+  background: #667eea;
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.drug-search-header h6 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Form tìm kiếm đơn giản */
+.drug-search-form {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.drug-search-form .card-body {
+  padding: 20px;
+}
+
+.drug-search-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #2c3e50;
+}
+
+.drug-search-input {
+  font-size: 16px;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  width: 100%;
+  transition: border-color 0.3s ease;
+}
+
+.drug-search-input:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.drug-action-btn {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.drug-action-btn:hover {
+  background: #5a6fd8;
+}
+
+/* Kết quả tìm kiếm - Layout đơn giản */
+.search-result-card {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.search-result-header {
+  padding: 15px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.search-result-header:hover {
+  background: #e9ecef;
+}
+
+.drug-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1976d2;
+  margin: 0 0 5px 0;
+}
+
+.drug-category-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #2196f3;
+  color: white;
+  display: inline-block;
+}
+
+/* Accordion đơn giản */
+.accordion-button {
+  padding: 12px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  background: #f8f9fa;
+  color: #2c3e50;
+  transition: background-color 0.3s ease;
+}
+
+.accordion-button:not(.collapsed) {
+  background: #e9ecef;
+  color: #2c3e50;
+}
+
+.accordion-button:focus {
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.accordion-body {
+  padding: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: white;
+}
+
+/* Thông tin thuốc - Layout đơn giản */
+.drug-info-section {
+  margin-bottom: 15px;
+  padding: 15px;
+  border-radius: 6px;
+  border-left: 4px solid;
+}
+
+.drug-info-section.basic {
+  background: #f8f9fa;
+  border-left-color: #2196f3;
+}
+
+.drug-info-section.dosage {
+  background: #fff3cd;
+  border-left-color: #ff9800;
+}
+
+.drug-info-section.indications {
+  background: #e8f5e9;
+  border-left-color: #4caf50;
+}
+
+.drug-info-section.contraindications {
+  background: #ffebee;
+  border-left-color: #d32f2f;
+}
+
+.drug-info-section.side-effects {
+  background: #ffe0b2;
+  border-left-color: #ff9800;
+}
+
+.drug-info-section.interactions {
+  background: #f3e5f5;
+  border-left-color: #6f42c1;
+}
+
+.drug-info-section.pregnancy {
+  background: #fce4ec;
+  border-left-color: #e91e63;
+}
+
+.drug-info-section.storage {
+  background: #e0f2f1;
+  border-left-color: #00bcd4;
+}
+
+/* Thông tin chi tiết - Layout dọc đơn giản */
+.drug-detail-row {
+  margin-bottom: 10px;
+}
+
+.drug-detail-label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.drug-detail-value {
+  color: #495057;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Nút hành động - Layout đơn giản */
+.drug-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #e9ecef;
+}
+
+.drug-action-btn {
+  width: 100%;
+  padding: 10px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.drug-action-btn.primary {
+  background: #667eea;
+  border-color: #667eea;
+  color: white;
+}
+
+.drug-action-btn.primary:hover {
+  background: #5a6fd8;
+  border-color: #5a6fd8;
+}
+
+.drug-action-btn.warning {
+  background: #ff9800;
+  border-color: #ff9800;
+  color: white;
+}
+
+.drug-action-btn.warning:hover {
+  background: #f57c00;
+  border-color: #f57c00;
+}
+
+.drug-action-btn.danger {
+  background: #f44336;
+  border-color: #f44336;
+  color: white;
+}
+
+.drug-action-btn.danger:hover {
+  background: #d32f2f;
+  border-color: #d32f2f;
+}
+
+.drug-action-btn.info {
+  background: #2196f3;
+  border-color: #2196f3;
+  color: white;
+}
+
+.drug-action-btn.info:hover {
+  background: #1976d2;
+  border-color: #1976d2;
+}
+
+.drug-action-btn.success {
+  background: #4caf50;
+  border-color: #4caf50;
+  color: white;
+}
+
+.drug-action-btn.success:hover {
+  background: #388e3c;
+  border-color: #388e3c;
+}
+
+/* Alert đơn giản */
+.alert {
+  padding: 12px 15px;
+  font-size: 14px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  border: none;
+}
+
+.alert-warning {
+  background: #fff3cd;
+  color: #856404;
+  border-left: 4px solid #ff9800;
+}
+
+.alert-danger {
+  background: #ffebee;
+  color: #c62828;
+  border-left: 4px solid #d32f2f;
+}
+
+.alert-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-left: 4px solid #4caf50;
+}
+
+.alert-info {
+  background: #e3f2fd;
+  color: #1565c0;
+  border-left: 4px solid #2196f3;
+}
+
+/* Loading overlay đơn giản */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loading-overlay .spinner-border {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.loading-overlay h5 {
+  font-size: 16px;
+  margin-top: 15px;
+}
+
+.loading-overlay p {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+  .drugs-container {
+    padding: 10px;
+  }
+  
+  .drug-search-form .card-body {
+    padding: 15px;
+  }
+  
+  .search-result-header {
+    padding: 12px;
+  }
+  
+  .accordion-body {
+    padding: 12px;
+  }
+  
+  .drug-info-section {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .drug-action-buttons {
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  
+  .drug-action-btn {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+
+/* Responsive cho tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .drugs-container {
+    padding: 15px;
+  }
+  
+  .drug-action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+/* Responsive cho desktop */
+@media (min-width: 1025px) {
+  .drugs-container {
+    padding: 20px;
+  }
+  
+  .drug-action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .drug-action-buttons,
+  .navbar {
+    display: none !important;
+  }
+  
+  .search-result-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+    page-break-inside: avoid;
+  }
+  
+  .accordion-button {
+    background: #f8f9fa !important;
+    color: #000 !important;
+  }
+  
+  .accordion-collapse {
+    display: block !important;
+  }
+}
+
+/* All drugs CSS đã được xóa */
+
+/* Category colors */
+.text-pink {
+  color: #e91e63 !important;
+}
+
+.text-purple {
+  color: #9c27b0 !important;
+}
+
+.btn-outline-pink {
+  color: #e91e63;
+  border-color: #e91e63;
+}
+
+.btn-outline-pink:hover {
+  background-color: #e91e63;
+  border-color: #e91e63;
+  color: white;
+}
+
+.btn-outline-purple {
+  color: #9c27b0;
+  border-color: #9c27b0;
+}
+
+.btn-outline-purple:hover {
+  background-color: #9c27b0;
+  border-color: #9c27b0;
+  color: white;
+}
+
+/* Accessibility */
+.accordion-button:focus,
+.drug-action-btn:focus,
+.toggle-btn:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+.search-result-card {
+  transition: transform 0.2s ease;
+}
+
+.search-result-card:hover {
+  transform: translateY(-1px);
+}
+
+.accordion-button {
+  transition: background-color 0.3s ease;
+}
+
+.drug-action-btn {
+  transition: all 0.3s ease;
+}
+
+.drug-action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}

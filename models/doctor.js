@@ -42,6 +42,27 @@ const createDoctor = async (name, specialization, contact) => {
 };
 
 /**
+ * Tạo doctor profile đơn giản từ thông tin đăng ký
+ * @param {string} name - Tên bác sĩ
+ * @param {string} contact - Số điện thoại/email liên hệ
+ * @returns {Promise<number>} ID của doctor mới tạo
+ */
+const createDoctorProfile = async (name, contact) => {
+  try {
+    const [result] = await db.execute(
+      'INSERT INTO doctors (name, specialization, contact) VALUES (?, ?, ?)',
+      [name, 'Chưa xác định', contact]
+    );
+
+    logger.info(`Tạo doctor profile thành công: ${name} (ID: ${result.insertId})`);
+    return result.insertId;
+  } catch (err) {
+    logger.error(`Lỗi tạo doctor profile ${name}: ${err.message}`);
+    throw err;
+  }
+};
+
+/**
  * Lấy doctor theo ID
  * @param {number} doctorId - ID của doctor
  * @returns {Promise<Object|null>} Thông tin doctor hoặc null
@@ -136,16 +157,27 @@ const deleteDoctor = async (doctorId) => {
 };
 
 /**
- * Lấy tất cả doctors với phân trang
+ * Lấy tất cả doctors với phân trang và filter
  * @param {number} page - Trang hiện tại
- * @param {number} limit - Số lượng per page
- * @param {string} specialization - Lọc theo chuyên khoa (optional)
- * @param {string} search - Tìm kiếm theo tên (optional)
- * @returns {Promise<Object>} Danh sách doctors và thông tin phân trang
+ * @param {number} limit - Số lượng mỗi trang
+ * @param {string} specialization - Chuyên khoa (tùy chọn)
+ * @param {string} search - Từ khóa tìm kiếm (tùy chọn)
+ * @returns {Promise<Array|Object>} Danh sách doctors (array nếu không có params, object với pagination nếu có params)
  */
-const getAllDoctors = async (page = 1, limit = 10, specialization = null, search = null) => {
+const getAllDoctors = async (page = null, limit = null, specialization = null, search = null) => {
   try {
-    const offset = (page - 1) * limit;
+    // Nếu không có params, trả về tất cả doctors (cho dropdown)
+    if (page === null && limit === null) {
+      const [rows] = await db.execute(
+        'SELECT doctor_id, name, specialization, contact FROM doctors ORDER BY name ASC'
+      );
+      
+      logger.info(`Lấy tất cả doctors thành công: ${rows.length} doctors`);
+      return rows;
+    }
+
+    // Có params, dùng phân trang
+    const offset = Math.floor(Math.floor((page - 1) * limit));
     let whereClause = '';
     let queryParams = [];
     const conditions = [];
@@ -171,11 +203,13 @@ const getAllDoctors = async (page = 1, limit = 10, specialization = null, search
     );
     const total = countResult[0].total;
 
+    // Safe limit và offset
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const safeOffset = Math.max(0, parseInt(offset) || 0);
+
     // Lấy danh sách doctors
-    const [rows] = await db.execute(
-      `SELECT * FROM doctors ${whereClause} ORDER BY doctor_id DESC LIMIT ? OFFSET ?`,
-      [...queryParams, limit, offset]
-    );
+    const query = `SELECT * FROM doctors ${whereClause} ORDER BY doctor_id DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`;
+    const [rows] = await db.execute(query, queryParams);
 
     const totalPages = Math.ceil(total / limit);
 
@@ -252,13 +286,14 @@ const getDoctorStats = async () => {
  */
 const searchDoctors = async (searchTerm, limit = 20) => {
   try {
-    const [rows] = await db.execute(
-      `SELECT * FROM doctors 
+    const safeLimit = Math.max(1, Math.min(100, parseInt(limit) || 20));
+    
+    const query = `SELECT * FROM doctors 
        WHERE name LIKE ? OR specialization LIKE ? OR contact LIKE ?
        ORDER BY name ASC
-       LIMIT ?`,
-      [`%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`, limit]
-    );
+       LIMIT ${safeLimit}`;
+    
+    const [rows] = await db.execute(query, [`%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`]);
 
     logger.info(`Tìm kiếm doctors thành công: ${rows.length} kết quả cho "${searchTerm}"`);
     return rows;
@@ -288,8 +323,33 @@ const getDoctorsBySpecialization = async (specialization) => {
   }
 };
 
+/**
+ * Lấy danh sách bác sĩ có sẵn (đang hoạt động)
+ * @param {number} limit - Số lượng bác sĩ cần lấy
+ * @returns {Promise<Array>} Danh sách doctors
+ */
+const getAvailableDoctors = async (limit = 5) => {
+  try {
+    const safeLimit = Math.max(1, Math.min(20, parseInt(limit) || 5));
+    
+    const query = `SELECT doctor_id, name, specialization as specialty, contact as phone
+       FROM doctors
+       ORDER BY name ASC
+       LIMIT ${safeLimit}`;
+    
+    const [rows] = await db.execute(query);
+
+    logger.info(`Lấy danh sách bác sĩ có sẵn thành công: ${rows.length} doctors`);
+    return rows;
+  } catch (err) {
+    logger.error(`Lỗi lấy danh sách bác sĩ có sẵn: ${err.message}`);
+    throw err;
+  }
+};
+
 module.exports = {
   createDoctor,
+  createDoctorProfile,
   getDoctorById,
   updateDoctor,
   deleteDoctor,
@@ -297,5 +357,6 @@ module.exports = {
   getSpecializations,
   getDoctorStats,
   searchDoctors,
-  getDoctorsBySpecialization
+  getDoctorsBySpecialization,
+  getAvailableDoctors
 };

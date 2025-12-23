@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+// eslint-disable-next-line no-unused-vars
 const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 const winston = require('winston');
@@ -14,13 +15,15 @@ const {
   updateUserPassword
 } = require('../models/user');
 const { createPatient } = require('../models/patient');
+const { createDoctorProfile } = require('../models/doctor');
 const { generateToken, verifyToken } = require('../utils/jwt');
 const { sendWelcomeEmail, sendPasswordResetEmail } = require('../utils/email');
+// eslint-disable-next-line no-unused-vars
 const { registerSchema, loginSchema, validate } = require('../utils/validation');
 
 dotenv.config();
 
-// Tạo logger cho auth controller
+// Create logger for auth controller
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.combine(
@@ -39,87 +42,97 @@ const logger = winston.createLogger({
 });
 
 /**
- * Đăng ký tài khoản mới
+ * Register new account
  */
 const register = async (req, res) => {
   try {
-    const { username, password, email, name, age, gender, address } = req.body;
+    const { username, password, email, name, age, gender, address, role } = req.body;
 
-    // Kiểm tra username đã tồn tại
+    // Validate role
+    const validRoles = ['patient', 'doctor', 'admin'];
+    const userRole = role && validRoles.includes(role) ? role : 'patient';
+
+    // Check if username already exists
     if (await isUsernameExists(username)) {
       return res.status(400).json({
         success: false,
-        error: 'Tên đăng nhập đã tồn tại'
+        error: 'Username already exists'
       });
     }
 
-    // Kiểm tra email đã tồn tại
+    // Check if email already exists
     if (await isEmailExists(email)) {
       return res.status(400).json({
         success: false,
-        error: 'Email đã được sử dụng'
+        error: 'Email already in use'
       });
     }
 
-    // Tạo user
-    const userId = await createUser(username, email, password, 'patient');
+    // Create user with selected role
+    const userId = await createUser(username, email, password, userRole);
     
-    // Tạo patient profile
-    await createPatient(userId, name || '', age || 0, gender || 'other', address || '');
+    // Create profile corresponding to role
+    if (userRole === 'patient') {
+      await createPatient(userId, name || '', age || 0, gender || 'other', address || '');
+    } else if (userRole === 'doctor') {
+      await createDoctorProfile(name || username, email);
+    }
+    // Admin does not need additional profile
 
-    // Gửi email chào mừng
+    // Send welcome email
     try {
       await sendWelcomeEmail(email, name);
     } catch (emailError) {
-      logger.warn(`Không thể gửi email chào mừng cho ${email}: ${emailError.message}`);
+      logger.warn(`Cannot send welcome email to ${email}: ${emailError.message}`);
     }
 
-    logger.info(`Đăng ký thành công: ${username} (ID: ${userId})`);
+    logger.info(`Registration successful: ${username} (ID: ${userId}, Role: ${userRole})`);
     
     res.status(201).json({
       success: true,
-      message: 'Đăng ký thành công! Vui lòng đăng nhập để sử dụng hệ thống.',
+      message: 'Registration successful! Please login to use the system.',
       data: {
         userId,
         username,
-        email
+        email,
+        role: userRole
       }
     });
   } catch (err) {
-    logger.error(`Lỗi đăng ký: ${err.message}`);
+    logger.error(`Registration error: ${err.message}`);
     
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(400).json({
         success: false,
-        error: 'Tên đăng nhập hoặc email đã tồn tại'
+        error: 'Username or email already exists'
       });
     }
 
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống, vui lòng thử lại sau'
+      error: 'System error, please try again later'
     });
   }
 };
 
 /**
- * Đăng nhập
+ * Login
  */
 const login = async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    // Xác thực user
+    // Authenticate user
     const user = await authenticateUser(username, password);
     if (!user) {
-      logger.warn(`Đăng nhập thất bại: ${username}`);
+      logger.warn(`Login failed: ${username}`);
       return res.status(401).json({
         success: false,
-        error: 'Tên đăng nhập hoặc mật khẩu không đúng'
+        error: 'Username or password incorrect'
       });
     }
 
-    // Tạo tokens
+    // Create tokens
     const accessToken = generateToken({
       id: user.user_id,
       username: user.username,
@@ -131,11 +144,11 @@ const login = async (req, res) => {
       username: user.username
     }, '7d');
 
-    logger.info(`Đăng nhập thành công: ${username} (ID: ${user.user_id})`);
+    logger.info(`Login successful: ${username} (ID: ${user.user_id})`);
 
     res.json({
       success: true,
-      message: 'Đăng nhập thành công',
+      message: 'Login successful',
       data: {
         accessToken,
         refreshToken,
@@ -148,10 +161,10 @@ const login = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi đăng nhập: ${err.message}`);
+    logger.error(`Login error: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống, vui lòng thử lại sau'
+      error: 'System error, please try again later'
     });
   }
 };
@@ -166,14 +179,14 @@ const refreshToken = async (req, res) => {
     if (!refreshToken) {
       return res.status(401).json({
         success: false,
-        error: 'Refresh token không được cung cấp'
+        error: 'Refresh token not provided'
       });
     }
 
     // Verify refresh token
     const decoded = verifyToken(refreshToken);
     
-    // Tạo access token mới
+    // Create new access token
     const newAccessToken = generateToken({
       id: decoded.id,
       username: decoded.username,
@@ -189,37 +202,37 @@ const refreshToken = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi refresh token: ${err.message}`);
+    logger.error(`Refresh token error: ${err.message}`);
     res.status(401).json({
       success: false,
-      error: 'Refresh token không hợp lệ hoặc đã hết hạn'
+      error: 'Refresh token invalid or expired'
     });
   }
 };
 
 /**
- * Đăng xuất
+ * Logout
  */
 const logout = async (req, res) => {
   try {
-    // Trong thực tế, có thể lưu token vào blacklist
-    logger.info(`User ${req.user.id} đã đăng xuất`);
+    // In practice, can save token to blacklist
+    logger.info(`User ${req.user.id} logged out`);
     
     res.json({
       success: true,
-      message: 'Đăng xuất thành công'
+      message: 'Logout successful'
     });
   } catch (err) {
-    logger.error(`Lỗi đăng xuất: ${err.message}`);
+    logger.error(`Logout error: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Lấy thông tin user hiện tại
+ * Get current user information
  */
 const getCurrentUser = async (req, res) => {
   try {
@@ -228,7 +241,7 @@ const getCurrentUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy thông tin user'
+        error: 'User information not found'
       });
     }
 
@@ -245,16 +258,16 @@ const getCurrentUser = async (req, res) => {
       }
     });
   } catch (err) {
-    logger.error(`Lỗi lấy thông tin user: ${err.message}`);
+    logger.error(`Error getting user information: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Đổi mật khẩu
+ * Change password
  */
 const changePassword = async (req, res) => {
   try {
@@ -264,61 +277,61 @@ const changePassword = async (req, res) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
-        error: 'Vui lòng cung cấp mật khẩu hiện tại và mật khẩu mới'
+        error: 'Please provide current password and new password'
       });
     }
 
     if (newPassword.length < 6) {
       return res.status(400).json({
         success: false,
-        error: 'Mật khẩu mới phải có ít nhất 6 ký tự'
+        error: 'New password must be at least 6 characters'
       });
     }
 
-    // Lấy user hiện tại
+    // Get current user
     const user = await getUserByUsername(req.user.username);
     if (!user) {
       return res.status(404).json({
         success: false,
-        error: 'Không tìm thấy user'
+        error: 'User not found'
       });
     }
 
-    // Kiểm tra mật khẩu hiện tại
+    // Check current password
     const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
     if (!isCurrentPasswordValid) {
       return res.status(400).json({
         success: false,
-        error: 'Mật khẩu hiện tại không đúng'
+        error: 'Current password incorrect'
       });
     }
 
-    // Cập nhật mật khẩu mới
+    // Update new password
     const success = await updateUserPassword(user.user_id, newPassword);
     if (!success) {
       return res.status(500).json({
         success: false,
-        error: 'Không thể cập nhật mật khẩu'
+        error: 'Cannot update password'
       });
     }
 
-    logger.info(`User ${user.user_id} đã đổi mật khẩu thành công`);
+    logger.info(`User ${user.user_id} successfully changed password`);
 
     res.json({
       success: true,
-      message: 'Đổi mật khẩu thành công'
+      message: 'Password changed successfully'
     });
   } catch (err) {
-    logger.error(`Lỗi đổi mật khẩu: ${err.message}`);
+    logger.error(`Error changing password: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Quên mật khẩu - gửi email reset
+ * Forgot password - send reset email
  */
 const forgotPassword = async (req, res) => {
   try {
@@ -327,32 +340,32 @@ const forgotPassword = async (req, res) => {
     if (!email) {
       return res.status(400).json({
         success: false,
-        error: 'Vui lòng cung cấp email'
+        error: 'Please provide email'
       });
     }
 
-    // Kiểm tra email có tồn tại không
+    // Check if email exists
     const user = await getUserByEmail(email);
     if (!user) {
-      // Trả về success để không tiết lộ email có tồn tại hay không
+      // Return success to not reveal if email exists
       return res.json({
         success: true,
-        message: 'Nếu email tồn tại, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu'
+        message: 'If email exists, you will receive password reset instructions'
       });
     }
 
-    // Tạo reset token
+    // Create reset token
     const resetToken = generateToken({ id: user.user_id, email }, '1h');
 
-    // Gửi email reset password
+    // Send reset password email
     try {
       await sendPasswordResetEmail(email, resetToken);
-      logger.info(`Email reset password đã gửi cho ${email}`);
+      logger.info(`Password reset email sent to ${email}`);
     } catch (emailError) {
-      logger.error(`Lỗi gửi email reset password: ${emailError.message}`);
+      logger.error(`Error sending password reset email: ${emailError.message}`);
       return res.status(500).json({
         success: false,
-        error: 'Không thể gửi email, vui lòng thử lại sau'
+        error: 'Cannot send email, please try again later'
       });
     }
 
@@ -364,13 +377,13 @@ const forgotPassword = async (req, res) => {
     logger.error(`Lỗi forgot password: ${err.message}`);
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };
 
 /**
- * Reset mật khẩu
+ * Reset password
  */
 const resetPassword = async (req, res) => {
   try {
@@ -379,48 +392,48 @@ const resetPassword = async (req, res) => {
     if (!token || !newPassword) {
       return res.status(400).json({
         success: false,
-        error: 'Vui lòng cung cấp token và mật khẩu mới'
+        error: 'Please provide token and new password'
       });
     }
 
     if (newPassword.length < 6) {
       return res.status(400).json({
         success: false,
-        error: 'Mật khẩu mới phải có ít nhất 6 ký tự'
+        error: 'New password must be at least 6 characters'
       });
     }
 
     // Verify reset token
     const decoded = verifyToken(token);
     
-    // Cập nhật mật khẩu
+    // Update password
     const success = await updateUserPassword(decoded.id, newPassword);
     if (!success) {
       return res.status(500).json({
         success: false,
-        error: 'Không thể cập nhật mật khẩu'
+        error: 'Cannot update password'
       });
     }
 
-    logger.info(`User ${decoded.id} đã reset mật khẩu thành công`);
+    logger.info(`User ${decoded.id} successfully reset password`);
 
     res.json({
       success: true,
-      message: 'Đặt lại mật khẩu thành công'
+      message: 'Password reset successful'
     });
   } catch (err) {
-    logger.error(`Lỗi reset password: ${err.message}`);
+    logger.error(`Error resetting password: ${err.message}`);
     
-    if (err.message.includes('Token đã hết hạn') || err.message.includes('Token không hợp lệ')) {
+    if (err.message.includes('Token expired') || err.message.includes('Token invalid')) {
       return res.status(400).json({
         success: false,
-        error: 'Token không hợp lệ hoặc đã hết hạn'
+        error: 'Token invalid or expired'
       });
     }
 
     res.status(500).json({
       success: false,
-      error: 'Lỗi hệ thống'
+      error: 'System error'
     });
   }
 };

@@ -8,6 +8,11 @@
 .calendar-container {
   min-height: 100vh;
   background-color: #f8f9fa;
+  /* Đảm bảo có thể scroll */
+  overflow-x: hidden;
+  overflow-y: visible;
+  height: auto;
+  position: relative;
 }
 
 /* Stats cards styling */

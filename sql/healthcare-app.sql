@@ -52,6 +52,8 @@ CREATE TABLE appointments (
   doctor_id INT, -- Dòng 51: FK liên kết với doctors.doctor_id.
   date_time DATETIME NOT NULL, -- Dòng 52: Thời gian hẹn, bắt buộc.
   status ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending', -- Dòng 53: Trạng thái lịch hẹn, mặc định là pending.
+  patient_email VARCHAR(100), -- Email liên hệ mà bệnh nhân nhập khi đặt lịch để nhận xác nhận từ bác sĩ.
+  patient_phone VARCHAR(20), -- Số điện thoại liên hệ mà bệnh nhân nhập khi đặt lịch.
   FOREIGN KEY (patient_id) REFERENCES patients(patient_id) ON DELETE CASCADE, -- Dòng 54: FK patient, xóa patient thì xóa lịch hẹn.
   FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id) ON DELETE SET NULL -- Dòng 55: FK doctor, xóa bác sĩ thì để null.
 );
@@ -119,3 +121,133 @@ INSERT INTO predictions (patient_id, symptoms, predicted_disease_id) VALUES -- D
 INSERT INTO chat_logs (user_id, query, response) VALUES -- Dòng 118: Insert log chat mẫu.
   (2, 'Làm gì khi bị sốt?', 'Uống nhiều nước, nghỉ ngơi và dùng thuốc hạ sốt.'), -- Dòng 119: Chat mẫu.
   (2, 'Đau đầu là gì?', 'Đau đầu có thể do stress, nên nghỉ ngơi.'); -- Dòng 120: Chat mẫu khác.
+  
+ -- Dòng 1: Chọn database để thực thi các lệnh, tránh lỗi "No database selected"
+USE healthcare_db;
+
+-- Dòng 4: Cập nhật bảng users - thêm cột notification_token
+ALTER TABLE users
+ADD COLUMN notification_token VARCHAR(255) NULL;
+
+-- Dòng 8: Tạo bảng posts - lưu bài đăng của người dùng
+CREATE TABLE posts (
+  post_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL,
+  image_url VARCHAR(255),
+  tags VARCHAR(500),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  status ENUM('pending', 'approved', 'rejected', 'deleted') DEFAULT 'pending',
+  approved_by INT,
+  rejection_reason TEXT,
+  report_count INT DEFAULT 0,
+  likes_count INT DEFAULT 0,
+  comments_count INT DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (approved_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_title (title),
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at)
+);
+
+-- Dòng 21: Tạo bảng comments - lưu bình luận dưới bài đăng
+CREATE TABLE comments (
+  comment_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  content TEXT NOT NULL,
+  is_doctor_response BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  INDEX idx_post_id (post_id),
+  INDEX idx_created_at (created_at)
+);
+
+-- Tạo bảng post_likes - lưu tương tác cảm xúc của người dùng với bài đăng
+CREATE TABLE post_likes (
+  like_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  reaction_type ENUM('useful', 'empathy', 'care') DEFAULT 'useful',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  UNIQUE KEY unique_post_user_like (post_id, user_id),
+  INDEX idx_post_id (post_id)
+);
+
+-- Tạo bảng post_reports - lưu báo cáo bài đăng vi phạm
+CREATE TABLE post_reports (
+  report_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  reported_by INT NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status ENUM('pending', 'reviewed', 'resolved') DEFAULT 'pending',
+  admin_notes TEXT,
+  FOREIGN KEY (post_id) REFERENCES posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (reported_by) REFERENCES users(user_id) ON DELETE CASCADE,
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at)
+);
+
+-- Tạo bảng user_followers - lưu quan hệ theo dõi giữa các người dùng
+CREATE TABLE user_followers (
+  follow_id INT AUTO_INCREMENT PRIMARY KEY,
+  follower_id INT NOT NULL,
+  following_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (follower_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (following_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  UNIQUE KEY unique_follow (follower_id, following_id),
+  INDEX idx_following_id (following_id)
+);
+
+-- Thêm cột verified vào users để đánh dấu bác sĩ đã xác thực
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_date TIMESTAMP NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS license_number VARCHAR(50) NULL;
+
+-- Dòng 33: Tạo bảng messages - lưu tin nhắn
+CREATE TABLE messages (
+  message_id INT AUTO_INCREMENT PRIMARY KEY,
+  sender_id INT NOT NULL,
+  receiver_id INT,
+  content TEXT NOT NULL,
+  sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  is_read BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (sender_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (receiver_id) REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_sender_receiver (sender_id, receiver_id)
+);
+
+-- Dòng 46: Trigger log khi bài đăng bị xóa
+DELIMITER $$
+CREATE TRIGGER log_post_deletion
+AFTER UPDATE ON posts
+FOR EACH ROW
+BEGIN
+  IF NEW.status = 'deleted' AND OLD.status = 'active' THEN
+    INSERT INTO chat_logs (user_id, query, response, date)
+    VALUES (OLD.user_id, 'Post deleted', CONCAT('Post ID: ', OLD.post_id, ' - ', OLD.title), NOW());
+  END IF;
+END$$
+DELIMITER ;
+
+-- Dòng 58: Seed data mẫu cho tính năng cộng đồng
+INSERT INTO posts (user_id, title, content, image_url) VALUES
+  (2, 'Đau đầu kéo dài', 'Mình bị đau đầu 3 ngày, ai biết cách chữa không?', NULL),
+  (3, 'Kinh nghiệm hạ sốt', 'Uống nước ấm và nghỉ ngơi rất hiệu quả!', 'http://example.com/image.jpg');
+
+INSERT INTO comments (post_id, user_id, content) VALUES
+  (1, 3, 'Bạn nên đi khám bác sĩ nhé!'),
+  (2, 2, 'Cảm ơn bác sĩ, mình sẽ thử!');
+
+INSERT INTO messages (sender_id, receiver_id, content) VALUES
+  (2, 3, 'Bác sĩ ơi, mình cần tư vấn đau đầu!'),
+  (3, 2, 'Bạn cứ nghỉ ngơi, mai gặp nhé!'); -- << SỬA LỖI: Đã thêm dấu chấm phẩy ở đây
